@@ -8,3 +8,4 @@
 | 2026-12-11 | 00 | Traceability model, feature catalogue, matrix skeleton (manager guidance) | 0.5h | |
 | 2026-12-11 | 02 | Personas, sitemap, flows, UI spec, screen matrix, clickable prototype + headless smoke test | 1.5h | Submitted for G2 |
 | 2026-12-11 | 02 | Prototype polish pass (impeccable skill), visual QA desktop + mobile | 1.0h | |
+| 2026-12-11 | 02 | Prototype v1.2: usability pass + CR-01..03 designed in prototype, CR register, headless visual QA (AR/EN, light/dark, desktop/mobile) | 1.5h | CRs await BO |

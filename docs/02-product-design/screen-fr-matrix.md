@@ -18,3 +18,10 @@
 ## Coverage check
 - FEAT-01 … FEAT-12: all have ≥ 1 screen ✔
 - FR-01 … FR-33: all appear ✔ (FR-03 initial admin and FR-08 next-request enforcement are server behaviours, surfaced via SCR-01 and the global 403 handling)
+
+## Proposals (not in approved scope)
+| CR | Screens | Note |
+|---|---|---|
+| CR-01 Light/dark mode | Global header, SCR-01 | See change-requests.md |
+| CR-02 Dashboard explorer & insights | SCR-02 (drill-down to SCR-03/04 with region / no-photo chips) | See change-requests.md |
+| CR-03 Map view modes | SCR-03, SCR-05, SCR-06 | Imagery licence needs a Phase 03 ADR + BO approval (Q71) |

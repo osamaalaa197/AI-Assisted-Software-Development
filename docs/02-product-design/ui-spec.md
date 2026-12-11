@@ -99,3 +99,25 @@ Done with the `impeccable` design skill (polish mode, Operate surface: precision
 | Proximity | Warning and success notes with icons, localised distance, "Open" link with an external-link icon | The warning is clear but does not block saving (Q30) |
 | States | 403 page, empty state that suggests how to recover, toasts with icons, native `<dialog>` for confirmations | Complete states as required in §5 |
 | Browser details | Brand-coloured text selection, focus rings and scrollbars; tabular numbers for IDs, counts and dates; reduced-motion support | Small details that make the app feel finished, and better accessibility |
+
+## 11. Prototype v1.2 (2026-12-11): usability pass + proposals
+Requested by the participant: make the prototype more user friendly, add insights and a "multi-dimensional" view. Approved scope is unchanged; anything above it is a change request in [change-requests.md](../decisions/change-requests.md) and is tagged **Proposal · CR-nn** in the UI. The prototype bar switch **Show proposals** hides all CRs to show the approved baseline only.
+
+| Area | Change | Type | Why |
+|---|---|---|---|
+| Assets | Active filters as removable chips; `/` shortcut to search | In scope | Q40, Q38: understand and adjust the result set quickly |
+| Dashboard | "Updated hh:mm" + refresh | In scope | Q37 made visible |
+| Details | Copy asset number | In scope | Q1/Q2: numbers are shared verbatim |
+| Theme | Light / dark mode, follows the device, remembered | CR-01 | Low-light comfort; tokens in §2 get dark values; contrast kept ≥ 4.5:1 |
+| Dashboard | Explorer (region · category · period), KPI tiles, category × status matrix, monthly trend by status, regions, 4 rule-based insights; every element drills down to the filtered list + map | CR-02 | Answers *where* and *what first*, not only *how many* |
+| Maps | Streets / satellite on all maps; markers / density on the assets map | CR-03 | Precise placement; spot problem hot-spots |
+| Mock data | 160 assets in 5 cities / 4 regions | Prototype | Gives the multi-dimensional views realistic variety |
+
+### New design decisions
+| ID | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| DD-08 | Proposals visually separated (purple dashed tag + dashed panel border) and switchable | Separate prototype file | BO compares baseline vs proposals in one place; nothing unapproved looks "final" |
+| DD-09 | Dark street map by CSS filter on the same tiles | Second dark tile provider | No new provider, key or licence (Q71) |
+| DD-10 | Heat layer written in-house (canvas) | leaflet.heat plugin | One less dependency (CLAUDE.md simplicity rule) |
+| DD-11 | Region derived from location, not a form field | New "region" field | No extra data entry; consistent with Q3 required fields |
+| DD-12 | Insights are fixed, explainable rules | AI-generated text | Predictable, testable, no external service |
