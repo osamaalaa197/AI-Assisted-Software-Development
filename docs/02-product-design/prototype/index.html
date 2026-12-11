@@ -389,7 +389,8 @@ function filtered(){return assets.filter(a=>{const q=norm(filt.q.trim());
  if(filt.to&&a.reg>new Date(filt.to+"T23:59:59"))return false;return true}).sort((a,b)=>b.reg-a.reg)}
 const nFilt=()=>filt.cats.length+filt.sts.length+(filt.from?1:0)+(filt.to?1:0);
 const mkIcon=(s,hl)=>L.divIcon({className:"",html:`<div class="mk ${s} ${hl?"hl":""}"><span></span></div>`,iconSize:[24,24],iconAnchor:[12,12]});
-const tiles=m=>L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(m);
+// OSM's own tile servers refuse requests without a website Referer (e.g. a file opened from disk), so the prototype uses CARTO's free light basemap built on OSM data. Production choice is decided in a Phase 03 ADR.
+const tiles=m=>L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',subdomains:"abcd",maxZoom:20}).addTo(m);
 function setDir(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr"}
 function toggleLang(){lang=lang==="ar"?"en":"ar";localStorage.setItem("ga_lang",lang);route()}
 
