@@ -17,3 +17,4 @@
 | 2026-12-11 | 03 | Architecture, 11 ADRs, data model, API contract, implementation plan (30 tasks), test strategy, traceability T column, G3 pack | 2.0h | Submitted for G3 |
 | 2026-12-11 | 03 | Scalability ADR-012; expanded ADR-004/005/007 comparisons | 0.75h | |
 | 2026-12-11 | 03 | Clean Architecture + DB independence ADRs, 74 test cases (test-first), plan v2.0 by feature slices, technical plan for BO, workflow/traceability chain update | 2.0h | Submitted for G3 |
+| 2026-12-11 | 00 | Six reviewer skills, review standard, workflow integration | 1.0h | |

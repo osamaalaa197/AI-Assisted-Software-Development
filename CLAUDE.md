@@ -9,6 +9,7 @@ These instructions govern every AI session that works on this repository.
 ## Golden rules
 1. **Follow the lifecycle** in `docs/00-methodology/WORKFLOW.md`. Do not start a phase until the previous gate is approved (recorded in `docs/decisions/DECISION-LOG.md`).
 2. **Traceability first.** Follow `docs/00-methodology/TRACEABILITY.md`: BR → FR → FEAT → SCR/ADR → T → TC → BUG → release. Every artifact references its parent ID. Nothing is built that is not traced to an approved feature.
+9. **Independent review before every gate.** Run the reviewer skills required by the matrix in `WORKFLOW.md` (`.claude/skills/review-0N-*`) in a fresh context; never review your own output in the same context; review-01-gate runs last. Reports go to `docs/reviews/`.
 8. **Always answer "why".** Each decision carries its reason: a BO answer (`Qnn`), a decision-log entry, a design rationale, or an ADR listing the options considered.
 3. **Simplicity.** Choose the simplest design that meets the approved requirements. Any extra dependency or layer must be justified in an ADR.
 4. **No hallucinated scope.** If the BRD is silent, mark it as an assumption (`A-nn`) and ask the BO. Assumptions stay visible until confirmed or rejected.
@@ -26,5 +27,6 @@ These instructions govern every AI session that works on this repository.
 | `docs/05-qa/` | Test plan, test cases, traceability matrix, defect log |
 | `docs/06-release/` | Release notes, run guide, final report |
 | `docs/decisions/` | Decision log, BO queries |
-| `.claude/skills/` | One skill per phase |
+| `.claude/skills/` | One skill per phase (`phase-0N-*`) + six independent reviewer skills (`review-0N-*`) |
+| `docs/reviews/` | Review standard and review reports per phase |
 | `src/` (after Phase 03) | Application code |

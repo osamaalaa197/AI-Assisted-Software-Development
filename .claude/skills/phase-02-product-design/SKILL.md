@@ -31,3 +31,6 @@ Approved `SRS.md`, `user-stories.md`.
 
 ## Gate G2
 BO reviews the prototype; feedback logged as `D-nn` or `CR-nn`. Tag `phase-02-approved`.
+
+## Independent reviews before the gate
+Before presenting the gate, run the reviewer skills marked for this phase in `docs/00-methodology/WORKFLOW.md` (section "Independent reviews"), in a fresh context, and attach their reports from `docs/reviews/`. The gate is not presented while a required review is missing or has an open Blocker. `review-01-gate` runs last.

@@ -24,3 +24,6 @@ description: Use when verifying the GeoAssets build against the SRS: test plan, 
 
 ## Gate G5
 Exit criteria met; quality report signed off.
+
+## Independent reviews before the gate
+Before presenting the gate, run the reviewer skills marked for this phase in `docs/00-methodology/WORKFLOW.md` (section "Independent reviews"), in a fresh context, and attach their reports from `docs/reviews/`. The gate is not presented while a required review is missing or has an open Blocker. `review-01-gate` runs last.
