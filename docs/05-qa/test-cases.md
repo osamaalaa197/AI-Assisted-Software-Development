@@ -60,7 +60,7 @@
 |---|---|---|---|---|
 | TC-036 | Tap map → marker moves; drag marker → coordinates update | US-04, FR-21 | E | H |
 | TC-037 | "Use my location" with permission (mocked geolocation) → marker moves; denied → message | US-04, FR-21 | E | M |
-| TC-038 | Points in Riyadh, Jeddah, Dammam accepted; points in the Red Sea, Jordan, UAE refused `OUTSIDE_KSA` (server, not only UI) | US-04, FR-22, A-02 | I | H |
+| TC-038 | Points in Riyadh, Jeddah, Dammam accepted; points in the Red Sea, Jordan, UAE refused `OUTSIDE_KSA` — sent **directly to the API, bypassing the UI**, to prove the server enforces the rule | US-04, FR-22, A-02 | I | H |
 | TC-039 | No location chosen → blocked with "select the location on the map" | US-04, FR-09 | E | H |
 
 ## FEAT-08 Proximity warning

@@ -1,5 +1,5 @@
 # GeoAssets — Solution Architecture
-**Version 2.0 — submitted for Gate G3** (v2.0: Clean Architecture back-end, database independence, feature-by-feature delivery; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
+**Version 2.0 · 2026-12-11 — submitted for Gate G3** (v2.0: Clean Architecture back-end, database independence, feature-by-feature delivery; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
 
 ## 1. Architecture drivers
 What actually shapes the design, taken from the approved requirements — not from preference.

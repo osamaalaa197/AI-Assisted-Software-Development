@@ -1,5 +1,5 @@
 # ADR-013 — Database independence
-**Status:** Proposed for G3 · **Requested by:** participant (2026-12-11) · **Drivers:** ADR-003 v2.0, ADR-004, ADR-012
+**Status:** Proposed for G3 · **Requested by:** participant (2026-12-11) · **Drivers:** ADR-003 v2.0, ADR-004, ADR-012 · **Date:** 2026-12-11
 
 ## Context
 PostgreSQL + PostGIS is the chosen database (ADR-004). The participant requires that it can be replaced (most likely by SQL Server) without rewriting the system. Plain CRUD is portable through EF Core; three things are **not** portable by nature: spatial queries (inside KSA, ≤ 10 m), Arabic partial search (trigram index), and the asset-number sequence.
@@ -24,3 +24,6 @@ New project with DbContext mapping, `geography` spatial queries, search via full
 
 ## Consequences
 + Swap is bounded, estimated and testable. − Slightly more abstraction code now.
+
+## Verification
+How this decision is proven in practice: TC-074 (Domain/Application never reference EF Core or Npgsql); provider contract tests TC-036…TC-047 and TC-054…TC-061 run against `Persistence.PostgreSql` in CI.

@@ -1,10 +1,10 @@
 # ADR-005 — Front-end: React + TypeScript + Vite (not Angular)
-**Status:** Proposed for G3 (v1.1 — comparison expanded at participant's request) · **Drivers:** FR-21–FR-26, FR-32, NFR-01, NFR-11, approved prototype, AI-assisted delivery
+**Status:** Proposed for G3 (v1.1 — comparison expanded at participant's request) · **Drivers:** FR-21–FR-26, FR-32, NFR-01, NFR-11, approved prototype, AI-assisted delivery · **Date:** 2026-12-11
 
 ## Context
 11 screens; the hardest parts are interactive map components (map with clusters and layers, location picker, live proximity panel). The approved prototype is plain JavaScript where each screen is a function that renders from state. One developer, working with AI, under a deadline.
 
-## Comparison
+## Options (comparison)
 | Criterion | React | Angular | Weight here |
 |---|---|---|---|
 | Fit to the approved prototype | Each prototype screen function → a React function component almost line by line | Each screen must be re-structured into component + HTML template + service + module/standalone setup | **High**: G2 approved this exact design |
@@ -23,3 +23,6 @@ Libraries (each for one job): React Router, TanStack Query, react-i18next, react
 
 ## Consequences
 + Fastest faithful path from approved design to working UI. − Team must keep its own conventions (documented in the repo).
+
+## Verification
+How this decision is proven in practice: TC-063, TC-064 and the E2E suite (TC-070); review-05 compares the built screens with the approved prototype.

@@ -1,10 +1,20 @@
 # ADR-012 — Scalability: start simple, grow without a rewrite
-**Status:** Proposed for G3 · **Requested by:** participant (2026-12-11) · **Drivers:** NFR-03 (no hard upper limit, Q51), NFR-04, Q50
+**Status:** Proposed for G3 · **Requested by:** participant (2026-12-11) · **Drivers:** NFR-03 (no hard upper limit, Q51), NFR-04, Q50 · **Date:** 2026-12-11
 
 ## Context
 Today: 50 accounts, ~10,000 assets. Q51 says this is the *initial* size, not a ceiling. "Scalable" here means: **the same design handles 10× and 100× by adding resources or swapping one component, without rewriting the application.** Building for 100× on day one (microservices, queues, caches) would add cost and risk with no user today (CLAUDE.md simplicity rule) — so we build the cheap enablers now and document the next steps.
 
-## Built in from day one (cheap, no extra infrastructure)
+## Options
+| Option | For | Against |
+|---|---|---|
+| A. Build for 100× now (microservices, caches, queues, tile server) | Ready for any load | Cost and complexity with no current user; slower delivery (Q69) |
+| **B. Simple start + cheap enablers + documented growth path** | Small system today; each scaling step known and local | Stage 3 needs real work when reached |
+| C. Simple start, no enablers | Fastest now | Later growth may force a rewrite (sessions in memory, files on one disk) |
+
+## Decision
+**B.**
+
+### Built in from day one (cheap, no extra infrastructure)
 | Enabler | Why it matters later |
 |---|---|
 | **Stateless app instances**: no in-memory sessions; auth ticket in the cookie; Data Protection keys stored in the DB | Run 2…N instances behind a load balancer with no code change |

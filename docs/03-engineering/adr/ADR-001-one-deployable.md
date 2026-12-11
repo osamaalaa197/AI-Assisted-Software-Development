@@ -1,5 +1,5 @@
 # ADR-001 — One deployable application (modular monolith)
-**Status:** Proposed for G3 · **Drivers:** NFR-03, NFR-11, Q52, Q69, Q70
+**Status:** Proposed for G3 · **Drivers:** NFR-03, NFR-11, Q52, Q69, Q70 · **Date:** 2026-12-11
 
 ## Context
 50 accounts, ~10,000 assets, one team member, fixed deadline, a runnable hand-over (not enterprise hosting).
@@ -16,3 +16,6 @@
 
 ## Consequences
 + `docker compose up --build` runs everything. + One CI pipeline. − Scaling is vertical; acceptable for NFR-03 with large margin.
+
+## Verification
+How this decision is proven in practice: TC-073 (fresh machine runs with `docker compose up --build`); review-06 RR-01.

@@ -1,13 +1,13 @@
 # ADR-007 — Authentication: secure cookie session (not JWT)
-**Status:** Proposed for G3 (v1.1 — JWT comparison expanded at participant's request) · **Drivers:** FR-01–FR-08 (esp. FR-08 / C-04), NFR-05, NFR-06, A-04, Q44, Q46–Q48, ADR-012
+**Status:** Proposed for G3 (v1.1 — JWT comparison expanded at participant's request) · **Drivers:** FR-01–FR-08 (esp. FR-08 / C-04), NFR-05, NFR-06, A-04, Q44, Q46–Q48, ADR-012 · **Date:** 2026-12-11
 
-## First: is a cookie session the same as JWT?
+## Context — is a cookie session the same as JWT?
 No. They answer two different questions:
 - **JWT** is a *token format*: a signed JSON token holding the user's claims, usually kept by JavaScript and sent in the `Authorization: Bearer` header. The server trusts it until it **expires** without looking anything up.
 - **Cookie session** is a *transport + storage choice*: after sign-in the server sets an encrypted, signed ticket in a cookie marked `HttpOnly`; the **browser** stores and sends it automatically; JavaScript cannot read it.
 (You could even put a JWT inside a cookie; the important differences are *where the token lives* and *how revocation works*.)
 
-## Comparison for this product
+## Options (comparison for this product)
 | Criterion | Cookie session (chosen) | JWT in Authorization header |
 |---|---|---|
 | FR-08 / C-04: deactivation or role change must apply **on the next request** | We re-check the user row + security stamp on each request → immediate | A JWT stays valid until expiry. Immediate effect needs a deny-list checked on every request (a DB/cache lookup — the same cost) or very short tokens + refresh-token rotation (more code, more risk) |
@@ -25,3 +25,6 @@ No. They answer two different questions:
 
 ## Consequences
 + FR-08 met simply and exactly. + Tokens are never exposed to JavaScript. − CSRF protection is mandatory (built in, tested in Phase 05).
+
+## Verification
+How this decision is proven in practice: TC-001–TC-010, TC-018, TC-019 (next-request effect), TC-067 (cookie flags and headers); review-04 SEC-04…SEC-07.

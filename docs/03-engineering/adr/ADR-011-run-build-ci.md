@@ -1,5 +1,8 @@
 # ADR-011 — Run, build and CI
-**Status:** Proposed for G3 · **Drivers:** NFR-11, Q70, GitHub requirement of the assignment
+**Status:** Proposed for G3 · **Drivers:** NFR-11, Q70, GitHub requirement of the assignment · **Date:** 2026-12-11
+
+## Context
+The hand-over must be runnable and testable by a reviewer with a few commands (Q70, NFR-11), and the assignment requires GitHub for project management and history.
 
 ## Options
 | Option | For | Against |
@@ -12,3 +15,6 @@
 
 ## Consequences
 + Hand-over and grading are reproducible. − First image build downloads dependencies (a few minutes).
+
+## Verification
+How this decision is proven in practice: TC-073; CI status on every PR; review-06 RR-01…RR-05.

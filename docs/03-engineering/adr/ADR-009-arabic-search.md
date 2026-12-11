@@ -1,5 +1,8 @@
 # ADR-009 — Arabic-aware partial search
-**Status:** Proposed for G3 · **Drivers:** FR-27, FR-28, NFR-04
+**Status:** Proposed for G3 · **Drivers:** FR-27, FR-28, NFR-04 · **Date:** 2026-12-11
+
+## Context
+Users search by part of a name or asset number (FR-27). Arabic text must match regardless of diacritics, tatweel and letter variants (FR-28, Q39) without changing stored data, within 2 s at 10,000 assets (NFR-04).
 
 ## Options
 | Option | For | Against |
@@ -13,3 +16,6 @@
 
 ## Consequences
 + Search under 2 s at 10,000 assets (verified in T-30, TC-060). − Rule changes need a one-off re-computation (migration).
+
+## Verification
+How this decision is proven in practice: TC-055 (each FR-28 rule, unit + API), TC-056, TC-060 (≤ 2 s at 10,000 assets).

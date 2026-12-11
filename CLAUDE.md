@@ -27,6 +27,6 @@ These instructions govern every AI session that works on this repository.
 | `docs/05-qa/` | Test plan, test cases, traceability matrix, defect log |
 | `docs/06-release/` | Release notes, run guide, final report |
 | `docs/decisions/` | Decision log, BO queries |
-| `.claude/skills/` | One skill per phase (`phase-0N-*`) + six independent reviewer skills (`review-0N-*`) |
+| `.claude/skills/` | One skill per phase (`phase-0N-*`) + seven independent reviewer skills (`review-0N-*`); index in `.claude/skills/README.md` |
 | `docs/reviews/` | Review standard and review reports per phase |
 | `src/` (after Phase 03) | Application code |

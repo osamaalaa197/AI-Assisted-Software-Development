@@ -1,6 +1,6 @@
 # Business Owner Queries & Answers
 
-Questions prepared by the analyst (with AI-assisted recommendations, see [source/BA-questions-recommendations.xlsx](../01-business-analysis/source/BA-questions-recommendations.xlsx)) and answered by the Business Owner on 2026-12-11. The answers are binding inputs to the SRS. The SRS itself still needs BO approval (Gate G1).
+Questions prepared by the analyst (with AI-assisted recommendations, see [source/BA-questions-recommendations.xlsx](../01-business-analysis/source/BA-questions-recommendations.xlsx)) and answered by the Business Owner on 2026-12-11. The answers are binding inputs to the SRS. **Status: SRS v1.0, built on these answers, was approved by the BO at Gate G1 on 2026-12-11 (decision D-06; approval record: [approvals.md](approvals.md#g1)).**
 
 | ID | Area | Question | BO answer |
 |---|---|---|---|

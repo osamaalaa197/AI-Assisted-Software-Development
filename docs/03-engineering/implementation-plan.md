@@ -1,4 +1,9 @@
 # Implementation Plan (v2.0 — feature by feature)
+| Version | Date | Status | Summary | Decision |
+|---|---|---|---|---|
+| 1.0 | 2026-12-11 | Superseded | Back-end first, feature folders, 30 tasks, ≈ 97–98 h | D-17, D-18 |
+| **2.0** | 2026-12-11 | **Current — submitted for G3** | Clean Architecture, feature by feature (S0–S10), test-first, 34 tasks, 110 h | D-19, D-20 |
+
 **Supersedes v1.0** (back-end first, then UI). Decided by the participant on 2026-12-11: build **one feature at a time from database to screen, with its tests**, on a **Clean Architecture** back-end (ADR-003 v2.0).
 
 **Why feature by feature:** after every slice there is something that runs and can be shown; integration problems surface in the first days, not at the end; each slice closes its own test cases, so progress is measured by passing tests, not by files written.

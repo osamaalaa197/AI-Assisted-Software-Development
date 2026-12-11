@@ -26,7 +26,7 @@ BRD ─► 01 Business Analysis ─[G1 BO approval]─► 02 Product Design ─[
 Full model and GitHub mapping: [TRACEABILITY.md](TRACEABILITY.md); BO-facing explanation: [technical-plan.md](../03-engineering/technical-plan.md).
 
 ## Independent reviews (added 2026-12-11, proposed by the participant)
-Six reviewer skills check the work **independently of the author** (fresh context, written criteria, evidence, recomputed numbers). Each has inputs, outputs, a checklist and pass/fail criteria. Shared standard and report template: [docs/reviews/README.md](../reviews/README.md).
+Seven reviewer skills (six proposed by the participant + review-07 added after an external review; Documentation Consistency and GitHub Traceability were merged into review-02) check the work **independently of the author** (fresh context, written criteria, evidence, recomputed numbers). Each has inputs, outputs, a checklist and pass/fail criteria. Shared standard and report template: [docs/reviews/README.md](../reviews/README.md).
 
 | Skill | Priority | 01 BA | 02 Design | 03 Engineering | 04 Implementation | 05 QA | 06 Release |
 |---|---|---|---|---|---|---|---|
@@ -36,6 +36,7 @@ Six reviewer skills check the work **independently of the author** (fresh contex
 | [review-04-security](../../.claude/skills/review-04-security/SKILL.md) | High | | ✔ | ✔ | ✔ S1, S3, S4 | ✔ | |
 | [review-05-arabic-ux](../../.claude/skills/review-05-arabic-ux/SKILL.md) | High | | ✔ | | ✔ each UI slice | ✔ | |
 | [review-06-release](../../.claude/skills/review-06-release/SKILL.md) | High | | | | ✔ each v0.n tag | ✔ G5 | ✔ G6 |
+| [review-07-ai-output](../../.claude/skills/review-07-ai-output/SKILL.md) | Very high | ✔ each document | ✔ each document | ✔ each document | ✔ **each task PR before merge** | ✔ each report | ✔ each document |
 
 **Order at a gate:** domain reviews (02–06 as marked) → fixes / bugs / conditions → **review-01-gate last**, which reads the other reports → recommendation to the BO → BO decision recorded (`D-nn`) → tag.
 **Rule:** a gate is not presented to the BO while any required review is missing or has an open Blocker.

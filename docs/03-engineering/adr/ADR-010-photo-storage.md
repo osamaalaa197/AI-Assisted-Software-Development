@@ -1,5 +1,8 @@
 # ADR-010 — Photo storage
-**Status:** Proposed for G3 · **Drivers:** FR-13, NFR-05, NFR-09
+**Status:** Proposed for G3 · **Drivers:** FR-13, NFR-05, NFR-09 · **Date:** 2026-12-11
+
+## Context
+One optional photo per asset, JPG/PNG, ≤ 5 MB (FR-13, Q5); uploads must be checked by real file type (NFR-05); photos must be included in backup (NFR-09); photos are visible only to signed-in users.
 
 ## Options
 | Option | For | Against |
@@ -13,3 +16,6 @@
 
 ## Consequences
 + Easy backup script (NFR-09). − If hosting later moves to cloud, the storage class can be swapped behind one interface.
+
+## Verification
+How this decision is proven in practice: TC-029, TC-030 (type by signature, size), TC-034, TC-066 (authorised access), TC-069 (backup/restore includes photos); review-04 SEC-12, SEC-13.

@@ -1,7 +1,7 @@
 # ADR-003 — Back-end structure: Clean Architecture
-**Status:** Proposed for G3 · **v2.0 supersedes v1.0** ("feature folders, EF Core used directly") · **Decided by:** participant (2026-12-11), reasons recorded below · **Drivers:** ADR-012 (scalability), ADR-013 (database independence), NFR-11
+**Status:** Proposed for G3 · **v2.0 supersedes v1.0** ("feature folders, EF Core used directly") · **Decided by:** participant (2026-12-11), reasons recorded below · **Drivers:** ADR-012 (scalability), ADR-013 (database independence), NFR-11 · **Date:** 2026-12-11
 
-## Why v1.0 was replaced
+## Context (why v1.0 was replaced)
 v1.0 optimised for the smallest codebase. The participant set two requirements that v1.0 does not meet well:
 1. **The database must be replaceable** (e.g. PostgreSQL → SQL Server if the authority mandates it) without touching business rules or the API.
 2. **The system must stay maintainable as it and the team grow** (ADR-012).
@@ -48,3 +48,6 @@ tests/
 ## Consequences
 + Database, web framework and UI can change independently of the rules. + Each rule tested without a DB; each adapter tested against the real DB.
 − About 30 % more files than v1.0 and some mapping code; estimates in the implementation plan include this.
+
+## Verification
+How this decision is proven in practice: TC-074 architecture test fails the build if a layer references an outer layer; review-02/07 check each PR.

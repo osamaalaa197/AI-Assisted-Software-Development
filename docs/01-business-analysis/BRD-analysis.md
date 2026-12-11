@@ -1,5 +1,7 @@
 # Phase 01 — BRD Analysis
 
+> **Historical working document (written for SRS v0.1).** The FR numbers in §3 below are the **v0.1** numbers and do **not** match the approved SRS v1.0. The authoritative mapping is [SRS v1.0 § 11 — BRD → BR → FR/NFR → FEAT](SRS.md#11-requirement-origin-brd--br--frnfr--feat). Kept unchanged as evidence of the analysis process.
+
 ## 1. Summary (in 10 lines)
 A public-utilities authority in Saudi Arabia needs a **simple web application** to inventory field assets (street lights, trees, signs …), record each asset's data, photo and **geographic location**, and track its **condition**. Two roles exist: a **System Admin** who manages assets and categories and sees indicators, and a **Viewer** who can browse, search and see assets on a map but not change them. Core value: one reliable register of where every asset is and what condition it is in, **without duplicates**. The system must be bilingual (Arabic/English), work on desktop and mobile browsers, serve ~50 users and ~10,000 assets at start, and protect data through role-based permissions.
 

@@ -1,5 +1,5 @@
 # ADR-002 — Back-end: ASP.NET Core on .NET 10 (LTS)
-**Status:** Proposed for G3 · **Drivers:** Q72, NFR-05, NFR-11, maintainability by the participant
+**Status:** Proposed for G3 · **Drivers:** Q72, NFR-05, NFR-11, maintainability by the participant · **Date:** 2026-12-11
 
 ## Context
 The participant works daily with Visual Studio, .NET and SQL tooling; Node.js and Python are also installed. The BO left the stack to us with a justified choice (Q72). Today (Dec 2026) .NET 8 and .NET 9 are **out of support since 10 Nov 2026**; .NET 10 is the current LTS, supported to **Nov 2028**.
@@ -16,3 +16,6 @@ The participant works daily with Visual Studio, .NET and SQL tooling; Node.js an
 
 ## Consequences
 + The person who must explain and maintain the code knows it best. + Security features are built in, not bolted on. − Front-end is a separate language (TypeScript), see ADR-005.
+
+## Verification
+How this decision is proven in practice: CI builds `net10.0`; support dates from the official .NET support policy (checked 2026-12-11: .NET 10 LTS supported to Nov 2028; .NET 8/9 ended 10 Nov 2026).

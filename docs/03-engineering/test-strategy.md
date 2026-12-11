@@ -1,4 +1,6 @@
 # Test Strategy
+**Version 1.1 · 2026-12-11 — submitted for Gate G3** (1.1: test cases designed before implementation, see test-cases.md)
+
 Goal (NFR-11): every Must FR has at least one automated test; tests, not claims, define "done". Phase 05 turns this into numbered test cases (TC-nn) and the execution report.
 
 ## Levels

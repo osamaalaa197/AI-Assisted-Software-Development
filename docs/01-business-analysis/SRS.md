@@ -1,5 +1,9 @@
 # GeoAssets — Software Requirements Specification (SRS)
-**Version 1.0 — APPROVED at Gate G1 (2026-12-11)** · 2026-12-11
+| Version | Status | Date | Approved by | Decision | Tag |
+|---|---|---|---|---|---|
+| 1.0 | **Approved (Gate G1)** | 2026-12-11 | Business Owner (verbal, reported by the participant; written confirmation requested with G3) | [D-06](../decisions/DECISION-LOG.md) (submission: D-04) | `phase-01-approved` |
+
+Approval evidence: [approvals.md § G1](../decisions/approvals.md#g1). Origin of every requirement: [§ 11 BRD → BR → FR/NFR → FEAT](#11-requirement-origin-brd--br--frnfr--feat).
 Sources: [BRD](source/BRD.md) · [BO answers Q1–Q72 & clarifications C-01–C-11](../decisions/bo-queries.md)
 Change from v0.1: rewritten against the BO's answers (radius 10 m, dashboard for both roles, soft delete, username login, date-range filter, Arabic-insensitive search, JPG/PNG only, no manual coordinates).
 
@@ -153,3 +157,34 @@ Maintenance work orders (Q63) · notifications (Q64) · Excel import (Q65) · bu
 | BR-04 | FR-26 |
 | BR-05 | FR-31 |
 | BR-06 | FR-01–FR-08 |
+
+## 11. Requirement origin: BRD → BR → FR/NFR → FEAT
+Every requirement comes from a BRD statement or a BO answer. Nothing here was added by the AI without one of the two (unknowns were raised as questions, A-01…A-05 were accepted at G1).
+
+| # | BRD section → statement (source: [BRD](source/BRD.md)) | BR | FR / NFR (v1.0) | FEAT | BO answers that detailed it |
+|---|---|---|---|---|---|
+| 1 | Users → مدير النظام / مستخدم الاستعراض, صلاحيات | BR-06 | FR-01, FR-02, FR-03 | FEAT-01 | Q43, Q46, Q48, C-02 |
+| 2 | General → مراعاة حماية البيانات وصلاحيات المستخدمين | BR-06 | FR-04–FR-08, NFR-05, NFR-06, NFR-07 | FEAT-01, FEAT-02 | Q44, Q45, Q47, Q49, C-03, C-04 |
+| 3 | Overview / Asset Management → تسجيل الأصول وبياناتها (8 fields) | BR-01 | FR-09, FR-10, FR-11, FR-13 | FEAT-03 | Q1–Q5, C-05, C-06, C-07 |
+| 4 | Asset Management → تعديل الأصول (مدير النظام) | BR-01 | FR-12 | FEAT-03 | Q6, Q7, Q9 |
+| 5 | Asset Management → حذف الأصول | BR-01 | FR-14 | FEAT-04 | Q8, C-09 |
+| 6 | Interactive Map → عرض بيانات الأصل عند اختياره | BR-01, BR-02 | FR-15, FR-25 | FEAT-05, FEAT-09 | Q24 |
+| 7 | Asset Management → صورة الأصل | BR-01 | FR-16 (Could) | FEAT-03 | C-10 |
+| 8 | Asset Categories → إدارة التصنيفات (أعمدة الإنارة، الأشجار، اللوحات) | BR-01 | FR-17, FR-18, FR-19 | FEAT-06 | Q10–Q14 |
+| 9 | Asset Management → حالات الأصول الثلاث; Overview → متابعة حالتها | BR-03 | FR-20 | FEAT-03 | Q15–Q18 |
+| 10 | Interactive Map → تحديد الموقع الجغرافي للأصل عند تسجيله; General → داخل المملكة | BR-02 | FR-21, FR-22 | FEAT-07 | Q19–Q21, C-08 |
+| 11 | Interactive Map → عرض جميع الأصول على الخريطة | BR-02 | FR-23 | FEAT-09 | Q22, Q25 |
+| 12 | Interactive Map → التمييز بين الأصول حسب حالتها | BR-03 | FR-24 | FEAT-09 | Q23 |
+| 13 | Interactive Map → التعرف على الأصول المتقاربة لتجنب التكرار | BR-04 | FR-26 | FEAT-08 | Q28–Q31, C-01 |
+| 14 | Interactive Map → البحث والتصفية | BR-02 | FR-27, FR-28, FR-29, FR-30 | FEAT-10 | Q38–Q42 |
+| 15 | Dashboard → إجمالي الأصول، حسب التصنيف، حسب الحالة | BR-05 | FR-31 | FEAT-11 | Q32–Q37 |
+| 16 | General → يدعم العربية والإنجليزية | — (quality of all BRs) | FR-32, FR-33 | FEAT-12 | Q59–Q62 |
+| 17 | General → Web Application; كمبيوتر وهواتف عبر المتصفح | — | NFR-01, NFR-02 | all | Q56, Q57 |
+| 18 | General → 50 مستخدمًا و10,000 أصل | — | NFR-03, NFR-04 | all | Q50, Q51, Q58 |
+| 19 | General → تجربة بسيطة وسهلة | — | NFR-10 | all | — |
+| 20 | General → داخل المملكة (no BRD text on cost) | — | NFR-08 | FEAT-09 | Q20, Q71 |
+| 21 | — (BO answer only) | — | NFR-09 backup | — | Q55 |
+| 22 | — (BO answer only) | — | NFR-11 maintainability | — | Q70, Q72 |
+| 23 | — (BO answer only) | — | NFR-12 online only | — | Q54 |
+
+**Check:** FR-01…FR-33 each appear once in this table (FR-15 and FR-25 share row 6 by design); NFR-01…NFR-12 each appear; every FEAT-01…FEAT-12 appears; every BR-01…BR-06 appears.
