@@ -33,31 +33,27 @@ A public-utilities authority in Saudi Arabia needs a **simple web application** 
 | تجربة بسيطة وسهلة | NFR-07 |
 | حماية البيانات والصلاحيات | FR-02, NFR-08, NFR-09 |
 
-## 4. Gaps & ambiguities found
-The BRD is clear on *what* but silent on several *how* details. Each is raised as a question with a proposed default in [`../decisions/bo-queries.md`](../decisions/bo-queries.md):
+## 4. Gaps & ambiguities → resolved
+The BRD was clear on *what* but silent on many *how* details. 72 questions were prepared across 12 areas (assets, categories, statuses, map, proximity, dashboard, search, users, performance, hosting, language, scope, constraints), each with a recommendation and rationale ([spreadsheet](source/BA-questions-recommendations.xlsx)). The BO answered all 72 and added 11 clarifications on 2026-12-11 ([bo-queries.md](../decisions/bo-queries.md)). Key outcomes:
 
-| Gap | Why it matters |
+| Topic | BO decision |
 |---|---|
-| Who creates user accounts? | 50 users need a way to get access; BRD lists roles only |
-| Is the asset number typed or generated? | Uniqueness and data-entry errors |
-| What is "nearby" for duplicate detection? | Defines the core anti-duplicate rule |
-| Is the photo mandatory? How many? | Field workers may not always have a photo |
-| Point vs line/polygon locations | Pipes/roads would need lines; BRD examples are all points |
-| Can Viewers see the dashboard? | BRD ties indicators to the Admin |
-| What happens on delete (asset / category in use)? | Data integrity |
-| Reject locations outside Saudi Arabia? | Data quality |
-| Default language | First-run experience |
-| Import of existing asset data | Could be large hidden scope |
-| Change history / audit | Data protection expectations |
+| Asset number | Auto-generated, unique incl. archived, read-only |
+| Delete | Soft delete (archive); archived assets hidden everywhere |
+| Proximity | Same category, active, ≤ 10 m, warning only, also on edit of location/category |
+| Dashboard | Visible to Admin and Viewer |
+| Users | Admin-managed, username login (case-insensitive), no self sign-up / reset |
+| Search | Partial, Arabic-letter and diacritic insensitive; filters incl. date range |
+| Scope cuts | No maintenance, notifications, import, bulk, integrations, SSO, audit log, offline |
+| Constraints | Free services preferred; runnable deliverable, not production hosting |
 
 ## 5. Domain model (draft)
 ```mermaid
 erDiagram
-  USER ||--o{ ASSET : "creates / updates"
-  CATEGORY ||--o{ ASSET : classifies
-  USER { id uuid; name text; email text; password_hash text; role enum; is_active bool }
+    CATEGORY ||--o{ ASSET : classifies
+  USER { id uuid; full_name text; username text; password_hash text; role enum; is_active bool }
   CATEGORY { id uuid; name_ar text; name_en text }
-  ASSET { id uuid; asset_number text; name text; category_id fk; status enum; latitude decimal; longitude decimal; photo_path text; notes text; registered_at timestamp; created_by fk; updated_by fk; updated_at timestamp }
+  ASSET { id uuid; asset_number text; name text; category_id fk; status enum; latitude decimal; longitude decimal; photo_path text; notes text; registered_at timestamp; is_archived bool; updated_at timestamp }
 ```
 - Status enum: `GOOD` (بحالة جيدة), `NEEDS_MAINTENANCE` (يحتاج إلى صيانة), `OUT_OF_SERVICE` (خارج الخدمة).
 - Coordinates: WGS84 (EPSG:4326), point geometry.
@@ -66,6 +62,6 @@ erDiagram
 | Risk | Mitigation |
 |---|---|
 | Map with 10k markers is slow on mobile | Marker clustering; load lightweight marker payload |
-| Duplicate rule too strict/loose | Make radius a config value; warn, don't block |
+| Duplicate rule too strict/loose | BO fixed 10 m, same category, warning only |
 | Arabic RTL breaks layouts | Design RTL-first, test both directions |
 | Scope creep (maintenance tickets, imports) | Explicit out-of-scope list approved at G1 |

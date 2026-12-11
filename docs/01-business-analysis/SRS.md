@@ -1,114 +1,155 @@
 # GeoAssets — Software Requirements Specification (SRS)
-Version 0.1 (draft for Gate G1) · 2026-12-11 · Source: [BRD](source/BRD.md)
+**Version 1.0 — submitted for Gate G1** · 2026-12-11
+Sources: [BRD](source/BRD.md) · [BO answers Q1–Q72 & clarifications C-01–C-11](../decisions/bo-queries.md)
+Change from v0.1: rewritten against the BO's answers (radius 10 m, dashboard for both roles, soft delete, username login, date-range filter, Arabic-insensitive search, JPG/PNG only, no manual coordinates).
 
 ## 1. Purpose & scope
-GeoAssets is a bilingual web application for a Saudi public-utilities authority to register field assets with their location, photo and condition, view them on an interactive map, avoid duplicate registrations, and see simple indicators.
+GeoAssets is a bilingual (Arabic/English) responsive web application for a Saudi public-utilities authority to register field assets with their data, photo, condition and map location, browse them on an interactive map, avoid duplicate registrations, and view simple indicators.
 
-**In scope (v1):** authentication & two roles, user accounts, asset CRUD with photo, category management, interactive map (pick, view, colour by status, details, search/filter, nearby-duplicate warning), dashboard, Arabic/English, responsive UI.
-**Out of scope (v1):** see §10.
+**Delivery target:** an integrated version that can be run, tested and handed over; enterprise production hosting is not required (Q52, Q70). No paid services or special licences without prior approval (Q71).
 
 ## 2. Actors & permissions
-| Capability | Admin | Viewer |
-|---|---|---|
-| Sign in / out | ✓ | ✓ |
-| View assets list, details, map; search & filter | ✓ | ✓ |
-| Add / edit / delete asset | ✓ | ✗ |
-| Manage categories | ✓ | ✗ |
-| View dashboard | ✓ | ✗ *(A-06)* |
-| Manage user accounts | ✓ *(A-05)* | ✗ |
+| Capability | Admin | Viewer | Source |
+|---|---|---|---|
+| Sign in / out | ✓ | ✓ | Q46 |
+| View asset list, details, map; search & filter | ✓ | ✓ | BRD Users |
+| View dashboard | ✓ | ✓ | Q32 |
+| Add / edit / delete (archive) asset, change status | ✓ | ✗ | BRD, Q16 |
+| Manage categories | ✓ | ✗ | Q10 |
+| Manage user accounts | ✓ | ✗ | Q44 |
+
+Multiple admins are allowed; at least one active admin must always exist (Q45).
 
 ## 3. Business requirements
 | ID | Requirement |
 |---|---|
-| BR-01 | Maintain one inventory of all field assets with their data and photo. |
-| BR-02 | Know the exact geographic location of every asset and see them on a map. |
-| BR-03 | Track each asset's condition (status). |
-| BR-04 | Prevent registering the same physical asset more than once. |
-| BR-05 | Give management a quick overview of asset counts. |
-| BR-06 | Protect data with role-based access. |
+| BR-01 | Maintain one inventory of field assets with their data and photo. |
+| BR-02 | Know each asset's location and view all assets on a map. |
+| BR-03 | Track each asset's condition. |
+| BR-04 | Reduce duplicate registration of the same physical asset. |
+| BR-05 | Provide a simple overview of asset counts. |
+| BR-06 | Protect data through per-user accounts and role permissions. |
 
 ## 4. Functional requirements
-Priority: **M**ust / **S**hould / **C**ould.
+Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archived.
 
-### 4.1 Access & users
-| ID | Requirement | Pri | BR |
+### 4.1 Access & user management
+| ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-01 | Users sign in with email and password and can sign out. Sessions expire after inactivity (A-13). No self-registration. | M | BR-06 |
-| FR-02 | The system enforces the permission matrix in §2 on the server for every request; UI hides actions the user cannot perform. | M | BR-06 |
-| FR-03 | Admin can create users (name, email, role, initial password), change role, activate/deactivate, and reset password. An admin cannot deactivate themselves. | M | BR-06 |
+| FR-01 | Users sign in with **username and password** and can sign out. Usernames are unique and case-insensitive; passwords are case-sensitive. No self-registration and no self-service password recovery. | M | Q44, Q47, C-02 |
+| FR-02 | The server enforces the permission matrix (§2) on every protected request; the UI hides actions the user cannot perform. | M | BRD, Q16 |
+| FR-03 | The first admin account is provisioned during system initialisation. | M | Q43 |
+| FR-04 | Admin can create users (full name, username, role, password) and edit their full name, username and role. | M | Q44, C-03 |
+| FR-05 | Admin can deactivate and reactivate users; users are never permanently deleted. Deactivated users cannot sign in. | M | C-03 |
+| FR-06 | Admin can set a new password for any user. | M | Q47 |
+| FR-07 | An admin cannot deactivate their own account or change their own role. The system refuses any change that would leave zero active admins. | M | Q45, C-03 |
+| FR-08 | Deactivation or role change takes effect on the user's **next protected request** (no need to wait for session expiry). | M | C-04 |
 
 ### 4.2 Assets
-| ID | Requirement | Pri | BR |
+| ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-04 | Admin can add an asset with: asset number, name, category, status, location, photo, notes. Required: name, category, status, location. | M | BR-01 |
-| FR-05 | Asset number is generated automatically, unique and read-only, format `GA-000001` (A-02). | M | BR-01 |
-| FR-06 | Admin can edit any asset field except asset number and registration date. | M | BR-01, BR-03 |
-| FR-07 | Admin can delete an asset after an explicit confirmation; deletion is permanent and also removes the photo (A-07). | M | BR-01 |
-| FR-08 | All users can open an asset's details page showing all fields, the photo, and a small map. | M | BR-01 |
-| FR-09 | All users can see a paginated, sortable list/table of assets (number, name, category, status, registration date). | M | BR-01 |
-| FR-10 | One optional photo per asset: JPG/PNG/WebP, ≤ 5 MB; admin can replace or remove it (A-03). | M | BR-01 |
-| FR-11 | Registration date is set automatically by the server at creation and cannot be edited. | M | BR-01 |
+| FR-09 | Admin can add an asset. Required: name (≤100 chars), category, status, location. Optional: photo, notes (≤1,000 chars). Asset names may repeat. Name and notes accept any language. | M | Q3, C-05, C-06, Q59 |
+| FR-10 | Asset number is generated by the system, unique across all assets including archived ones, never reused, and not editable. Format `AST-000001` (A-01). | M | Q1, Q2 |
+| FR-11 | Registration date-time is set by the system at creation and is not editable. | M | C-07 |
+| FR-12 | Admin can edit all asset data except asset number and registration date, including category and status. No change history is kept. | M | Q6, Q7, Q9, Q17, Q18 |
+| FR-13 | Photo: at most one per asset, JPG or PNG, ≤ 5 MB; may be added, replaced or removed. | M | Q4, Q5 |
+| FR-14 | Admin can delete an asset after confirmation. Deletion is a **soft delete (archive)**: the asset disappears from lists, map, search and dashboard; no restore UI. | M | Q8, C-09 |
+| FR-15 | All users can open an asset's details: all fields, photo, location on a small map. | M | BRD |
+| FR-16 | On mobile, the photo picker may offer the device camera directly. | C | C-10 |
 
 ### 4.3 Categories
-| ID | Requirement | Pri | BR |
+| ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-12 | Admin can add, rename and delete categories. Each has an Arabic and English name, both required and unique. A category in use by any asset cannot be deleted (A-07). | M | BR-01 |
-| FR-13 | The system ships with seed categories: Street lights / أعمدة الإنارة, Trees / الأشجار, Signboards / اللوحات الإرشادية. | S | BR-01 |
+| FR-17 | Admin can add and edit categories. Arabic and English names are both required; a name cannot repeat within the same language (case-insensitive). Renaming keeps all linked assets. | M | Q10, Q11, Q12 |
+| FR-18 | Admin can delete a category only if no asset (active or archived) references it; otherwise the system refuses and explains why. | M | Q13 |
+| FR-19 | Initial categories are provided: أعمدة الإنارة / Street lights, الأشجار / Trees, اللوحات الإرشادية / Signboards. | S | BRD |
 
-### 4.4 Interactive map
-| ID | Requirement | Pri | BR |
+### 4.4 Statuses
+| ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-14 | When adding/editing an asset, admin sets the location by clicking the map or dragging the marker; latitude/longitude fields stay in sync and can be typed; on mobile, "use my location" fills the current GPS position. | M | BR-02 |
-| FR-15 | Locations outside Saudi Arabia's bounding box (lat 16.0–32.5, lng 34.0–56.0) are rejected with a clear message (A-09). | S | BR-02 |
-| FR-16 | A map page shows all assets (up to 10,000+) using marker clustering, centred on Saudi Arabia. | M | BR-02 |
-| FR-17 | Markers are coloured by status (Good = green, Needs maintenance = amber, Out of service = red) with a legend. | M | BR-03 |
-| FR-18 | Selecting a marker shows a popup with photo thumbnail, number, name, category, status and a link to details. | M | BR-02 |
-| FR-19 | Users can search by asset number or name and filter by category and status; the same filters apply to the map and the list. | M | BR-02 |
-| FR-20 | When the admin sets a location for a new or moved asset, the system lists existing assets **of the same category within 15 m** (A-04). The admin sees them on the map and must confirm "this is a different asset" to save, or cancel. | M | BR-04 |
+| FR-20 | Status is one of three fixed values: بحالة جيدة / Good, يحتاج إلى صيانة / Needs maintenance, خارج الخدمة / Out of service. Only admins change it. | M | BRD, Q15, Q16 |
 
-### 4.5 Dashboard
-| ID | Requirement | Pri | BR |
+### 4.5 Interactive map
+| ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-21 | Dashboard shows total assets, count per category, and count per status (with simple charts). Clicking a count opens the list filtered accordingly. | M | BR-05 |
+| FR-21 | When adding or editing an asset, the admin sets the location **on the map** (click/tap, marker can be moved). A "use my location" (GPS) button is optional. Manual coordinate entry is not required. | M | Q21 |
+| FR-22 | The location must lie inside the geographic boundaries of Saudi Arabia; otherwise saving is refused with a clear message. Validated on the server. | M | C-08 |
+| FR-23 | The map page shows all **active** assets matching the current search/filters; the map is centred on Saudi Arabia by default. | M | Q22 |
+| FR-24 | The three statuses are visually distinguishable on the map, with a legend; distinction must not rely on colour alone. | M | Q23, NFR-10 |
+| FR-25 | Selecting an asset on the map shows its data (number, name, category, status, photo thumbnail) with a link to its details. | M | Q24 |
+| FR-26 | **Proximity check:** when an admin sets the location of a new asset, or changes the location **or category** of an existing one, the system lists active assets of the **same category within 10 m** (excluding the asset being edited), showing number, name and distance, and highlights them on the map. It is a **warning only**: the admin can proceed without giving a reason, or cancel. | M | Q28–Q31, C-01 |
 
-### 4.6 Language
-| ID | Requirement | Pri | BR |
+### 4.6 Search & filter
+| ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-22 | All UI text available in Arabic (RTL, default) and English (LTR); users switch language anytime and the choice is remembered. Category names display in the active language. | M | — |
+| FR-27 | Users can search by asset name or asset number (partial match). | M | Q38, Q39 |
+| FR-28 | Arabic search ignores diacritics (تشكيل) and tatweel, and treats letter variants as equal: أ/إ/آ/ا, ة/ه, ى/ي, ؤ/و, ئ/ي. Stored data is not changed. Latin search is case-insensitive. | M | Q39 |
+| FR-29 | Users can filter by category, status and registration-date range (from/to), combined with each other and with search. The same result set appears in both the list and the map. | M | Q38, Q40 |
+| FR-30 | Results are paginated and use one clear default order: newest registration first. | M | Q41, Q42 |
+
+### 4.7 Dashboard
+| ID | Requirement | Pri | Source |
+|---|---|---|---|
+| FR-31 | Dashboard (all users) shows: total active assets, active assets per category, active assets per status. Data is current when the page is opened; no live refresh, no dashboard filters, no export. | M | Q32–Q37 |
+
+### 4.8 Language & formatting
+| ID | Requirement | Pri | Source |
+|---|---|---|---|
+| FR-32 | All UI text is available in Arabic and English with RTL/LTR layouts. Arabic is the default; the user's choice is remembered on the device. | M | Q60, Q61 |
+| FR-33 | Category names show in the active UI language. Dates are Gregorian, `DD/MM/YYYY`, Riyadh time (UTC+3). Number formatting follows the UI language. | M | Q59, Q62 |
 
 ## 5. Non-functional requirements
-| ID | Category | Requirement |
-|---|---|---|
-| NFR-01 | Platform | Browser-based web application; no installation for end users. |
-| NFR-02 | Localisation | Full RTL layout for Arabic; dates in Gregorian format; Western Arabic digits in data fields (A-08). |
-| NFR-03 | Responsiveness | Usable from 360 px wide phones to desktops; latest two versions of Chrome, Edge, Safari, Firefox. |
-| NFR-04 | Region | Map default view and validation are set for Saudi Arabia. Times in Asia/Riyadh. |
-| NFR-05 | Capacity | 50 users (≈10 concurrent) and 10,000 assets without degradation; design headroom to 100,000. |
-| NFR-06 | Performance | List/search API p95 < 500 ms; map renders all assets < 3 s on a typical 4G phone; nearby check < 300 ms. |
-| NFR-07 | Usability | Add an asset in ≤ 1 minute; core tasks reachable within 2 clicks from the main navigation; clear validation messages in both languages. |
-| NFR-08 | Security | Passwords hashed (bcrypt/argon2); HTTPS in production; server-side authorisation on every endpoint; input validation; uploads checked by type and size; protection against OWASP Top-10 (SQLi, XSS, CSRF). |
-| NFR-09 | Data protection | Aligned with Saudi PDPL principles: minimum personal data (users only), access restricted by role, record who created/last updated each asset and when. |
-| NFR-10 | Maintainability | Single deployable app, documented setup in ≤ 3 commands, automated tests for every FR. |
-| NFR-11 | Accessibility | WCAG 2.1 AA contrast; status never conveyed by colour alone (legend + text). |
+| ID | Category | Requirement | Source |
+|---|---|---|---|
+| NFR-01 | Platform | Responsive web application for desktop and mobile browsers. | BRD, Q57 |
+| NFR-02 | Browsers | Latest stable Chrome, Edge, Safari, Firefox. | Q56 |
+| NFR-03 | Capacity | 50 user accounts (not 50 concurrent); 10,000 active assets initially, with no hard upper limit by design. | Q50, Q51 |
+| NFR-04 | Performance | Pages open ≤ 3 s; search/filter results ≤ 2 s, measured with 10,000 assets under documented test conditions. | Q58 |
+| NFR-05 | Security | Passwords stored with a strong one-way hash; server-side authorisation on every endpoint; server-side validation of all input; uploads checked by real file type and size; protection against common web attacks (OWASP Top 10: injection, XSS, CSRF, broken access control). | BRD |
+| NFR-06 | Logging | Technical/security logs (sign-in success/failure, access denied, errors). No business audit log. | Q9, Q49 |
+| NFR-07 | Data protection | Minimum personal data (users only); access by role; data deactivated, not destroyed. | BRD |
+| NFR-08 | Cost & licensing | Free/open-source components and map tiles with acceptable licence and Saudi coverage; any paid item needs BO approval. | Q20, Q71 |
+| NFR-09 | Backup | Simple documented backup/restore procedure for the database and photos (engineering choice; no RPO/RTO). | Q55 |
+| NFR-10 | Usability & accessibility | Simple flows; clear bilingual validation messages; WCAG 2.1 AA contrast; keyboard operable forms. | BRD |
+| NFR-11 | Maintainability | Setup and run documented in a few commands; automated tests covering every Must FR. | Q70 |
+| NFR-12 | Connectivity | Online use only. | Q54 |
 
 ## 6. Data model
-See [BRD-analysis §5](BRD-analysis.md#5-domain-model-draft). Asset fields: `asset_number` (auto, unique), `name` (1–150 chars), `category_id` (required), `status` (enum), `latitude`/`longitude` (decimal, 6 dp ≈ 0.1 m), `photo` (optional), `notes` (≤ 1,000 chars), `registered_at` (auto), audit fields.
+| Entity | Fields |
+|---|---|
+| User | id, full_name, username (unique, case-insensitive), password_hash, role (ADMIN/VIEWER), is_active, created_at |
+| Category | id, name_ar (unique), name_en (unique, case-insensitive), created_at |
+| Asset | id, asset_number (unique), name, category_id → Category, status (GOOD / NEEDS_MAINTENANCE / OUT_OF_SERVICE), latitude, longitude (WGS84), photo (optional), notes, registered_at, is_archived, archived_at, updated_at |
 
 ## 7. Business rules
-| ID | Rule |
+| ID | Rule | Source |
+|---|---|---|
+| R-01 | Asset number is unique across active and archived assets and never reused. | Q2 |
+| R-02 | Archived assets are excluded from lists, map, search, dashboard and the proximity check. | C-09, Q29 |
+| R-03 | Proximity: same category, active, ≤ 10 m, excluding self; warning only; radius is fixed (not configurable). | Q28–Q31, C-01 |
+| R-04 | Category referenced by any asset (incl. archived) cannot be deleted. | Q13 |
+| R-05 | At least one active admin at all times; admins cannot deactivate themselves or change their own role. | Q45, C-03 |
+| R-06 | Location must be inside Saudi Arabia. | C-08 |
+| R-07 | Only active users can sign in or make requests. | C-03, C-04 |
+
+## 8. Assumptions (AI-proposed, accepted unless the BO objects at G1)
+| ID | Assumption |
 |---|---|
-| R-01 | Status ∈ {Good, Needs maintenance, Out of service}; default on create = Good. |
-| R-02 | Asset number never reused, even after deletion. |
-| R-03 | Duplicate check: same category within 15 m → warning requiring confirmation (not a hard block). |
-| R-04 | Category in use cannot be deleted. |
-| R-05 | Only active users can sign in. |
-| R-06 | At least one active admin must always exist. |
+| A-01 | Asset number format `AST-` + 6-digit sequence (e.g. `AST-000123`), as recommended in the BA question set. |
+| A-02 | "Inside Saudi Arabia" is checked against the official country boundary polygon (not just a rectangle), so points in neighbouring countries or the sea are rejected. |
+| A-03 | Default status on a new asset is pre-selected as "Good" but can be changed before saving. |
+| A-04 | Minimum password length 8 characters. Sessions expire after 8 hours of inactivity. |
+| A-05 | Page size 20 items in the list. |
 
-## 8. Assumptions (pending BO confirmation)
-See [`bo-queries.md`](../decisions/bo-queries.md) — A-02 … A-13 correspond to Q-02 … Q-13 proposed defaults.
+## 9. Out of scope (v1)
+Maintenance work orders (Q63) · notifications (Q64) · Excel import (Q65) · bulk operations (Q66) · external integrations / GIS (Q19, Q67) · SSO / Entra ID (Q48) · business audit log & change history (Q9, Q17, Q49) · restore UI for archived assets (Q8) · drawn-area search (Q26) · distance measuring tools (Q27) · dashboard filters & Excel/PDF export (Q35, Q36) · offline mode (Q54) · production hosting (Q52, Q53) · multiple photos (Q5) · manual coordinate entry (Q21).
 
-## 9. Open questions
-All in [`bo-queries.md`](../decisions/bo-queries.md).
-
-## 10. Out of scope (v1)
-Maintenance work orders / scheduling · bulk import/export (Excel/Shapefile) · line/polygon assets · offline mode · native mobile apps · notifications · SSO/national-ID login · full change-history per asset · multiple photos per asset · multi-organisation.
+## 10. Traceability: BR → FR
+| BR | FRs |
+|---|---|
+| BR-01 | FR-09–FR-20 |
+| BR-02 | FR-21–FR-25, FR-27–FR-30 |
+| BR-03 | FR-12, FR-20, FR-24 |
+| BR-04 | FR-26 |
+| BR-05 | FR-31 |
+| BR-06 | FR-01–FR-08 |

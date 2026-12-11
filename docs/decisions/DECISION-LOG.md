@@ -4,3 +4,5 @@
 |---|---|---|---|---|---|
 | D-01 | 2026-12-11 | 00 | Six-phase gated lifecycle with one AI skill per phase | Matches assignment; gives review points to the BO | AI, pending BO ack |
 | D-02 | 2026-12-11 | 00 | BO approval required at G1, G2, G3 and G6 | Business decisions belong to the BO | AI, pending BO ack |
+| D-03 | 2026-12-11 | 01 | BO answered Q1–Q72 and gave clarifications C-01–C-11; they replace the AI's earlier proposed defaults | BO authority on business rules | BO |
+| D-04 | 2026-12-11 | 01 | SRS rewritten as v1.0 (33 FR, 12 NFR) and submitted for Gate G1 | Align spec with BO answers | AI, pending G1 |

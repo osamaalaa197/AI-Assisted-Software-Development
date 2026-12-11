@@ -1,84 +1,95 @@
-# User Stories & Acceptance Criteria
+# User Stories & Acceptance Criteria (v1.0)
+Traced to [SRS v1.0](SRS.md). All stories are **Must** unless marked.
 
-## EPIC A — Access
-**US-01 Sign in** (FR-01) — M
-As a user, I want to sign in with my email and password, so that I can access the system.
-- Given an active user, When they enter correct credentials, Then they land on their home page (Admin → Dashboard, Viewer → Map).
-- Given wrong credentials, When they submit, Then a generic "invalid email or password" message is shown.
-- Given a deactivated user, When they submit correct credentials, Then sign-in is refused.
+## EPIC A — Access & users
+**US-01 Sign in / out** (FR-01, FR-03)
+As a user, I want to sign in with my username and password, so that I can use the system.
+- Given an active user, When they enter the username in any letter case and the correct password, Then they are signed in and land on the Dashboard.
+- Given a correct username but a password with different letter case, Then sign-in fails with a generic "invalid username or password".
+- Given a deactivated user, Then sign-in fails.
+- Given a fresh installation, Then an initial admin account exists and can sign in.
+- When the user signs out, Then protected pages require sign-in again.
 
-**US-02 Role permissions** (FR-02) — M
-As the authority, I want Viewers to be unable to change data, so that the register stays reliable.
-- Given a Viewer, Then no add/edit/delete or admin menu items are visible.
-- Given a Viewer, When they call a write API directly, Then the server returns 403.
+**US-02 Permissions** (FR-02)
+- Given a Viewer, Then add/edit/delete, Categories and Users menus are not shown.
+- Given a Viewer, When a write API is called directly, Then the server responds 403 and nothing changes.
 
-**US-03 Manage users** (FR-03) — M
-As an Admin, I want to create and deactivate user accounts, so that only staff can access the system.
-- Given the Admin, When they create a user with name, unique email, role and password, Then the user can sign in.
-- Given an existing email, When creating a user, Then "email already used" is shown.
-- Given the Admin, When they try to deactivate themselves or the last active admin, Then it is refused.
+**US-03 Manage users** (FR-04 – FR-08)
+As an Admin, I want to manage user accounts, so that each staff member has their own access.
+- When I create a user with full name, unique username, role and password, Then they can sign in.
+- When the username already exists in any letter case, Then creation is refused ("username already used").
+- I can edit a user's name, username and role; I can deactivate and reactivate them; there is no delete.
+- I can set a new password for a user; the old password stops working.
+- I cannot deactivate myself or change my own role (controls disabled and server refuses).
+- Given User X is signed in, When I deactivate X or change X's role, Then X's next protected request is refused or uses the new role.
 
 ## EPIC B — Assets
-**US-04 Register an asset** (FR-04, FR-05, FR-10, FR-11, FR-14) — M
-As an Admin, I want to register an asset with its details, location and photo, so that it is in the inventory.
-- Given the form, When name, category, status and location are filled and saved, Then the asset is created with the next `GA-nnnnnn` number and today's registration date.
-- Given a missing required field, Then save is blocked and the field shows a message.
-- Given a photo > 5 MB or not JPG/PNG/WebP, Then it is rejected with a message.
+**US-04 Register an asset** (FR-09 – FR-11, FR-13, FR-21, FR-22)
+As an Admin, I want to register an asset with its data, photo and location, so that it is in the inventory.
+- Given name, category, status and a map location, When I save, Then the asset is created with the next `AST-nnnnnn` number and the current date-time as registration date.
+- Given any required field missing, Then saving is blocked and the field explains why.
+- Given a name > 100 chars or notes > 1,000 chars, Then saving is blocked.
+- Given a photo that is not JPG/PNG or > 5 MB, Then it is rejected with a message.
+- Given a name identical to another asset, Then saving is allowed.
+- When I click/tap the map, Then the marker moves there; When I tap "use my location" and allow it, Then the marker moves to my position.
+- Given a location outside Saudi Arabia, Then saving is refused with "location must be inside Saudi Arabia".
 
-**US-05 Pick location on map** (FR-14, FR-15) — M
-As an Admin, I want to click the map or use my GPS to set the location, so that it is accurate without typing coordinates.
-- When I click the map, Then the marker moves there and lat/lng fields update.
-- When I type valid lat/lng, Then the marker moves.
-- When I tap "use my location" and allow it, Then the marker moves to my position.
-- When the location is outside Saudi Arabia, Then save is blocked with "location must be inside Saudi Arabia".
+**US-05 Proximity warning** (FR-26)
+As an Admin, I want to be warned about nearby assets of the same category, so that I don't register one asset twice.
+- Given an active Street light at P, When I place a new Street light ≤ 10 m from P, Then a warning lists it (number, name, distance) and highlights it on the map.
+- Then I can continue and save without giving a reason, or cancel.
+- Given an active Tree ≤ 10 m from P, When I place a Street light, Then no warning.
+- Given an archived Street light ≤ 10 m, Then no warning.
+- Given a Street light 11 m away, Then no warning.
+- When I edit an existing asset and change its location or category, Then the same check runs, excluding the asset itself.
 
-**US-06 Duplicate warning** (FR-20) — M
-As an Admin, I want to be warned about nearby assets of the same category, so that I don't register the same asset twice.
-- Given an existing Street light at P, When I set a new Street light within 15 m of P, Then a warning lists it (number, name, distance) and highlights it on the map.
-- Then I can either open the existing asset, or tick "this is a different asset" and save.
-- Given a Tree within 15 m, When registering a Street light, Then no warning is shown.
+**US-06 Edit an asset** (FR-12, FR-13, FR-20)
+- I can change name, category, status, location, photo (replace/remove) and notes; asset number and registration date are read-only.
+- After changing status, the new status appears in the list, map and dashboard.
 
-**US-07 Edit an asset** (FR-06) — M
-As an Admin, I want to update an asset's status and data, so that the register reflects reality.
-- When I change the status and save, Then the new status shows on the list and map colour.
-- Then asset number and registration date are not editable.
+**US-07 Delete (archive) an asset** (FR-14)
+- When I click Delete, Then a confirmation names the asset; on confirm it disappears from list, map, search and dashboard.
+- Its asset number is never given to another asset.
 
-**US-08 Delete an asset** (FR-07) — M
-As an Admin, I want to delete a wrong asset, so that the inventory is clean.
-- When I click delete, Then a confirmation dialog names the asset; on confirm, it disappears from list, map and dashboard.
+**US-08 Asset details** (FR-15)
+- Any user can open details: number, name, category, status, registration date (DD/MM/YYYY), notes, photo and a small map.
 
-**US-09 Browse & view details** (FR-08, FR-09) — M
-As any user, I want to browse a list and open an asset's details, so that I can find information.
-- The list shows 20 per page, sortable by number, name, status and registration date.
-- Details show all fields, photo and a mini-map.
+**US-09 Camera capture** (FR-16) — Could
+- On a phone, the photo field offers taking a picture with the camera.
 
 ## EPIC C — Categories
-**US-10 Manage categories** (FR-12, FR-13) — M
-As an Admin, I want to manage categories, so that assets are classified consistently.
-- I can add a category with Arabic and English names (both required, unique).
-- I can rename a category and assets show the new name.
-- When I delete a category used by assets, Then it is refused with the number of assets using it.
+**US-10 Manage categories** (FR-17 – FR-19)
+- I can add a category with Arabic and English names; both required.
+- A name that already exists in the same language is refused.
+- Renaming a category keeps its assets; they show the new name.
+- Deleting a category used by any asset (including archived) is refused with an explanation; an unused category can be deleted.
+- A fresh installation has Street lights, Trees and Signboards.
 
 ## EPIC D — Map
-**US-11 See all assets on the map** (FR-16, FR-17) — M
-As any user, I want to see all assets on a map coloured by status, so that I understand the situation at a glance.
-- With 10,000 assets, markers cluster and the map is usable within 3 s.
-- A legend explains colours with text.
+**US-11 Map overview** (FR-23, FR-24)
+As any user, I want to see active assets on a map distinguished by status, so that I understand the situation at a glance.
+- The map opens centred on Saudi Arabia showing active assets matching the current filters.
+- Each status has a distinct marker style plus a legend with text labels.
+- With 10,000 assets, the page opens in ≤ 3 s.
 
-**US-12 Asset popup** (FR-18) — M
-- When I select a marker, Then a popup shows thumbnail, number, name, category, status and a "details" link.
+**US-12 Asset on map** (FR-25)
+- When I select a marker, Then I see number, name, category, status and photo thumbnail with a link to details.
 
-**US-13 Search & filter** (FR-19) — M
-As any user, I want to search and filter, so that I find specific assets quickly.
-- Typing part of a name or number filters results; selecting categories/statuses narrows them; map and list show the same result set; "clear" resets.
+## EPIC E — Search & filter
+**US-13 Search and filter** (FR-27 – FR-30)
+As any user, I want to search and filter, so that I find assets quickly.
+- Typing part of a name or number returns matching active assets.
+- Searching "اشارة" finds an asset named "إشارة"; "مدرسه" finds "مدرسة"; text with diacritics matches text without them.
+- I can combine category, status and registration date from/to with the search text.
+- The list and the map show the same results; results are paginated, newest first.
+- Results return in ≤ 2 s with 10,000 assets.
 
-## EPIC E — Dashboard
-**US-14 Indicators** (FR-21) — M
-As an Admin, I want to see totals by category and status, so that I can monitor the inventory.
-- Dashboard shows total, per-category and per-status counts matching the database.
-- Clicking a count opens the list with that filter applied.
+## EPIC F — Dashboard
+**US-14 Dashboard** (FR-31)
+As any user, I want to see asset totals, so that I can monitor the inventory.
+- I see total active assets, counts per category and per status; numbers match the database at the moment the page is opened; archived assets are excluded.
 
-## EPIC F — Language
-**US-15 Switch language** (FR-22) — M
-As any user, I want to use Arabic or English, so that I work in my preferred language.
-- Default is Arabic RTL; switching to English flips to LTR and translates all labels; the choice persists after reload.
+## EPIC G — Language
+**US-15 Language** (FR-32, FR-33)
+- First visit is in Arabic (RTL). Switching to English flips to LTR and translates all labels; after reload the choice persists on this device.
+- Category names follow the UI language; dates show as DD/MM/YYYY in Riyadh time.
