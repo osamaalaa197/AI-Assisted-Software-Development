@@ -27,3 +27,6 @@ New project with DbContext mapping, `geography` spatial queries, search via full
 
 ## Verification
 How this decision is proven in practice: TC-074 (Domain/Application never reference EF Core or Npgsql); provider contract tests TC-036…TC-047 and TC-054…TC-061 run against `Persistence.PostgreSql` in CI.
+
+## Changes after independent review (v1.1 · 2026-12-12)
+The provider contract suite contains **only persistence-level tests** (integration tests of TC-038, TC-040–TC-048, TC-054–TC-061), not E2E/UI tests (TC-036, TC-037, TC-039 removed from it) (RV-GIS-14). It pins the semantics a second provider must reproduce: points on the boundary are inside; boundary edges are straight lines in lon/lat; distances on the ellipsoid; 10.0 m is inside the rule; the admin lock of ADR-007 v1.1; Arabic search equivalences of FR-28.

@@ -1,4 +1,7 @@
 # Personas
+| Version | Date | Status |
+|---|---|---|
+| 1.0 | 2026-12-11 | Approved at G2 (D-16) |
 Derived from the two BRD actors and the BO answers. Used to justify design choices (the "why" column in the UI spec).
 
 ## P-01 Khalid — System Admin (مدير النظام)

@@ -31,6 +31,15 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 | Evidence level | **Verbal** — reported by the participant on 2026-12-11 |
 | Action | Written confirmation of G2 requested together with the G3 submission |
 
+### G2 — post-approval correction (2026-12-12)
+| Item | Value |
+|---|---|
+| What changed | Prototype **v1.4.3**: defect fixes from the independent Arabic UX & accessibility review ([report](../reviews/phase-02/05-arabic-ux-2026-12-12.md)) — bidi isolation, focus kept on re-render, keyboard marker placement, border contrast, sheet focus trap, Arabic plurals, Arabic-Indic digits in search, Enter in dialogs, DD/MM/YYYY date fields, 44 px touch targets, labels, field errors, Riyadh time |
+| What did **not** change | Screens, flows, fields, rules, scope, CR status. No new feature |
+| New prototype SHA-256 | `c69343f5f8026ab2f5361fb68bae677b8e8a4048f73c38f9fbfcee3d16646dd8` |
+| Approved hash (G2) | `b963b5b0…12f7` stays recorded above as what the BO approved |
+| Decision | D-24 — classified as a defect correction; the BO is **informed** at G3 and may ask to review it |
+
 ## G3
 Pending — submitted with [G3-review.md](../03-engineering/G3-review.md). The BO's decision on G3 is requested **in writing** and will be stored in `docs/decisions/evidence/`.
 

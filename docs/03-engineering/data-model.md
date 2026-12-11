@@ -1,9 +1,11 @@
 # Data Model
+**Version 1.1 · 2026-12-12 · Status: submitted for Gate G3** (1.1: independent-review fixes — sessions table, boundary as geometry, no created_by/updated_by, coordinate rules)
+
 Source: SRS §6–7 (R-01…R-07), ADR-004, ADR-008, ADR-009, ADR-010. Database: PostgreSQL 17 + PostGIS. All timestamps `timestamptz` stored in UTC, shown in Riyadh time (FR-33).
 
 ```mermaid
 erDiagram
-  USERS ||--o{ ASSETS : "created_by / updated_by"
+  USERS ||--o{ USER_SESSIONS : "has"
   CATEGORIES ||--o{ ASSETS : "classifies"
   USERS {
     int id PK
@@ -27,7 +29,7 @@ erDiagram
     text name "<=100"
     int category_id FK
     text status "GOOD | NEEDS_MAINTENANCE | OUT_OF_SERVICE"
-    geography location "Point 4326"
+    geography location "Point 4326, full double precision"
     text photo_path "nullable"
     text notes "<=1000, nullable"
     text search_text "normalised name + number"
@@ -35,12 +37,18 @@ erDiagram
     bool is_archived
     timestamptz archived_at
     timestamptz updated_at
-    int created_by FK
-    int updated_by FK
+  }
+  USER_SESSIONS {
+    uuid id PK
+    int user_id FK
+    timestamptz created_at
+    timestamptz last_seen_at
+    timestamptz expires_at "absolute max 12 h"
+    timestamptz revoked_at "set on sign-out / stamp change"
   }
   KSA_BOUNDARY {
     int id PK
-    geography geom "MultiPolygon 4326, Natural Earth"
+    geometry geom "MultiPolygon 4326, subdivided pieces; source per Q73"
   }
 ```
 
@@ -74,27 +82,40 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | name | text | required, 1–100, duplicates allowed | FR-09, C-05, C-06 |
 | category_id | int | FK → categories RESTRICT | FR-09 |
 | status | text | CHECK 3 values | FR-20 |
-| location | geography(Point,4326) | required; must satisfy `ST_Covers(ksa_boundary.geom, location)` (checked in API) | FR-21, FR-22 |
+| location | geography(Point,4326) | required; full double precision, **never rounded**; lat ∈ [-90,90], lng ∈ [-180,180]; must satisfy planar `ST_Covers(ksa_boundary.geom, location::geometry)` on POST **and** PUT | FR-21, FR-22, ADR-008 v1.1 |
 | photo_path | text null | relative path on photo volume | FR-13, ADR-010 |
 | notes | text null | ≤ 1000 | FR-09 |
 | search_text | text | normalised(name) + ' ' + lower(asset_number); maintained by the API on every save | FR-27, FR-28 |
 | registered_at | timestamptz | default now(); never updated | FR-11, C-07 |
 | is_archived / archived_at | bool / timestamptz | soft delete | FR-14, R-02 |
-| updated_at, created_by, updated_by | | technical tracking (not a business audit log, Q9) | NFR-06 |
+| updated_at | timestamptz | technical; `created_by`/`updated_by` were **removed** (they linked users to actions, which SRS §6 does not include — RV-SEC-22) | Q9 |
 
-### ksa_boundary
-One row loaded by migration from Natural Earth Admin-0 (public domain). GiST index.
+### user_sessions (ADR-007 v1.1)
+| Column | Type | Rules |
+|---|---|---|
+| id | uuid | PK, carried in the encrypted auth cookie |
+| user_id | int | FK → users |
+| created_at, last_seen_at | timestamptz | sliding 8 h inactivity (A-04) checked against `last_seen_at` |
+| expires_at | timestamptz | absolute 12 h after sign-in |
+| revoked_at | timestamptz null | set on sign-out; set for **all** sessions of a user on role change, deactivation or password set |
+
+### ksa_boundary (ADR-008 v1.1)
+`geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source pending BO decision Q73** (proposed: OSM-derived country polygon, ODbL, + 500 m seaward tolerance; or an official boundary supplied by the authority). The migration records source, edition, date and SHA-256 in a `boundary_source` row.
+
+### Coordinate rules (RV-GIS-06)
+Domain `GeoPoint(Latitude, Longitude)` → one mapper → NetTopologySuite `Point(x = Longitude, y = Latitude)`, SRID 4326 → SQL `ST_MakePoint(lng, lat)`. API JSON uses named `lat`/`lng`; the map payload array order is `[id, lat, lng, status, categoryId]`. No other code constructs points.
 
 ## Indexes
 | Index | Serves | Why |
 |---|---|---|
-| `assets USING gist (location) WHERE NOT is_archived` | proximity (FR-26), map bbox | spatial queries in ms |
+| `assets USING gist (location) WHERE NOT is_archived` | proximity (FR-26) | queries state `NOT is_archived` literally so this partial index is used (RV-GIS-09) |
 | `assets USING gin (search_text gin_trgm_ops) WHERE NOT is_archived` | partial search (FR-27/28) | `%term%` without full scan |
 | `assets (registered_at DESC, id DESC) WHERE NOT is_archived` | default order + paging (FR-30) | keyset-friendly |
 | `assets (category_id, status) WHERE NOT is_archived` | filters, dashboard (FR-29, FR-31) | |
 | unique `assets(asset_number)` | R-01 | |
 | unique `users(username)` (citext) | C-02 | |
-| `ksa_boundary USING gist (geom)` | FR-22 | |
+| `ksa_boundary USING gist (geom)` on subdivided pieces | FR-22 | bounded point-in-polygon cost |
+| `user_sessions (user_id) WHERE revoked_at IS NULL` | FR-08 | revoke all sessions of a user |
 
 ## Migrations & seed
-EF Core migrations create everything (extensions `postgis`, `pg_trgm`, `citext`; sequence; boundary load). Seed on first start: 3 categories; first admin from `GEOASSETS_ADMIN_USERNAME` / `GEOASSETS_ADMIN_PASSWORD` (FR-03). Optional demo seed (`--seed-demo 10000`) for testing NFR-04 — never in production.
+EF Core migrations create everything (extensions `postgis`, `pg_trgm`, `citext`; sequence; boundary load). Seed on first start: 3 categories; first admin from `GEOASSETS_ADMIN_USERNAME` / `GEOASSETS_ADMIN_PASSWORD` in `.env` (FR-03); if no admin exists and they are missing or invalid the app refuses to start (ADR-007 v1.1). Optional demo seed (`--seed-demo 10000`) for testing NFR-04 — never in production.

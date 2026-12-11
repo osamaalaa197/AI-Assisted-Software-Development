@@ -19,3 +19,11 @@ One optional photo per asset, JPG/PNG, ≤ 5 MB (FR-13, Q5); uploads must be che
 
 ## Verification
 How this decision is proven in practice: TC-029, TC-030 (type by signature, size), TC-034, TC-066 (authorised access), TC-069 (backup/restore includes photos); review-04 SEC-12, SEC-13.
+
+## Changes after independent review (v1.1 · 2026-12-12)
+| Finding | Control added | Test |
+|---|---|---|
+| RV-SEC-07 upload hardening, RV-SEC-08 EXIF | **Decode and re-encode every upload** (JPEG → JPEG q85, PNG → PNG) after honouring the EXIF orientation. Re-encoding strips all metadata (GPS, device, timestamps) and defeats polyglot files; a file that does not decode is refused (`PHOTO_TYPE`). Before decoding, the header dimensions are read and images above 8,000 px per side or 40 MP are refused (`PHOTO_DIMENSIONS`) to stop decompression bombs. Request size limit 6 MB on the upload endpoints (Kestrel + multipart limits). | TC-029, TC-030, TC-075 |
+| RV-SEC-07 serving | Photo endpoints send `Content-Type` from the stored type, `X-Content-Type-Options: nosniff`, `Content-Disposition: inline; filename="<asset-number>.jpg"`, `Cache-Control: private, max-age=300`. | TC-067 |
+| RV-SEC-06 archived photos | `GET /assets/{id}/photo`, `/thumbnail`, `PUT` and `DELETE` return **404** for archived assets; files of archived assets are kept only for backup. | TC-048 |
+| RV-SEC-14 licence | Image library: **SkiaSharp (MIT)**. ImageSharp was considered and **rejected**: its Six Labors Split License can require a paid licence, which needs BO approval (Q71). Every dependency is listed in the licence inventory (T-35). | TC-079 |

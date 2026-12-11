@@ -13,7 +13,7 @@
 <style>
 :root{
  --primary:#0B6E4F;--primary-d:#08523B;--primary-t:#E4F1EC;--primary-t2:#CFE6DC;
- --bg:#F4F6F5;--surface:#FFFFFF;--surface-2:#EEF2F0;--text:#1B2530;--muted:#56626D;--border:#D9E0DD;--border-strong:#BCC7C2;
+ --bg:#F4F6F5;--surface:#FFFFFF;--surface-2:#EEF2F0;--text:#1B2530;--muted:#56626D;--border:#D9E0DD;--border-strong:#7D8B85; /* RV-AR-05: 3.56:1 on white (WCAG 1.4.11 ≥ 3:1) */
  --good:#1E7B34;--good-t:#E5F2E8;--maint:#A35505;--maint-t:#FBEEDF;--out:#B3261E;--out-t:#F8E4E2;
  --focus:#0B6E4F;--r:8px;--r-lg:12px;
  --sh-1:0 1px 2px rgba(16,32,28,.06),0 1px 3px rgba(16,32,28,.08);
@@ -27,7 +27,7 @@
 /* CR-01 (proposal): dark theme — same tokens, darker values; status hues lifted to keep ≥4.5:1 on dark surfaces */
 [data-theme=dark]{
  --primary:#43B98D;--primary-d:#5CCB9F;--primary-t:#14352B;--primary-t2:#1D4A3C;
- --bg:#0E1412;--surface:#161E1B;--surface-2:#202A26;--text:#E5ECE8;--muted:#9CAAA4;--border:#2A3531;--border-strong:#3B4843;
+ --bg:#0E1412;--surface:#161E1B;--surface-2:#202A26;--text:#E5ECE8;--muted:#9CAAA4;--border:#2A3531;--border-strong:#5E6C66;
  --good:#5CC985;--good-t:#16321F;--maint:#F2A65A;--maint-t:#3A2914;--out:#F4776F;--out-t:#3E1C1A;--focus:#5CCB9F;
  --sh-1:0 1px 2px rgba(0,0,0,.4);--sh-2:0 6px 18px rgba(0,0,0,.45);
  --on-primary:#062019;--primary-ink:#8FDDBD;--hover:#1C2622;--th-bg:#1A231F;--field:#111816;--hover-border:#56645E;
@@ -410,6 +410,18 @@ button.cmp-r{cursor:pointer}button.cmp-r:hover{color:var(--text)}
 .rsum .dupn{color:#B3261E;font-weight:600}
 .rsum:hover{box-shadow:0 0 0 2px var(--primary),0 2px 6px rgba(0,0,0,.28)}
 
+/* ---- v1.4.3: independent review fixes (Arabic UX & accessibility) ---- */
+bdi,.num-t{unicode-bidi:isolate}
+.cards{display:none;gap:8px}
+.cards .rcard{border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.more label .err{display:block;font-size:12px}
+@media (max-width:820px){
+ .cards.show-m{display:grid}
+ .btn,.btn.sm,.chip,.fchip,.seg button,.mpanel .seg button{min-height:44px}
+ .icon-btn{min-width:44px;min-height:44px}
+ .lyr label,.mp-c{min-height:44px}
+ .toast{inset-block-start:auto;inset-block-end:84px}
+}
 .tabbar{display:none}
 .mk{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .mk span{display:block;border:2px solid #fff}
@@ -523,19 +535,19 @@ map:"الخريطة",list:"القائمة",results:"نتيجة",num:"رقم ال
 GOOD:"بحالة جيدة",MAINT:"يحتاج إلى صيانة",OUT:"خارج الخدمة",edit:"تعديل",del:"حذف",save:"حفظ الأصل",saveC:"حفظ",cancel:"إلغاء",
 newAsset:"تسجيل أصل جديد",editAsset:"تعديل الأصل",auto:"يُولَّد تلقائيًا عند الحفظ",required:"هذا الحقل مطلوب",max100:"الحد الأقصى ١٠٠ حرف",
 tapMap:"اضغط على الخريطة لتحديد موقع الأصل",myLoc:"استخدم موقعي",outKSA:"يجب أن يكون الموقع داخل المملكة العربية السعودية",noLoc:"حدد موقع الأصل على الخريطة",
-proxFound:n=>`يوجد ${n} أصل من نفس التصنيف على بعد ${fmtN(10)} أمتار أو أقل`,proxNone:"لا توجد أصول متقاربة من نفس التصنيف",proxNote:"تأكد أنه ليس الأصل نفسه. يمكنك الحفظ، أو نقل العلامة، أو فتح الأصل الموجود.",proxNeedCat:"اختر التصنيف لفحص الأصول المتقاربة",
+proxFound:n=>`${n} من نفس التصنيف على بعد ${fmtN(10)} أمتار أو أقل`,proxNone:"لا توجد أصول متقاربة من نفس التصنيف",proxNote:"تأكد أنه ليس الأصل نفسه. يمكنك الحفظ، أو نقل العلامة، أو فتح الأصل الموجود.",proxNeedCat:"اختر التصنيف لفحص الأصول المتقاربة",
 m:"م",open:"فتح",choosePhoto:"اختيار صورة",takePhoto:"التقاط صورة",photoHint:"JPG أو PNG، حتى ٥ ميجابايت. اختيارية.",removePhoto:"إزالة",noPhoto:"لا توجد صورة",saved:n=>`تم حفظ الأصل ${n}`,deleted:n=>`تم حذف الأصل ${n}`,
 delQ:"حذف هذا الأصل؟",delBody:n=>`سيُحذف <b>${n}</b> من القوائم والخريطة ولوحة المؤشرات.`,
-nameAr:"الاسم بالعربية",nameEn:"الاسم بالإنجليزية",count:"عدد الأصول",addCat:"إضافة تصنيف",editCat:"تعديل التصنيف",inUse:n=>`مرتبط بـ ${n} أصل، لا يمكن حذفه`,catTaken:"هذا الاسم مستخدم لتصنيف آخر",delCatQ:"حذف التصنيف؟",catSaved:"تم حفظ التصنيف",
-fullName:"الاسم الكامل",role:"الدور",ADMIN:"مدير النظام",VIEWER:"مستخدم استعراض",active:"نشط",inactive:"موقوف",deactivate:"إيقاف",activate:"تفعيل",setPw:"كلمة المرور",addUser:"إضافة مستخدم",editUser:"تعديل المستخدم",self:"لا يمكنك تعديل دورك أو إيقاف حسابك",you:"أنت",userTaken:"اسم المستخدم مستخدم مسبقًا",newPw:"كلمة المرور الجديدة",pwSet:"تم تعيين كلمة المرور",pwMin:"٨ أحرف على الأقل",
+nameAr:"الاسم بالعربية",nameEn:"الاسم بالإنجليزية",count:"عدد الأصول",addCat:"إضافة تصنيف",editCat:"تعديل التصنيف",inUse:n=>`لا يمكن حذف التصنيف لارتباطه بـ ${n}`,catTaken:"هذا الاسم مستخدم لتصنيف آخر",delCatQ:"حذف التصنيف؟",catSaved:"تم حفظ التصنيف",
+fullName:"الاسم الكامل",role:"الدور",ADMIN:"مدير النظام",VIEWER:"مستخدم الاستعراض",active:"نشط",inactive:"موقوف",deactivate:"إيقاف",activate:"تفعيل",setPw:"كلمة المرور",addUser:"إضافة مستخدم",editUser:"تعديل المستخدم",self:"لا يمكنك تعديل دورك أو إيقاف حسابك",you:"أنت",userTaken:"اسم المستخدم مستخدم مسبقًا",newPw:"كلمة المرور الجديدة",pwSet:"تم تعيين كلمة المرور",pwMin:"٨ أحرف على الأقل",
 noResults:"لا توجد أصول مطابقة",noResultsSub:"جرّب إزالة أحد الفلاتر أو البحث بكلمة أقصر.",page:"صفحة",of:"من",lang:"English",showing:(a,b)=>`تُعرض أول ${fmtN(a)} من ${fmtN(b)}. ضيّق النتائج بالفلاتر.`,
 forbidden:"ليست لديك صلاحية لهذه الصفحة",forbiddenSub:"هذه الصفحة متاحة لمدير النظام فقط.",home:"العودة للوحة المؤشرات",
-badType:"الصورة يجب أن تكون JPG أو PNG",badSize:"حجم الصورة يجب ألا يتجاوز ٥ ميجابايت",gpsNo:"تعذر تحديد موقعك",
+badType:"الصورة يجب أن تكون JPG أو PNG",badSize:"حجم الصورة يجب ألا يتجاوز ٥ ميجابايت",gpsNo:"تعذر تحديد موقعك",mainNav:"التنقل الرئيسي",viewMode:"طريقة العرض",prev:"السابق",next:"التالي",close:"إغلاق",notFound:"الصفحة أو الأصل غير موجود",placeCenter:"ضع العلامة في وسط الخريطة",mapKeys:"استخدم الأسهم لتحريك الخريطة ثم Enter لوضع العلامة",gpsAcc:a=>`دقة الموقع ±${a} م: اسحب العلامة إلى المكان الدقيق`,datePh:"يوم/شهر/سنة",badDate:"اكتب التاريخ بالصيغة يوم/شهر/سنة",
 proposal:"مقترح",dark:"الوضع الداكن",light:"الوضع الفاتح",updated:"آخر تحديث",refresh:"تحديث البيانات",
 explore:"استكشاف المؤشرات",exploreSub:"اختر منطقة أو تصنيفًا أو فترة، وتتغير كل المؤشرات معًا",
 region:"المنطقة",allRegions:"كل المناطق",period:"الفترة",allTime:"كل الفترات",d30:"آخر ٣٠ يومًا",d90:"آخر ٩٠ يومًا",reset:"إعادة الضبط",
 attention:"تحتاج تدخل",attentionSub:"يحتاج إلى صيانة + خارج الخدمة",outNow:"خارج الخدمة الآن",outSub:"أولوية الإصلاح",new30:"سُجلت آخر ٣٠ يومًا",
-vsPrev:(p,up)=>`${up?"▲":"▼"} ${p} عن الـ٣٠ يومًا السابقة`,photoDone:"اكتمال الصور",photoSub:n=>`${n} أصل بدون صورة`,
+vsPrev:(p,up)=>`${up?"▲":"▼"} ${p} عن الـ٣٠ يومًا السابقة`,photoDone:"اكتمال الصور",photoSub:n=>`${n} بدون صورة`,
 insights:"رؤى تلقائية",insightsSub:"قواعد ثابتة تُحسب من البيانات الحالية",
 insCat:(c,p)=>`${c}: ${p} منها تحتاج تدخل، وهي الأعلى بين التصنيفات`,insCatSub:"اعرض الأصول التي تحتاج صيانة أو خارج الخدمة",
 insRg:(r,n)=>`${r} فيها أكبر عدد من الأصول خارج الخدمة (${n})`,insRgSub:"اعرضها على الخريطة",
@@ -563,19 +575,19 @@ map:"Map",list:"List",results:"results",num:"Asset number",name:"Asset name",reg
 GOOD:"Good",MAINT:"Needs maintenance",OUT:"Out of service",edit:"Edit",del:"Delete",save:"Save asset",saveC:"Save",cancel:"Cancel",
 newAsset:"Register a new asset",editAsset:"Edit asset",auto:"Generated automatically on save",required:"This field is required",max100:"Maximum 100 characters",
 tapMap:"Tap the map to set the asset location",myLoc:"Use my location",outKSA:"Location must be inside Saudi Arabia",noLoc:"Select the asset location on the map",
-proxFound:n=>`${n} asset(s) of the same category within 10 m`,proxNone:"No nearby assets of this category",proxNote:"Make sure it is not the same asset. You can save anyway, move the marker, or open the existing asset.",proxNeedCat:"Choose a category to check for nearby assets",
+proxFound:n=>`${n} of the same category within 10 m`,proxNone:"No nearby assets of this category",proxNote:"Make sure it is not the same asset. You can save anyway, move the marker, or open the existing asset.",proxNeedCat:"Choose a category to check for nearby assets",
 m:"m",open:"Open",choosePhoto:"Choose photo",takePhoto:"Take photo",photoHint:"JPG or PNG, up to 5 MB. Optional.",removePhoto:"Remove",noPhoto:"No photo",saved:n=>`Asset ${n} saved`,deleted:n=>`Asset ${n} deleted`,
 delQ:"Delete this asset?",delBody:n=>`<b>${n}</b> will be removed from lists, the map and the dashboard.`,
-nameAr:"Arabic name",nameEn:"English name",count:"Assets",addCat:"Add category",editCat:"Edit category",inUse:n=>`Used by ${n} assets, can't be deleted`,catTaken:"This name is already used by another category",delCatQ:"Delete category?",catSaved:"Category saved",
+nameAr:"Arabic name",nameEn:"English name",count:"Assets",addCat:"Add category",editCat:"Edit category",inUse:n=>`Cannot delete: used by ${n}`,catTaken:"This name is already used by another category",delCatQ:"Delete category?",catSaved:"Category saved",
 fullName:"Full name",role:"Role",ADMIN:"Admin",VIEWER:"Viewer",active:"Active",inactive:"Deactivated",deactivate:"Deactivate",activate:"Reactivate",setPw:"Password",addUser:"Add user",editUser:"Edit user",self:"You can't change your own role or deactivate yourself",you:"You",userTaken:"Username already in use",newPw:"New password",pwSet:"Password updated",pwMin:"At least 8 characters",
 noResults:"No matching assets",noResultsSub:"Try removing a filter or searching with fewer letters.",page:"Page",of:"of",lang:"العربية",showing:(a,b)=>`Showing first ${a} of ${b}. Narrow down with filters.`,
 forbidden:"You don't have access to this page",forbiddenSub:"This page is available to admins only.",home:"Back to dashboard",
-badType:"Photo must be JPG or PNG",badSize:"Photo must not exceed 5 MB",gpsNo:"Couldn't get your location",
+badType:"Photo must be JPG or PNG",badSize:"Photo must not exceed 5 MB",gpsNo:"Couldn't get your location",mainNav:"Main navigation",viewMode:"View",prev:"Previous",next:"Next",close:"Close",notFound:"Page or asset not found",placeCenter:"Place marker at map centre",mapKeys:"Use the arrow keys to move the map, then Enter to place the marker",gpsAcc:a=>`Location accuracy ±${a} m: drag the marker to the exact spot`,datePh:"DD/MM/YYYY",badDate:"Enter the date as DD/MM/YYYY",
 proposal:"Proposal",dark:"Dark mode",light:"Light mode",updated:"Updated",refresh:"Refresh data",
 explore:"Explore indicators",exploreSub:"Pick a region, category or period and every indicator updates together",
 region:"Region",allRegions:"All regions",period:"Period",allTime:"All time",d30:"Last 30 days",d90:"Last 90 days",reset:"Reset",
 attention:"Need attention",attentionSub:"Needs maintenance + out of service",outNow:"Out of service now",outSub:"Repair priority",new30:"Registered, last 30 days",
-vsPrev:(p,up)=>`${up?"▲":"▼"} ${p} vs previous 30 days`,photoDone:"Photo completeness",photoSub:n=>`${n} assets without a photo`,
+vsPrev:(p,up)=>`${up?"▲":"▼"} ${p} vs previous 30 days`,photoDone:"Photo completeness",photoSub:n=>`${n} without a photo`,
 insights:"Automatic insights",insightsSub:"Fixed rules computed from the current data",
 insCat:(c,p)=>`${c}: ${p} need attention, the highest of all categories`,insCatSub:"Show the assets that need maintenance or are out of service",
 insRg:(r,n)=>`${r} has the most out-of-service assets (${n})`,insRgSub:"Show them on the map",
@@ -634,22 +646,30 @@ let dashF={rgn:"",cat:"",per:"all"};let mapBase="street",mapMode="markers";let l
 let mapLayers={regions:true,dups:true,grid:false,recent:false,noph:false},colorBy="status",mapFocus=null;
 
 // ---------- helpers ----------
-const norm=s=>String(s).toLowerCase().replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+const norm=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0).toLowerCase().replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
 const digits=x=>lang==="ar"?String(x).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):String(x); // D-11: Arabic UI uses Arabic-Indic digits, English UI uses Western digits; IDs and coordinates stay Latin
-const fmtD=d=>{const p=n=>String(n).padStart(2,"0");return digits(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
+const fmtD=d=>{const x=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",day:"2-digit",month:"2-digit",year:"numeric"}).formatToParts(d).map(o=>[o.type,o.value]));return digits(`${x.day}/${x.month}/${x.year}`)}; // RV-AR-19: Riyadh time (Q62)
+const fmtM=m=>(+m).toLocaleString(lang==="ar"?"ar-SA":"en-US",{minimumFractionDigits:1,maximumFractionDigits:1}); // distances: always one decimal
 const fmtN=n=>n.toLocaleString(lang==="ar"?"ar-SA":"en-US");
 const catName=id=>{const c=cats.find(c=>c.id==id);return c?c[lang]:""};
 const badge=s=>`<span class="badge ${s}"><span class="shape ${s}"></span>${t(s)}</span>`;
 const dist=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180;const dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const inKSA=(la,ln)=>la>=16.3&&la<=32.2&&ln>=34.5&&ln<=55.7; // prototype only: the real app checks the official boundary polygon (A-02)
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bd=s=>`<bdi>${esc(s)}</bdi>`; // RV-AR-01: user-typed text is isolated so mixed Arabic/English never reorders the sentence around it
+// RV-AR-06: CLDR plural categories (Arabic has zero/one/two/few/many/other)
+const pl=(n,f)=>{const k=new Intl.PluralRules(lang==="ar"?"ar":"en").select(n);return (f[lang][k]||f[lang].other).replace("{n}",`<span class="num-t">${fmtN(n)}</span>`)};
+const PLF={results:{ar:{zero:"لا توجد نتائج",one:"نتيجة واحدة",two:"نتيجتان",few:"{n} نتائج",many:"{n} نتيجة",other:"{n} نتيجة"},en:{one:"{n} result",other:"{n} results"}},
+ assets:{ar:{zero:"لا أصول",one:"أصل واحد",two:"أصلان",few:"{n} أصول",many:"{n} أصلًا",other:"{n} أصل"},en:{one:"{n} asset",other:"{n} assets"}}};
 const initials=n=>{const w=n.trim().split(/\s+/).map(x=>x.replace(/^ال(?=..)/,""));return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase()};
 const photoBox=(a,small)=>`<div class="ph ${small?"sm":""}">${ic(a.photo?"camera":"image")}${small?"":`<span>${a.photo?t("photo"):t("noPhoto")}</span>`}</div>`;
 function toast(m){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.innerHTML=ic("check")+`<span>${m}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+// per-field error helper for dialogs (RV-AR-13)
+function fieldErr(d,id,msg){const f=d.querySelector("#"+id),e=d.querySelector("#"+id+"-e");if(!f)return!!msg;f.toggleAttribute("aria-invalid",!!msg);if(msg)f.setAttribute("aria-invalid","true");if(e)e.innerHTML=msg?ic("alert")+msg:"";return !!msg}
 function dialog(title,body,okLabel,okClass,onOk){const d=document.createElement("dialog");
- d.innerHTML=`<form method="dialog"><div class="dlg-b"><h3>${title}</h3><div>${body}</div></div><div class="dlg-f"><button class="btn" value="c" formnovalidate>${t("cancel")}</button><button class="btn ${okClass}" value="ok">${okLabel}</button></div></form>`;
- document.body.appendChild(d);d.showModal();const f=d.querySelector("input");if(f)f.focus();
- d.querySelector("form").onsubmit=e=>{if(e.submitter&&e.submitter.value==="ok"&&onOk(d)===false)e.preventDefault()};
+ d.innerHTML=`<form method="dialog" novalidate><div class="dlg-b"><h3>${title}</h3><div>${body}</div></div><div class="dlg-f"><button class="btn" type="button" data-cancel>${t("cancel")}</button><button class="btn ${okClass}" value="ok">${okLabel}</button></div></form>`;
+ document.body.appendChild(d);d.showModal();const f=d.querySelector("input");if(f)f.focus();d.querySelector("[data-cancel]").onclick=()=>d.close();
+ d.querySelector("form").onsubmit=e=>{if(onOk(d)===false)e.preventDefault()};
  d.addEventListener("close",()=>d.remove());}
 function filtered(){return assets.filter(a=>{const q=norm(filt.q.trim());
  if(q&&!(norm(a.name).includes(q)||norm(a.num).includes(q)))return false;
@@ -712,19 +732,22 @@ function mapViewCtl(m,withMode,onMode){const c=L.control({position:"topright"});
   d.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mapMode=b.dataset.m;onMode();draw()})};draw();return d};c.addTo(m);return c}
 
 // ---------- layout ----------
+// RV-AR-02: re-rendering replaces the DOM; keep keyboard focus on the same control
+function focusKey(el){if(!el||el===document.body||!document.getElementById("app").contains(el))return null;if(el.id)return "#"+CSS.escape(el.id);for(const a of el.attributes){if(a.name.startsWith("data-")&&a.name!=="data-close")return `[${a.name}="${CSS.escape(a.value)}"]`}return null}
 function shell(active,content,scr){
- setDir();document.getElementById("protoScr").textContent=scr;
+ const fk=focusKey(document.activeElement);
+ setDir();document.title=`${t(active==="add"?"newAsset":active)} · ${t("app")}`;document.getElementById("protoScr").textContent=scr;
  const admin=role==="ADMIN";const who=admin?me:users[1];
  const nav=[["dashboard","#/dashboard","dash"],["assets","#/assets","map"]].concat(admin?[["categories","#/categories","tag"],["users","#/users","users"]]:[]);
  document.getElementById("app").innerHTML=`
  <header class="top"><a class="brand" href="#/dashboard"><span class="mark">${ic("pin")}</span><span>${t("app")}</span></a>
- <nav class="main" aria-label="Main">${nav.map(([k,h,i])=>`<a href="${h}" class="${active===k?"active":""}" ${active===k?'aria-current="page"':""}>${ic(i)}${t(k)}</a>`).join("")}</nav>
+ <nav class="main" aria-label="${t("mainNav")}">${nav.map(([k,h,i])=>`<a href="${h}" class="${active===k?"active":""}" ${active===k?'aria-current="page"':""}>${ic(i)}${t(k)}</a>`).join("")}</nav>
  <div class="hdr-actions">${admin?`<a class="btn primary sm hide-m" href="#/new">${ic("plus")}${t("add")}</a>`:""}
  ${themeBtn()}<button class="btn sm" id="langBtn" lang="${lang==="ar"?"en":"ar"}" aria-label="${t("lang")}">${ic("globe")}<span class="hide-m">${t("lang")}</span></button>
- <div class="who"><span class="avatar" aria-hidden="true">${esc(initials(who.full))}</span><span class="meta">${esc(who.full)}<small>${t(who.role)}</small></span></div>
+ <div class="who"><span class="avatar" aria-hidden="true">${esc(initials(who.full))}</span><span class="meta">${bd(who.full)}<small>${t(who.role)}</small></span></div>
  <a class="icon-btn" href="#/login" title="${t("signout")}" aria-label="${t("signout")}">${ic("out","flip")}</a></div></header>
  <main>${content}</main>
- <nav class="tabbar" aria-label="Main">
+ <nav class="tabbar" aria-label="${t("mainNav")}">
   <a href="#/dashboard" class="${active==="dashboard"?"active":""}">${ic("dash")}${t("dashboard")}</a>
   <a href="#/assets" class="${active==="assets"?"active":""}">${ic("map")}${t("assets")}</a>
   ${admin?`<a href="#/new" class="fab ${active==="add"?"active":""}"><span class="c">${ic("plus")}</span>${t("add")}</a>
@@ -732,6 +755,7 @@ function shell(active,content,scr){
   <a href="#/users" class="${active==="users"?"active":""}">${ic("users")}${t("users")}</a>`:""}
  </nav>`;
  document.getElementById("langBtn").onclick=toggleLang;const tb=document.getElementById("themeBtn");if(tb)tb.onclick=toggleTheme;
+ if(fk){const n=document.querySelector(fk);if(n)n.focus({preventScroll:true});else{const h=document.querySelector("main h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }
 function forbidden(active){shell(active,`<div class="panel empty forbid">${ic("lock")}<strong>${t("forbidden")}</strong><span>${t("forbiddenSub")}</span><a class="btn" href="#/dashboard">${t("home")}</a></div>`,"403 Forbidden")}
 
@@ -750,10 +774,10 @@ function scrLogin(){
   <div class="note err-n" id="le" role="alert" hidden>${ic("alert")}<span>${t("badlogin")}</span></div>
   <button class="btn primary" style="width:100%;min-height:44px;margin-top:8px">${t("signin")}</button>
   <p style="text-align:center;margin-top:20px;display:flex;gap:6px;justify-content:center"><button type="button" class="btn sm" id="langBtn">${ic("globe")}${t("lang")}</button>${themeBtn()}</p>
-  <p class="help" dir="ltr" style="text-align:center">Prototype: any username except “wrong” signs in.</p>
+  <p class="help" dir="ltr" style="text-align:center"><bdi>Prototype: any username except “wrong” signs in.</bdi></p>
  </form></section></div>`;
  document.getElementById("langBtn").onclick=toggleLang;const tb=document.getElementById("themeBtn");if(tb)tb.onclick=toggleTheme;
- document.getElementById("lf").onsubmit=e=>{e.preventDefault();if(document.getElementById("u").value.toLowerCase()==="wrong"){document.getElementById("le").hidden=false;return}location.hash="#/dashboard"};
+ document.getElementById("lf").onsubmit=e=>{e.preventDefault();const le=document.getElementById("le");for(const id of ["u","p"]){const f=document.getElementById(id);if(!f.value.trim()){le.hidden=false;le.querySelector("span").textContent=t("required");f.setAttribute("aria-invalid","true");f.focus();return}f.removeAttribute("aria-invalid")}le.querySelector("span").textContent=t("badlogin");if(document.getElementById("u").value.toLowerCase()==="wrong"){document.getElementById("le").hidden=false;return}location.hash="#/dashboard"};
 }
 // CR-02: the dashboard slice. With proposals off this is simply every active asset (approved baseline, Q33).
 function dashSet(ignoreRgn){if(!cr)return assets;const since=dashF.per==="all"?null:new Date(NOW-(+dashF.per)*864e5);
@@ -918,17 +942,17 @@ function mapPanel(m,applyMode,lgDiv,refresh){const c=L.control({position:"toprig
 function scrAssets(){
  const res=filtered();const per=20;const pages=Math.max(1,Math.ceil(res.length/per));pageNo=Math.min(pageNo,pages);const pg=res.slice((pageNo-1)*per,pageNo*per);const nf=nFilt();
  const empty=`<div class="empty">${ic("search")}<strong>${t("noResults")}</strong><span>${t("noResultsSub")}</span><button class="btn sm" data-clear>${t("clear")}</button></div>`;
- shell("assets",`<div class="page-head"><h1>${t("assets")}<span class="count num-t">${fmtN(res.length)} ${t("results")}</span></h1>
- <div class="seg" role="group" aria-label="View"><button data-v="map" aria-pressed="${view==="map"}">${ic("map")}${t("map")}</button><button data-v="list" aria-pressed="${view==="list"}">${ic("list")}${t("list")}</button></div></div>
- <div class="toolbar"><div class="search">${ic("search")}<input type="search" id="q" placeholder="${t("search")}" value="${esc(filt.q)}" aria-label="${t("search")}" aria-keyshortcuts="/">${filt.q?"":`<kbd aria-hidden="true">/</kbd>`}</div>
+ shell("assets",`<div class="page-head"><h1>${t("assets")}<span class="count">${pl(res.length,PLF.results)}</span></h1>
+ <div class="seg" role="group" aria-label="${t("viewMode")}"><button data-v="map" aria-pressed="${view==="map"}">${ic("map")}${t("map")}</button><button data-v="list" aria-pressed="${view==="list"}">${ic("list")}${t("list")}</button></div></div>
+ <div class="toolbar"><div class="search">${ic("search")}<input type="search" id="q" placeholder="${t("search")}" value="${esc(filt.q)}" aria-label="${t("search")}" aria-keyshortcuts="/">${filt.q||lang==="ar"?"":`<kbd aria-hidden="true">/</kbd>`}</div>
   <span class="desk" style="display:contents">${catSelect()}${stChips()}<button type="button" class="btn sm" id="moreBtn" aria-expanded="${moreOpen}">${ic("cal")}${t("regRange")}${filt.from||filt.to?' <span class="badge-n">•</span>':""}</button></span>
   <button type="button" class="btn filter-btn" id="sheetBtn">${ic("filter")}${t("filters")}${nf?` <span class="badge-n">${fmtN(nf)}</span>`:""}</button>
   ${nf||filt.q?`<button type="button" class="btn link" data-clear>${t("clear")}</button>`:""}
-  <div class="more desk ${moreOpen?"open":""}"><label>${t("from")}<input type="date" id="ff" value="${filt.from}"></label><label>${t("to")}<input type="date" id="ft" value="${filt.to}"></label></div></div>
+  <div class="more desk ${moreOpen?"open":""}">${dateFields()}</div></div>
  ${activeChips()}
- ${view==="map"?`<div class="split v-map"><div class="results" role="list">${res.length?res.slice(0,100).map(a=>`<button class="rcard" role="listitem" data-id="${a.id}" aria-current="${selId===a.id}"><strong>${esc(a.name)}</strong>${badge(a.st)}<span class="meta num-t">${a.num} · ${esc(catName(a.cat))}</span></button>`).join("")+(res.length>100?`<div class="more-n">${t("showing",100,res.length)}</div>`:""):empty}</div><div class="mapcol">${cr?`<div class="mstats" id="mstats" aria-live="polite"></div>`:""}<div id="map" role="region" aria-label="${t("map")}"></div></div></div>`
- :`${res.length?`<table><thead><tr><th>${t("num")}</th><th>${t("name")}</th><th class="hide-m">${t("cat")}</th><th>${t("status")}</th><th class="hide-m">${t("reg")}</th></tr></thead><tbody>${pg.map(a=>`<tr class="click" data-id="${a.id}" tabindex="0"><td class="num-t">${a.num}</td><td>${esc(a.name)}<div class="sub show-m">${esc(catName(a.cat))}</div></td><td class="hide-m">${esc(catName(a.cat))}</td><td>${badge(a.st)}</td><td class="hide-m num-t">${fmtD(a.reg)}</td></tr>`).join("")}</tbody></table>
- <div class="pager"><button class="btn sm" id="pp" ${pageNo<=1?"disabled":""} aria-label="Previous">${ic("back","flip")}</button><span class="num-t">${t("page")} ${fmtN(pageNo)} ${t("of")} ${fmtN(pages)}</span><button class="btn sm" id="pn" ${pageNo>=pages?"disabled":""} aria-label="Next">${ic("fwd","flip")}</button></div>`:`<div class="panel">${empty}</div>`}`}`,view==="map"?"SCR-03 Assets — map view":"SCR-04 Assets — list view");
+ ${view==="map"?`<div class="split v-map"><div class="results" role="list">${res.length?res.slice(0,100).map(a=>`<button class="rcard" role="listitem" data-id="${a.id}" aria-current="${selId===a.id}"><strong>${bd(a.name)}</strong>${badge(a.st)}<span class="meta"><span class="num-t">${a.num}</span> · ${bd(catName(a.cat))}</span></button>`).join("")+(res.length>100?`<div class="more-n">${t("showing",100,res.length)}</div>`:""):empty}</div><div class="mapcol">${cr?`<div class="mstats" id="mstats" aria-live="polite"></div>`:""}<div id="map" role="region" aria-label="${t("map")}"></div></div></div>`
+ :`${res.length?`<div class="cards show-m" role="list">${pg.map(a=>`<button class="rcard" role="listitem" data-id="${a.id}"><strong>${bd(a.name)}</strong>${badge(a.st)}<span class="meta"><span class="num-t">${a.num}</span> · ${bd(catName(a.cat))} · <span class="num-t">${fmtD(a.reg)}</span></span></button>`).join("")}</div><table class="hide-m"><thead><tr><th>${t("num")}</th><th>${t("name")}</th><th class="hide-m">${t("cat")}</th><th>${t("status")}</th><th class="hide-m">${t("reg")}</th></tr></thead><tbody>${pg.map(a=>`<tr class="click" data-id="${a.id}" tabindex="0" role="link" aria-label="${esc(a.num+" "+a.name)}"><td class="num-t">${a.num}</td><td>${bd(a.name)}</td><td class="hide-m">${bd(catName(a.cat))}</td><td>${badge(a.st)}</td><td class="hide-m num-t">${fmtD(a.reg)}</td></tr>`).join("")}</tbody></table>
+ <div class="pager"><button class="btn sm" id="pp" ${pageNo<=1?"disabled":""} aria-label="${t("prev")}">${ic("back","flip")}</button><span class="num-t">${t("page")} ${fmtN(pageNo)} ${t("of")} ${fmtN(pages)}</span><button class="btn sm" id="pn" ${pageNo>=pages?"disabled":""} aria-label="${t("next")}">${ic("fwd","flip")}</button></div>`:`<div class="panel">${empty}</div>`}`}`,view==="map"?"SCR-03 Assets — map view":"SCR-04 Assets — list view");
  const q=document.getElementById("q");let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{filt.q=q.value;pageNo=1;scrAssets();const n=document.getElementById("q");n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
  wireFilters(document,true);
  document.getElementById("moreBtn").onclick=()=>{moreOpen=!moreOpen;scrAssets()};
@@ -936,7 +960,7 @@ function scrAssets(){
  document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{filt=F0();scrAssets()});
  document.querySelectorAll("[data-rmf]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.rmf.split(":");if(k==="cats")filt.cats=filt.cats.filter(x=>x!=v);else if(k==="sts")filt.sts=filt.sts.filter(x=>x!==v);else if(k==="noph")filt.noph=false;else filt[k]="";pageNo=1;scrAssets()});
  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;scrAssets()});
- document.querySelectorAll("[data-id]").forEach(r=>{const go=()=>{if(view==="map"&&bigMap){selId=+r.dataset.id;document.querySelectorAll(".rcard").forEach(x=>x.setAttribute("aria-current",x===r));openPopup(assets.find(x=>x.id==r.dataset.id))}else location.hash="#/asset/"+r.dataset.id};r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter")go()}});
+ document.querySelectorAll("[data-id]").forEach(r=>{const go=()=>{if(view==="map"&&bigMap){selId=+r.dataset.id;document.querySelectorAll(".rcard").forEach(x=>x.setAttribute("aria-current",x===r));openPopup(assets.find(x=>x.id==r.dataset.id))}else location.hash="#/asset/"+r.dataset.id};r.onclick=go;r.onkeydown=e=>{if(r.tagName==="TR"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go()}}});
  const pp=document.getElementById("pp");if(pp){pp.onclick=()=>{pageNo--;scrAssets()};document.getElementById("pn").onclick=()=>{pageNo++;scrAssets()}}
  if(view==="map"){
   bigMap=L.map("map").setView([24.71,46.68],11);tiles(bigMap);
@@ -957,37 +981,44 @@ function scrAssets(){
   if(cr)mapPanel(bigMap,applyMode,lgDiv,mapInfo(bigMap,res,cl,applyMode));
  }
 }
+const isoToDmy=v=>v?digits(v.split("-").reverse().join("/")):"";
+const dmyToIso=v=>{const w=norm(v).trim();if(!w)return "";const m=w.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return null;const d=new Date(+m[3],m[2]-1,+m[1]);return d.getMonth()==m[2]-1&&d.getDate()==+m[1]?iso(d):null};
+function dateFields(){return ["from","to"].map(k=>`<label>${t(k)}<input type="text" inputmode="numeric" id="${k==="from"?"ff":"ft"}" placeholder="${t("datePh")}" value="${isoToDmy(filt[k])}" aria-describedby="${k}-e" autocomplete="off"><span class="err" id="${k}-e"></span></label>`).join("")}
 function wireFilters(root,live){
  const fc=root.querySelector("#fc");if(fc)fc.onchange=e=>{filt.cats=e.target.value?[+e.target.value]:[];pageNo=1;if(live)scrAssets()};
  root.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s;filt.sts=filt.sts.includes(s)?filt.sts.filter(x=>x!==s):[...filt.sts,s];pageNo=1;if(live)scrAssets();else b.setAttribute("aria-pressed",filt.sts.includes(s))});
- const ff=root.querySelector("#ff"),ft=root.querySelector("#ft");if(ff){ff.onchange=e=>{filt.from=e.target.value;if(live)scrAssets()};ft.onchange=e=>{filt.to=e.target.value;if(live)scrAssets()}}
+ [["#ff","from"],["#ft","to"]].forEach(([sel,k])=>{const f=root.querySelector(sel);if(!f)return;f.onchange=e=>{const v=dmyToIso(e.target.value),er=root.querySelector("#"+k+"-e");if(v===null){f.setAttribute("aria-invalid","true");if(er)er.textContent=t("badDate");return}f.removeAttribute("aria-invalid");if(er)er.textContent="";filt[k]=v;if(live)scrAssets()}});
 }
 function openSheet(){const bg=document.createElement("div");bg.className="sheet-bg open";
- bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${t("filters")}"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${t("filters")}</h2><button class="icon-btn" data-close aria-label="${t("cancel")}">${ic("x")}</button></div>
+ bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${t("filters")}"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${t("filters")}</h2><button class="icon-btn" data-close aria-label="${t("close")}">${ic("x")}</button></div>
  <div><span class="lbl">${t("cat")}</span>${catSelect()}</div>
  <div><span class="lbl">${t("status")}</span>${stChips()}</div>
- <div><span class="lbl">${t("regRange")}</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="date" id="ff" value="${filt.from}" aria-label="${t("from")}"><input type="date" id="ft" value="${filt.to}" aria-label="${t("to")}"></div></div>
+ <div><span class="lbl">${t("regRange")}</span><div class="more open" style="padding:0;border:0">${dateFields()}</div></div>
  <button class="btn primary" data-close style="min-height:46px">${t("apply")}</button></div>`;
- document.body.appendChild(bg);wireFilters(bg,false);
- bg.onclick=e=>{if(e.target===bg||e.target.closest("[data-close]")){bg.remove();scrAssets()}};}
-function popupHtml(a){return `<div class="pop">${photoBox(a,true)}<span class="meta num-t">${a.num} · ${esc(catName(a.cat))}</span><strong>${esc(a.name)}</strong><span>${badge(a.st)}</span><a href="#/asset/${a.id}">${t("details")}${ic("fwd","flip")}</a></div>`}
+ document.body.appendChild(bg);wireFilters(bg,false);const opener=document.activeElement;
+ const close=()=>{bg.remove();scrAssets();const b=document.getElementById("sheetBtn");if(b)b.focus()};
+ const foc=()=>[...bg.querySelectorAll("button,select,input,[tabindex]")].filter(x=>!x.disabled&&x.offsetParent!==null);
+ bg.onclick=e=>{if(e.target===bg||e.target.closest("[data-close]"))close()};
+ bg.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){const f=foc();if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
+ (foc()[0]||bg).focus();}
+function popupHtml(a){return `<div class="pop">${photoBox(a,true)}<span class="meta"><span class="num-t">${a.num}</span> · ${bd(catName(a.cat))}</span><strong>${bd(a.name)}</strong><span>${badge(a.st)}</span><a href="#/asset/${a.id}">${t("details")}${ic("fwd","flip")}</a></div>`}
 function openPopup(a){const m=_mk[a.id];if(!m)return;if(mapMode==="heat"){mapMode="markers";_applyMode();if(window._mpUi)_mpUi()}_cl.zoomToShowLayer(m,()=>m.openPopup())}
 function scrDetails(id){
- const a=assets.find(x=>x.id==id);if(!a){shell("assets",`<div class="panel empty forbid">${ic("search")}<strong>404</strong></div>`,"404");return}
+ const a=assets.find(x=>x.id==id);if(!a){shell("assets",`<div class="panel empty forbid">${ic("search")}<strong>404</strong><span>${t("notFound")}</span><a class="btn" href="#/assets">${t("assets")}</a></div>`,"404");return}
  shell("assets",`<a class="back" href="#/assets">${ic("back","flip")}${t("assets")}</a>
- <div class="page-head"><div><div class="help num-t">${a.num}<button class="icon-btn copy" id="cpBtn" title="${t("copy")}" aria-label="${t("copy")}">${ic("copy")}</button></div><h1>${esc(a.name)}</h1></div>
+ <div class="page-head"><div><div class="help num-t">${a.num}<button class="icon-btn copy" id="cpBtn" title="${t("copy")}" aria-label="${t("copy")}">${ic("copy")}</button></div><h1>${bd(a.name)}</h1></div>
  ${role==="ADMIN"?`<div style="display:flex;gap:8px"><a class="btn" href="#/edit/${a.id}">${ic("edit")}${t("edit")}</a><button class="btn ghost-danger" id="delBtn">${ic("trash")}${t("del")}</button></div>`:""}</div>
- <div class="form-grid"><section class="panel"><dl class="dl"><dt>${t("status")}</dt><dd>${badge(a.st)}</dd><dt>${t("cat")}</dt><dd>${esc(catName(a.cat))}</dd><dt>${t("num")}</dt><dd class="num-t">${a.num}</dd><dt>${t("reg")}</dt><dd class="num-t">${fmtD(a.reg)}</dd><dt>${t("location")}</dt><dd dir="ltr" class="num-t" style="text-align:start">${a.lat.toFixed(6)}, ${a.lng.toFixed(6)}</dd><dt>${t("notes")}</dt><dd>${esc(a.notes)||'<span class="help">—</span>'}</dd></dl></section>
+ <div class="form-grid"><section class="panel"><dl class="dl"><dt>${t("status")}</dt><dd>${badge(a.st)}</dd><dt>${t("cat")}</dt><dd>${esc(catName(a.cat))}</dd><dt>${t("num")}</dt><dd class="num-t">${a.num}</dd><dt>${t("reg")}</dt><dd class="num-t">${fmtD(a.reg)}</dd><dt>${t("location")}</dt><dd><bdi dir="ltr" class="num-t">${a.lat.toFixed(6)}, ${a.lng.toFixed(6)}</bdi></dd><dt>${t("notes")}</dt><dd>${a.notes?bd(a.notes):'<span class="help">—</span>'}</dd></dl></section>
  <section class="panel" style="display:grid;gap:12px">${photoBox(a)}<div id="minimap" style="height:240px"></div></section></div>`,"SCR-05 Asset details");
- const mm=L.map("minimap",{zoomControl:false,attributionControl:false}).setView([a.lat,a.lng],17);tiles(mm);if(cr)mapViewCtl(mm,false);L.marker([a.lat,a.lng],{icon:mkIcon(a.st)}).addTo(mm);
+ const mm=L.map("minimap",{zoomControl:false}).setView([a.lat,a.lng],17);tiles(mm);if(cr)mapViewCtl(mm,false);L.marker([a.lat,a.lng],{icon:mkIcon(a.st)}).addTo(mm);
  document.getElementById("cpBtn").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(a.num):Promise.reject()).then(()=>toast(t("copied")),()=>toast(a.num))};
- const db=document.getElementById("delBtn");if(db)db.onclick=()=>dialog(t("delQ"),`<p style="margin:0;color:var(--muted)">${t("delBody",`${a.num} — ${esc(a.name)}`)}</p>`,t("del"),"danger",()=>{assets=assets.filter(x=>x!==a);toast(t("deleted",a.num));location.hash="#/assets"});
+ const db=document.getElementById("delBtn");if(db)db.onclick=()=>dialog(t("delQ"),`<p style="margin:0;color:var(--muted)">${t("delBody",`<span class="num-t">${a.num}</span>، ${bd(a.name)}`)}</p>`,t("del"),"danger",()=>{assets=assets.filter(x=>x!==a);toast(t("deleted",a.num));location.hash="#/assets"});
 }
 function scrForm(id){
  if(role!=="ADMIN"){forbidden("assets");return}
  const a=id?assets.find(x=>x.id==id):null;const st={lat:a?.lat,lng:a?.lng,cat:a?.cat||"",photo:a?.photo||false};
  const backH=a?"#/asset/"+a.id:"#/assets";
- shell(a?"assets":"add",`<a class="back" href="${backH}">${ic("back","flip")}${a?esc(a.name):t("assets")}</a>
+ shell(a?"assets":"add",`<a class="back" href="${backH}">${ic("back","flip")}${a?bd(a.name):t("assets")}</a>
  <div class="page-head"><h1>${a?t("editAsset"):t("newAsset")}</h1></div>
  <form id="af" novalidate class="form-grid"><section class="panel">
  <div class="field"><span class="lbl">${t("num")}</span><div class="ro num-t">${a?a.num:t("auto")}</div></div>
@@ -998,11 +1029,12 @@ function scrForm(id){
  <div class="field"><span class="lbl">${t("photo")}</span><div class="drop"><div class="thumb" id="thumb">${ic(st.photo?"camera":"image")}</div><div><div class="help">${t("photoHint")}</div><div class="acts"><label class="btn sm">${ic("image")}${t("choosePhoto")}<input type="file" accept="image/jpeg,image/png" id="fph" hidden></label><label class="btn sm show-m">${ic("camera")}${t("takePhoto")}<input type="file" accept="image/jpeg,image/png" capture="environment" id="fcam" hidden></label><button type="button" class="btn sm link" id="rmPh" ${st.photo?"":"hidden"}>${t("removePhoto")}</button></div></div></div><div class="err" id="ep"></div></div>
  ${a?`<div class="field" style="margin-bottom:0"><span class="lbl">${t("reg")}</span><div class="ro num-t">${fmtD(a.reg)}</div></div>`:""}
  </section><section class="panel"><span class="lbl">${t("location")}<span class="req" aria-hidden="true">*</span></span>
- <div class="map-hint"><div id="pickmap" tabindex="0" aria-label="${t("tapMap")}"></div><div class="hint" id="hint">${ic("pin")}${t("tapMap")}</div></div>
- <div class="loc-row"><button type="button" class="btn sm" id="gps">${ic("locate")}${t("myLoc")}</button><span class="coords num-t" dir="ltr" id="coords"></span></div>
+ <div class="map-hint"><div id="pickmap" tabindex="0" aria-label="${t("tapMap")}" aria-describedby="mapkeys"></div><div class="hint" id="hint">${ic("pin")}${t("tapMap")}</div></div>
+ <div class="help" id="mapkeys" style="margin-top:6px">${t("mapKeys")}</div>
+ <div class="loc-row"><button type="button" class="btn sm" id="gps">${ic("locate")}${t("myLoc")}</button><button type="button" class="btn sm" id="ctr">${ic("pin")}${t("placeCenter")}</button><span class="coords num-t" dir="ltr" id="coords"></span></div>
  <div id="loc-msg" aria-live="polite"></div>
  <div class="form-actions"><a class="btn" href="${backH}">${t("cancel")}</a><button class="btn primary">${t("save")}</button></div></section></form>
- <p class="help" style="margin-top:14px">Demo: pick “${esc(cats[0][lang])}”, then tap the centre of the map to see the proximity warning. Tap the sea or outside KSA to see the boundary error.</p>`,"SCR-06 Asset form · SCR-08 proximity panel");
+ <p class="help" dir="ltr" style="margin-top:14px">Demo: pick “${esc(cats[0][lang])}”, then tap the centre of the map to see the proximity warning. Tap the sea or outside KSA to see the boundary error.</p>`,"SCR-06 Asset form · SCR-08 proximity panel");
  const pm=L.map("pickmap").setView(a?[a.lat,a.lng]:[24.7136,46.6753],a?17:16);tiles(pm);if(cr)mapViewCtl(pm,false);
  let marker=null;const others=L.layerGroup().addTo(pm);
  const cn=document.getElementById("fn"),fno=document.getElementById("fno");cn.oninput=()=>{document.getElementById("cn").textContent=digits(cn.value.length+"/100")};fno.oninput=()=>{document.getElementById("cno").textContent=digits(fno.value.length+"/1000")};
@@ -1016,13 +1048,19 @@ function scrForm(id){
   if(!st.cat){box.innerHTML=`<div class="help" style="margin-top:10px">${t("proxNeedCat")}</div>`;drawOthers([]);return}
   const near=assets.filter(x=>x!==a&&x.cat==st.cat).map(x=>({x,d:dist(st.lat,st.lng,x.lat,x.lng)})).filter(o=>o.d<=10).sort((p,q)=>p.d-q.d);
   drawOthers(near.map(o=>o.x));
-  box.innerHTML=near.length?`<div class="note warn" role="status">${ic("warn")}<div><strong>${t("proxFound",fmtN(near.length))}</strong><ul>${near.map(o=>`<li><span class="num-t">${o.x.num}</span> — ${esc(o.x.name)} · <span class="num-t">${fmtN(+o.d.toFixed(1))} ${t("m")}</span> · <a href="#/asset/${o.x.id}" target="_blank">${t("open")} ${ic("ext")}</a></li>`).join("")}</ul><div class="sub">${t("proxNote")}</div></div></div>`:`<div class="note ok" role="status">${ic("check")}<span>${t("proxNone")}</span></div>`;
+  box.innerHTML=near.length?`<div class="note warn" role="status">${ic("warn")}<div><strong>${t("proxFound",pl(near.length,PLF.assets))}</strong><ul>${near.map(o=>`<li><span class="num-t">${o.x.num}</span> · ${bd(o.x.name)} · <bdi>${fmtM(o.d)} ${t("m")}</bdi> · <a href="#/asset/${o.x.id}" target="_blank">${t("open")} ${ic("ext")}</a></li>`).join("")}</ul><div class="sub">${t("proxNote")}</div></div></div>`:`<div class="note ok" role="status">${ic("check")}<span>${t("proxNone")}</span></div>`;
  }
  function place(ll){st.lat=ll.lat;st.lng=ll.lng;if(!marker){marker=L.marker(ll,{draggable:true,keyboard:true}).addTo(pm);marker.on("dragend",e=>place(e.target.getLatLng()))}else marker.setLatLng(ll);check()}
  if(a)place(L.latLng(a.lat,a.lng));else drawOthers([]);
- pm.on("click",e=>place(e.latlng));pm.on("moveend",()=>{if(st.lat!=null)check();else drawOthers([])});
+ pm.on("click",e=>place(e.latlng));
+ // RV-AR-03: keyboard placement — arrows pan the focused map (Leaflet), Enter or the button places the marker at the centre
+ pm.getContainer().addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();place(pm.getCenter())}});
+ document.getElementById("ctr").onclick=()=>place(pm.getCenter());pm.on("moveend",()=>{if(st.lat!=null)check();else drawOthers([])});
  document.getElementById("fcat").onchange=e=>{st.cat=e.target.value;document.getElementById("f-c").classList.remove("has-err");document.getElementById("ec").textContent="";check()};
- document.getElementById("gps").onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{const ll=L.latLng(p.coords.latitude,p.coords.longitude);pm.setView(ll,18);place(ll)},()=>toast(t("gpsNo"))):toast(t("gpsNo"));
+ let accC=null; // RV-GIS-05: high accuracy requested, accuracy shown, advice when worse than the 10 m rule
+ document.getElementById("gps").onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{const ll=L.latLng(p.coords.latitude,p.coords.longitude);const acc=Math.round(p.coords.accuracy||0);pm.setView(ll,18);place(ll);
+  if(accC)pm.removeLayer(accC);if(acc)accC=L.circle(ll,{radius:acc,weight:1,fillOpacity:.08}).addTo(pm);
+  if(acc>10)document.getElementById("loc-msg").insertAdjacentHTML("afterbegin",`<div class="note warn" role="status">${ic("locate")}<span>${t("gpsAcc",fmtN(acc))}</span></div>`)},()=>toast(t("gpsNo")),{enableHighAccuracy:true,timeout:15000,maximumAge:0}):toast(t("gpsNo"));
  const onPhoto=e=>{const f=e.target.files[0];const ep=document.getElementById("ep");ep.innerHTML="";if(!f)return;
   if(!/image\/(jpeg|png)/.test(f.type)){ep.innerHTML=ic("alert")+t("badType");e.target.value="";return}
   if(f.size>5*1024*1024){ep.innerHTML=ic("alert")+t("badSize");e.target.value="";return}
@@ -1043,35 +1081,37 @@ function scrForm(id){
 function scrCategories(){
  if(role!=="ADMIN"){forbidden("categories");return}
  shell("categories",`<div class="page-head"><h1>${t("categories")}</h1><button class="btn primary" id="addC">${ic("plus")}${t("addCat")}</button></div>
- <table><thead><tr><th>${t("nameAr")}</th><th>${t("nameEn")}</th><th>${t("count")}</th><th style="width:1%"></th></tr></thead><tbody>${cats.map(c=>{const n=assets.filter(a=>a.cat===c.id).length;return `<tr><td>${esc(c.ar)}</td><td dir="ltr" style="text-align:start">${esc(c.en)}</td><td class="num-t">${fmtN(n)}</td><td style="white-space:nowrap"><button class="btn sm" data-e="${c.id}">${ic("edit")}<span class="hide-m">${t("edit")}</span></button> <button class="btn sm ghost-danger" data-d="${c.id}" ${n?`disabled aria-describedby="iu${c.id}"`:""}>${ic("trash")}<span class="hide-m">${t("del")}</span></button>${n?`<div class="help" id="iu${c.id}" style="margin-top:4px">${t("inUse",fmtN(n))}</div>`:""}</td></tr>`}).join("")}</tbody></table>`,"SCR-09 Categories");
- const form=c=>dialog(c?t("editCat"):t("addCat"),`<div class="field"><label for="car">${t("nameAr")}<span class="req">*</span></label><input id="car" dir="rtl" value="${esc(c?.ar||"")}"></div><div class="field"><label for="cen">${t("nameEn")}<span class="req">*</span></label><input id="cen" dir="ltr" value="${esc(c?.en||"")}"></div><div class="err" id="cer"></div>`,t("saveC"),"primary",d=>{
-  const ar=d.querySelector("#car").value.trim(),en=d.querySelector("#cen").value.trim();const er=d.querySelector("#cer");
-  if(!ar||!en){er.innerHTML=ic("alert")+t("required");return false}
-  if(cats.some(x=>x!==c&&(norm(x.ar)===norm(ar)||x.en.toLowerCase()===en.toLowerCase()))){er.innerHTML=ic("alert")+t("catTaken");return false}
+ <table><thead><tr><th>${t("nameAr")}</th><th>${t("nameEn")}</th><th>${t("count")}</th><th style="width:1%"></th></tr></thead><tbody>${cats.map(c=>{const n=assets.filter(a=>a.cat===c.id).length;return `<tr><td>${bd(c.ar)}</td><td><bdi dir="ltr">${esc(c.en)}</bdi></td><td class="num-t">${fmtN(n)}</td><td style="white-space:nowrap"><button class="btn sm" data-e="${c.id}" aria-label="${t("edit")}: ${esc(c[lang])}">${ic("edit")}<span class="hide-m">${t("edit")}</span></button> <button class="btn sm ghost-danger" data-d="${c.id}" aria-label="${t("del")}: ${esc(c[lang])}" ${n?`disabled aria-describedby="iu${c.id}"`:""}>${ic("trash")}<span class="hide-m">${t("del")}</span></button>${n?`<div class="help" id="iu${c.id}" style="margin-top:4px">${t("inUse",pl(n,PLF.assets))}</div>`:""}</td></tr>`}).join("")}</tbody></table>`,"SCR-09 Categories");
+ const form=c=>dialog(c?t("editCat"):t("addCat"),`<div class="field"><label for="car">${t("nameAr")}<span class="req" aria-hidden="true">*</span></label><input id="car" dir="rtl" required aria-describedby="car-e" value="${esc(c?.ar||"")}"><div class="err" id="car-e"></div></div><div class="field"><label for="cen">${t("nameEn")}<span class="req" aria-hidden="true">*</span></label><input id="cen" dir="ltr" required aria-describedby="cen-e" value="${esc(c?.en||"")}"><div class="err" id="cen-e"></div></div>`,t("saveC"),"primary",d=>{
+  const ar=d.querySelector("#car").value.trim(),en=d.querySelector("#cen").value.trim();
+  const e1=fieldErr(d,"car",!ar?t("required"):cats.some(x=>x!==c&&norm(x.ar)===norm(ar))?t("catTaken"):"");
+  const e2=fieldErr(d,"cen",!en?t("required"):cats.some(x=>x!==c&&x.en.toLowerCase()===en.toLowerCase())?t("catTaken"):"");
+  if(e1||e2){d.querySelector("[aria-invalid=true]").focus();return false}
   if(c)Object.assign(c,{ar,en});else cats.push({id:Date.now(),ar,en});toast(t("catSaved"));scrCategories()});
  document.getElementById("addC").onclick=()=>form(null);
  document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>form(cats.find(c=>c.id==b.dataset.e)));
- document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const c=cats.find(x=>x.id==b.dataset.d);dialog(t("delCatQ"),`<p style="margin:0;color:var(--muted)"><b>${esc(c[lang])}</b></p>`,t("del"),"danger",()=>{cats.splice(cats.indexOf(c),1);scrCategories()})});
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const c=cats.find(x=>x.id==b.dataset.d);dialog(t("delCatQ"),`<p style="margin:0;color:var(--muted)"><b>${bd(c[lang])}</b></p>`,t("del"),"danger",()=>{cats.splice(cats.indexOf(c),1);scrCategories()})});
 }
 function scrUsers(){
  if(role!=="ADMIN"){forbidden("users");return}
  shell("users",`<div class="page-head"><h1>${t("users")}</h1><button class="btn primary" id="addU">${ic("plus")}${t("addUser")}</button></div>
- <table><thead><tr><th>${t("fullName")}</th><th class="hide-m">${t("username")}</th><th>${t("role")}</th><th>${t("status")}</th><th style="width:1%"></th></tr></thead><tbody>${users.map(u=>{const self=u===me;return `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="avatar" aria-hidden="true">${esc(initials(u.full))}</span><span>${esc(u.full)}${self?` <span class="help">(${t("you")})</span>`:""}</span></div></td><td dir="ltr" class="hide-m" style="text-align:start">${esc(u.u)}</td><td>${t(u.role)}</td>
+ <table><thead><tr><th>${t("fullName")}</th><th class="hide-m">${t("username")}</th><th>${t("role")}</th><th>${t("status")}</th><th style="width:1%"></th></tr></thead><tbody>${users.map(u=>{const self=u===me;return `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="avatar" aria-hidden="true">${esc(initials(u.full))}</span><span>${bd(u.full)}${self?` <span class="help">(${t("you")})</span>`:""}</span></div></td><td class="hide-m"><bdi dir="ltr">${esc(u.u)}</bdi></td><td>${t(u.role)}</td>
  <td><span class="badge ${u.active?"GOOD":""}" style="${u.active?"":"background:var(--surface-2);color:var(--muted)"}">${u.active?t("active"):t("inactive")}</span></td>
  <td style="white-space:nowrap"><button class="btn sm" data-ue="${u.id}" aria-label="${t("edit")}">${ic("edit")}<span class="hide-m">${t("edit")}</span></button> <button class="btn sm" data-ut="${u.id}" ${self?`disabled title="${t("self")}"`:""} aria-label="${u.active?t("deactivate"):t("activate")}">${ic(u.active?"pause":"play")}<span class="hide-m">${u.active?t("deactivate"):t("activate")}</span></button> <button class="btn sm" data-up="${u.id}" aria-label="${t("setPw")}">${ic("key")}<span class="hide-m">${t("setPw")}</span></button></td></tr>`}).join("")}</tbody></table>
  <p class="help" style="margin-top:12px">${t("self")}.</p>`,"SCR-10 Users · SCR-11 dialogs");
- const form=u=>dialog(u?t("editUser"):t("addUser"),`<div class="field"><label for="uf">${t("fullName")}<span class="req">*</span></label><input id="uf" value="${esc(u?.full||"")}"></div><div class="field"><label for="uu">${t("username")}<span class="req">*</span></label><input id="uu" dir="ltr" autocomplete="off" value="${esc(u?.u||"")}"></div>
+ const form=u=>dialog(u?t("editUser"):t("addUser"),`<div class="field"><label for="uf">${t("fullName")}<span class="req" aria-hidden="true">*</span></label><input id="uf" required aria-describedby="uf-e" value="${esc(u?.full||"")}"><div class="err" id="uf-e"></div></div><div class="field"><label for="uu">${t("username")}<span class="req" aria-hidden="true">*</span></label><input id="uu" dir="ltr" required aria-describedby="uu-e" autocomplete="off" value="${esc(u?.u||"")}"><div class="err" id="uu-e"></div></div>
  <div class="field"><label for="ur">${t("role")}<span class="req">*</span></label><select id="ur" ${u===me?"disabled":""}><option value="VIEWER" ${u?.role==="VIEWER"?"selected":""}>${t("VIEWER")}</option><option value="ADMIN" ${u?.role==="ADMIN"?"selected":""}>${t("ADMIN")}</option></select>${u===me?`<div class="help" style="margin-top:6px">${t("self")}</div>`:""}</div>
- ${u?"":`<div class="field"><label for="up">${t("password")}<span class="req">*</span></label><input id="up" type="password" dir="ltr" autocomplete="new-password"><div class="help" style="margin-top:4px">${t("pwMin")}</div></div>`}<div class="err" id="uer"></div>`,t("saveC"),"primary",d=>{
-  const f=d.querySelector("#uf").value.trim(),un=d.querySelector("#uu").value.trim();const er=d.querySelector("#uer");const pw=d.querySelector("#up");
-  if(!f||!un||(pw&&!pw.value)){er.innerHTML=ic("alert")+t("required");return false}
-  if(pw&&pw.value.length<8){er.innerHTML=ic("alert")+t("pwMin");return false}
-  if(users.some(x=>x!==u&&x.u.toLowerCase()===un.toLowerCase())){er.innerHTML=ic("alert")+t("userTaken");return false}
+ ${u?"":`<div class="field"><label for="up">${t("password")}<span class="req">*</span></label><input id="up" type="password" dir="ltr" required aria-describedby="up-h up-e" autocomplete="new-password"><div class="help" id="up-h" style="margin-top:4px">${t("pwMin")}</div><div class="err" id="up-e"></div></div>`}`,t("saveC"),"primary",d=>{
+  const f=d.querySelector("#uf").value.trim(),un=d.querySelector("#uu").value.trim();const pw=d.querySelector("#up");
+  const e1=fieldErr(d,"uf",f?"":t("required"));
+  const e2=fieldErr(d,"uu",!un?t("required"):users.some(x=>x!==u&&x.u.toLowerCase()===un.toLowerCase())?t("userTaken"):"");
+  const e3=pw?fieldErr(d,"up",!pw.value?t("required"):pw.value.length<8?t("pwMin"):""):false;
+  if(e1||e2||e3){d.querySelector("[aria-invalid=true]").focus();return false}
   if(u)Object.assign(u,{full:f,u:un,role:u===me?u.role:d.querySelector("#ur").value});else users.push({id:Date.now(),full:f,u:un,role:d.querySelector("#ur").value,active:true});scrUsers()});
  document.getElementById("addU").onclick=()=>form(null);
  document.querySelectorAll("[data-ue]").forEach(b=>b.onclick=()=>form(users.find(u=>u.id==b.dataset.ue)));
  document.querySelectorAll("[data-ut]").forEach(b=>b.onclick=()=>{const u=users.find(x=>x.id==b.dataset.ut);u.active=!u.active;scrUsers()});
- document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=users.find(x=>x.id==b.dataset.up);dialog(t("setPw")+" — "+esc(u.full),`<div class="field" style="margin:0"><label for="np">${t("newPw")}</label><input id="np" type="password" dir="ltr" autocomplete="new-password"><div class="help" style="margin-top:4px">${t("pwMin")}</div><div class="err" id="npe"></div></div>`,t("saveC"),"primary",d=>{if(d.querySelector("#np").value.length<8){d.querySelector("#npe").innerHTML=ic("alert")+t("pwMin");return false}toast(t("pwSet"))})});
+ document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=users.find(x=>x.id==b.dataset.up);dialog(t("setPw")+": "+bd(u.full),`<div class="field" style="margin:0"><label for="np">${t("newPw")}</label><input id="np" type="password" dir="ltr" required aria-describedby="np-h np-e" autocomplete="new-password"><div class="help" id="np-h" style="margin-top:4px">${t("pwMin")}</div><div class="err" id="np-e"></div></div>`,t("saveC"),"primary",d=>{if(fieldErr(d,"np",d.querySelector("#np").value.length<8?t("pwMin"):"")){d.querySelector("#np").focus();return false}toast(t("pwSet"))})});
 }
 
 // ---------- router ----------

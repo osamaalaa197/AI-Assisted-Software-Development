@@ -1,4 +1,7 @@
 # GeoAssets Delivery Workflow
+| Version | Date | Status |
+|---|---|---|
+| 1.2 | 2026-12-12 | Current (reviews matrix incl. review-07, D-22) |
 
 A gated, six-phase lifecycle. Each phase has a skill that tells the AI exactly how to work, what to produce, and how to check its own output. A phase closes only when its **exit gate** passes.
 

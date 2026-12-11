@@ -58,11 +58,11 @@ flowchart TB
 ## 3. Key flows
 **Register an asset (FR-09…FR-13, FR-21, FR-22, FR-26)**
 1. Admin taps the map → SPA calls `GET /api/assets/nearby?lat&lng&categoryId[&excludeId]` → PostGIS `ST_DWithin(location, point, 10)` on the same category, active only → warning list (never blocks).
-2. Save → `POST /api/assets` (multipart: fields + optional photo). Server validates fields, checks the point with `ST_Covers(ksa_boundary, point)`, sniffs the photo's real type and size, takes the next number from a DB sequence (`AST-000123`), stores the photo on the volume, returns the new asset.
+2. Save → `POST /api/assets` (multipart: fields + optional photo). Server validates fields, checks the point with planar `ST_Covers` against the boundary (ADR-008 v1.1), decodes and re-encodes the photo (type, size, dimensions, metadata stripped — ADR-010 v1.1), takes the next number from a DB sequence (`AST-000123`), stores the photo on the volume, returns the new asset.
 
 **Search / filter (FR-27…FR-30, FR-23)** — the SPA keeps filters in the URL. The list calls `GET /api/assets?q&categoryIds&statuses&from&to&page` (20 per page, newest first). The map calls `GET /api/assets/points?<same filters>` which returns only `[id, lat, lng, status, categoryId]` for every match (≈ 25 bytes/asset after compression), clustered in the browser. Same filters → same result set (Q40).
 
-**Every protected request (FR-02, FR-08)** — the auth cookie carries the user id and a *security stamp*. On each request the server reads the user row by primary key; if the user is inactive or the stamp changed (role change, deactivation, password reset) the cookie is rejected → 401, and the SPA returns to sign-in. Cost: one indexed lookup per request — trivial at 50 users.
+**Every protected request (FR-02, FR-08)** — the encrypted auth cookie carries the user id and a **session id**. On each request the server reads the session row and the user row by primary key (never cached): the request is rejected with 401 if the session is revoked or expired (8 h idle / 12 h absolute), the user is inactive, or the security stamp changed (role change, deactivation, password reset — which also revoke all the user's sessions). Sign-out revokes the session on the server (ADR-007 v1.1). Cost: two indexed lookups per request — trivial at 50 users.
 
 ## 4. How each NFR is met
 | NFR | Design response | Verified by |
@@ -71,7 +71,7 @@ flowchart TB
 | NFR-02 Browsers | Standard web platform only; no browser-specific APIs except optional camera capture | Manual pass on Chrome, Edge, Firefox, Safari (iOS) |
 | NFR-03 Capacity | Indexed tables, server-side paging, compact map payload; nothing loads "all rows with photos" | Seed 10,000 assets (T-30, TC-053, TC-060) |
 | NFR-04 Performance | GiST spatial index, pg_trgm GIN on search column, B-tree on filters, Brotli/Gzip compression, SPA code-splitting | Performance test T-30 with documented conditions (TC-053, TC-060) |
-| NFR-05 Security | PBKDF2 password hashing (ASP.NET Core `PasswordHasher`), cookie `HttpOnly` + `Secure` + `SameSite=Strict`, antiforgery token on writes, role policies on every endpoint, server-side validation, EF parameterised queries, React output encoding + CSP header, file-signature sniffing + 5 MB limit + re-encoded file names, login rate limiting, generic sign-in error | Integration + security tests (TC set in Phase 05) |
+| NFR-05 Security | PBKDF2 password hashing; server-side session table with revocation; cookie `HttpOnly` + `Secure` + `SameSite=Strict` over HTTPS; antiforgery token on writes; deny-by-default authorisation + role policies; validation table for every input; parameterised queries; no `dangerouslySetInnerHTML`/HTML-string popups + CSP from S0; photos decoded and re-encoded (metadata stripped, size and dimension limits); rate limiting per user and IP; generic sign-in error; supply-chain gates in CI (ADR-007/010/011 v1.1) | Integration + security tests (TC set in Phase 05) |
 | NFR-06 Logging | Serilog structured logs: sign-in success/failure, access denied, validation of uploads, unhandled errors (no personal data beyond username) | Log assertions in integration tests |
 | NFR-07 Data protection | Only user name/username/role stored; soft-deactivation; photos behind authorised endpoint | Review + tests |
 | NFR-08 Cost | All components open source; OSM tiles for dev/test; Natural Earth boundary (public domain) | ADR-006, ADR-008 |

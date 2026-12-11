@@ -1,4 +1,6 @@
-# API Contract (v1)
+# API Contract
+**Version 1.1 · 2026-12-12 · Status: submitted for Gate G3** (1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
+
 Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing calls send header `X-XSRF-TOKEN`. The full machine-readable contract is generated as OpenAPI at `/openapi/v1.json` during implementation and must match this table.
 
 **Roles:** 🅰 Admin only · 👁 Admin + Viewer · 🌐 anonymous.
@@ -6,8 +8,10 @@ Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing 
 ## Endpoints
 | Method & path | Role | Purpose | Main responses | FR |
 |---|---|---|---|---|
+| GET `/auth/antiforgery` | 🌐 | issues `XSRF-TOKEN` cookie (also re-issued in the login response) | 204 | NFR-05 |
+| GET `/health` | 🌐 | liveness for compose | 200 | NFR-11 |
 | POST `/auth/login` | 🌐 | `{username,password}` → sets cookie | 204 · 400 `INVALID_CREDENTIALS` (same for wrong user/password/inactive) · 429 | FR-01 |
-| POST `/auth/logout` | 👁 | clears cookie | 204 | FR-01 |
+| POST `/auth/logout` | 👁 | revokes the session row and clears the cookie | 204 | FR-01 |
 | GET `/auth/me` | 👁 | `{id,fullName,username,role}` | 200 · 401 | FR-02 |
 | GET `/users` | 🅰 | list users | 200 | FR-04 |
 | POST `/users` | 🅰 | `{fullName,username,role,password}` | 201 · 409 `USERNAME_TAKEN` · 400 | FR-04 |
@@ -22,12 +26,14 @@ Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing 
 | GET `/assets/{id}` | 👁 | full record | 200 · 404 (also for archived) | FR-15, FR-25 |
 | GET `/assets/nearby` | 🅰 | `lat,lng,categoryId,excludeId?` → `[{id,assetNumber,name,distanceM}]` | 200 · 422 `OUTSIDE_KSA` | FR-26 |
 | POST `/assets` | 🅰 | multipart: `name,categoryId,status,lat,lng,notes?,photo?` | 201 · 400 field errors · 422 `OUTSIDE_KSA` | FR-09–FR-13, FR-20–FR-22 |
-| PUT `/assets/{id}` | 🅰 | same fields; `removePhoto?`; number & date ignored | 200 · 404 · 422 | FR-12, FR-13 |
-| DELETE `/assets/{id}` | 🅰 | archive (soft delete) | 204 · 404 | FR-14 |
-| GET `/assets/{id}/photo` · `/thumbnail` | 👁 | image bytes | 200 · 404 | FR-13, FR-15, FR-25 |
+| PUT `/assets/{id}` | 🅰 | same fields; `removePhoto?`; number & date ignored | 200 · 400 · 404 (also archived) · 422 `OUTSIDE_KSA` | FR-12, FR-13, FR-22 |
+| DELETE `/assets/{id}` | 🅰 | archive (soft delete) | 204 · 404 (also already archived) | FR-14 |
+| GET `/assets/{id}/photo` · `/thumbnail` | 👁 | re-encoded image bytes; headers per ADR-010 v1.1 | 200 · 404 (no photo, or asset archived) | FR-13, FR-15, FR-25 |
 | GET `/dashboard` | 👁 | `{total, byStatus{}, byCategory[]}` active only | 200 | FR-31 |
 
-Every endpoint except login returns **401** when the session is missing/invalid (incl. user deactivated or role changed since sign-in, FR-08) and **403** when the role is not allowed (FR-02).
+**Deny by default:** every endpoint requires a signed-in user unless listed as 🌐 (login, antiforgery, health); the OpenAPI document is served only in Development.
+
+Every endpoint except the 🌐 ones returns **401** when the session is missing/invalid (incl. user deactivated or role changed since sign-in, FR-08) and **403** when the role is not allowed (FR-02).
 
 ## Errors
 RFC 9457 *Problem Details*: `{ "type", "title", "status", "code", "errors": { "field": ["CODE"] } }`. The API returns **stable codes**, not sentences; the SPA maps codes to the bilingual messages already approved in ui-spec §6, so Arabic/English text lives in one place.
@@ -35,11 +41,39 @@ RFC 9457 *Problem Details*: `{ "type", "title", "status", "code", "errors": { "f
 | Code | When |
 |---|---|
 | `REQUIRED`, `MAX_LENGTH` | field validation (FR-09) |
-| `PHOTO_TYPE`, `PHOTO_SIZE` | not JPEG/PNG by signature; > 5 MB (FR-13) |
+| `PHOTO_TYPE`, `PHOTO_SIZE`, `PHOTO_DIMENSIONS` | not a decodable JPEG/PNG; > 5 MB; > 8,000 px per side or 40 MP (FR-13, ADR-010 v1.1) |
+| `INVALID_COORDINATE` | missing, non-finite or out-of-range lat/lng (ADR-008 v1.1) |
+| `INVALID_VALUE` | parameter outside the validation table below |
 | `OUTSIDE_KSA` | point not covered by boundary (FR-22) |
 | `USERNAME_TAKEN`, `CATEGORY_NAME_TAKEN`, `CATEGORY_IN_USE` | uniqueness / R-04 |
 | `SELF_ROLE_CHANGE`, `SELF_DEACTIVATE`, `LAST_ACTIVE_ADMIN` | R-05 |
 | `INVALID_CREDENTIALS` | FR-01, NFR-05 |
 
 ## Conventions
-Dates ISO-8601 UTC in JSON. Coordinates WGS84 decimal degrees, 6 decimals. Enum values in English upper case. Asset number is the only human id shown; internal ids are not shown in the UI.
+Dates ISO-8601 UTC in JSON. Coordinates WGS84 decimal degrees, **never rounded on input or storage**; JSON output with 7 decimals (≈ 1 cm). Enum values in English upper case. Asset number is the only human id shown; internal ids are not shown in the UI.
+
+## Response shapes (v1.1 — RV-SEC-09)
+| DTO | Fields returned | Never returned |
+|---|---|---|
+| `Me` | id, fullName, username, role | password hash, security stamp, session ids |
+| `User` (admin list) | id, fullName, username, role, isActive, createdAt | password hash, security stamp, sessions |
+| `Category` | id, nameAr, nameEn, assetCount | — |
+| `AssetListItem` | id, assetNumber, name, categoryId, status, registeredAt, hasPhoto | photo path, archive fields |
+| `Asset` (details) | id, assetNumber, name, category {id, nameAr, nameEn}, status, lat, lng, notes, registeredAt, updatedAt, hasPhoto | photo path, internal search text, archive fields |
+| `NearbyItem` | id, assetNumber, name, distanceM (`ST_Distance` on geography, 0.1 m) | — |
+Errors are ProblemDetails with a stable `code`; in Production no exception type, message or stack trace is returned.
+
+## Input validation (v1.1 — RV-SEC-16, RV-GIS-12)
+| Field / parameter | Rule | Error |
+|---|---|---|
+| username | 3–50 chars; Unicode letters, digits, `.`, `_`, `-`; no spaces, control or bidi-override characters; unique case-insensitive | `REQUIRED` / `INVALID_VALUE` / `USERNAME_TAKEN` |
+| fullName | 1–100 chars, no control characters | `REQUIRED` / `MAX_LENGTH` |
+| password (create, set, env) | 8–128 chars | `INVALID_VALUE` |
+| asset name / notes | 1–100 / 0–1,000 chars | `REQUIRED` / `MAX_LENGTH` |
+| category nameAr / nameEn | 1–100 chars each | `REQUIRED` / `MAX_LENGTH` |
+| lat / lng (POST, PUT, nearby) | finite; [-90, 90] / [-180, 180] | `INVALID_COORDINATE` |
+| `q` | ≤ 100 chars; matched literally (`%`, `_`, `\` escaped; parameterised query) | `INVALID_VALUE` |
+| `page` | integer 1–10,000 | `INVALID_VALUE` |
+| `from`, `to` | ISO dates; `from ≤ to` | `INVALID_VALUE` |
+| `categoryIds[]`, `statuses[]` | ≤ 50 items; existing ids; enum values | `INVALID_VALUE` |
+| request size | JSON ≤ 64 KB; multipart upload ≤ 6 MB | 413 |

@@ -1,4 +1,7 @@
 # UI Specification & Design System
+| Version | Date | Status |
+|---|---|---|
+| 1.4.3 | 2026-12-12 | Approved at G2 (D-16); 1.4.3 corrects tokens, contrast figures and plural rules after the Arabic UX review (D-24) |
 Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choice lists **why**.
 
 ## 1. Design principles
@@ -16,25 +19,26 @@ Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choi
 |---|---|---|
 | Font | **IBM Plex Sans Arabic** (one family for AR and EN) | Free (OFL), designed for Arabic+Latin pairing, consistent metrics in both directions |
 | Base size | 16 px body, 14 px table, 24/20/18 px headings | Readable on phones; tables need density |
-| Primary | `#0B6E4F` (deep green) | Neutral public-sector feel; AA contrast with white text (6.6:1) |
-| Surface / bg | `#FFFFFF` / `#F5F7F6` | Calm background so markers stand out |
-| Text | `#1F2933`, muted `#5F6B76` | ≥ 4.5:1 on both surfaces |
-| Status — Good | `#1E7B34` green · ● circle | Universal "OK" |
-| Status — Needs maintenance | `#B25E09` amber · ▲ triangle | Warning convention |
-| Status — Out of service | `#B3261E` red · ■ square | Stop/critical convention |
+| Primary | `#0B6E4F` (deep green) | Neutral public-sector feel; white text on it 6.25:1 (AA) |
+| Surface / bg | `#FFFFFF` / `#F4F6F5` | Calm background so markers stand out |
+| Text | `#1B2530` (15.5:1 / 14.3:1), muted `#56626D` (6.2:1 / 5.8:1) | ≥ 4.5:1 on both surfaces |
+| Component borders | `#7D8B85` (3.6:1 on white); dark theme `#5E6C66` | WCAG 1.4.11 needs ≥ 3:1 for input and control outlines (fixed in v1.4.3; was `#BCC7C2` = 1.7:1) |
+| Status — Good | `#1E7B34` green on tint `#E5F2E8` (4.6:1) · ● circle | Universal "OK" |
+| Status — Needs maintenance | `#A35505` amber on tint `#FBEEDF` (4.8:1) · ▲ triangle | Warning convention (was `#B25E09`, 4.1:1 on its tint — below AA) |
+| Status — Out of service | `#B3261E` red on tint `#F8E4E2` (5.4:1) · ■ square | Stop/critical convention |
 | Radius / spacing | 8 px radius; 4-px spacing scale (4, 8, 12, 16, 24, 32) | Consistent rhythm |
 | Tap target | ≥ 44 × 44 px | Field use with gloves/sun glare |
 
 ## 3. Layout
 - **Desktop (≥ 1024 px):** top bar (logo, nav, language, user menu). Assets page = filter bar on top, then map (≈ 65%) beside a result list (≈ 35%), with a toggle to a full-width table.
-- **Mobile (< 768 px):** compact header; bottom tab bar (Dashboard, Assets, + Add (admin), More); Assets page shows Map **or** List with a segmented toggle; filters in a bottom sheet.
+- **Mobile (< 768 px):** compact header; bottom tab bar — viewer: Dashboard, Assets; admin: Dashboard, Assets, + Add, Categories, Users (five items, as approved in the prototype; a "More" menu is not needed at this size); Assets page shows Map **or** List with a segmented toggle; filters in a bottom sheet.
 - Direction: `dir="rtl"` for Arabic, `dir="ltr"` for English; logical CSS properties (margin-inline-start) so one stylesheet serves both.
 
 ## 4. Components
 | Component | Spec | States |
 |---|---|---|
 | Filter bar | Search input (name/number) · Category multi-select · Status chips (3) · Registered from/to date · Clear | Active filter count badge on mobile |
-| Status badge | Shape icon + text in status colour on 10% tint | — |
+| Status badge | Shape icon + text in status colour on its tint token (§2; every pair ≥ 4.5:1) | — |
 | Map marker | Shape per status, 28 px; selected = enlarged with white ring | default / selected / highlighted (proximity) |
 | Cluster | Circle with count; colour = most severe status inside | Why: lets users spot problem areas at low zoom |
 | Popup | Thumbnail (or category placeholder), number, name, category, status badge, "View details" | — |
@@ -54,14 +58,14 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Rule | Arabic | English |
 |---|---|---|
 | Required | هذا الحقل مطلوب | This field is required |
-| Name length | الحد الأقصى 100 حرف | Maximum 100 characters |
-| Notes length | الحد الأقصى 1,000 حرف | Maximum 1,000 characters |
+| Name length | الحد الأقصى ١٠٠ حرف | Maximum 100 characters |
+| Notes length | الحد الأقصى ١٬٠٠٠ حرف | Maximum 1,000 characters |
 | Photo type | الصورة يجب أن تكون JPG أو PNG | Photo must be JPG or PNG |
 | Photo size | حجم الصورة يجب ألا يتجاوز 5 ميجابايت | Photo must not exceed 5 MB |
 | Location missing | حدد موقع الأصل على الخريطة | Select the asset location on the map |
 | Outside KSA | يجب أن يكون الموقع داخل المملكة العربية السعودية | Location must be inside Saudi Arabia |
 | Category name taken | هذا الاسم مستخدم لتصنيف آخر | This name is already used by another category |
-| Category in use | لا يمكن حذف التصنيف لارتباطه بـ {n} أصل | Cannot delete: used by {n} assets |
+| Category in use | لا يمكن حذف التصنيف لارتباطه بـ {n_assets} | Cannot delete: used by {n_assets} |
 | Username taken | اسم المستخدم مستخدم مسبقًا | Username already in use |
 | Login failed | اسم المستخدم أو كلمة المرور غير صحيحة | Invalid username or password |
 | Self-change | لا يمكنك تعديل دورك أو إيقاف حسابك | You cannot change your own role or deactivate yourself |
@@ -133,3 +137,21 @@ The road-sign redesign (v1.3) was tried and **reverted at the participant's requ
 | DD-16 | Layer colours as hex in the map (green/amber/red ramp) | CSS variables | Leaflet writes SVG attributes, which cannot read CSS variables |
 | DD-17 | One map panel (view, layers, legend) instead of three stacked controls; legend pinned at the panel bottom; "in view" summary moved above the map; file:// tile notice reduced to one dismissible line | Separate floating controls | Participant review: controls overlapped each other and the map; one panel keeps the map clear and the legend always visible |
 | DD-18 | Legend is its own always-visible box with real marker samples (scaled markers, category colours, cluster sample); settings panel starts folded; region summaries are compact pins above their area, and at country zoom duplicates are counted inside them instead of separate badges | Legend inside the settings panel; large region cards | Participant review: legend symbols were missing and region cards covered markers and each other |
+
+## 13. v1.4.3 corrections after the Arabic UX & accessibility review (D-24)
+Defect fixes only; screens, flows and scope unchanged. Report: [phase-02/05-arabic-ux](../reviews/phase-02/05-arabic-ux-2026-12-12.md).
+
+| Rule | Implementation |
+|---|---|
+| **Bidi isolation** | Every user-typed value (asset/category/user names, notes, usernames) is wrapped in `<bdi>`; numbers and coordinates are isolated too, so mixed Arabic/English never reorders the sentence (RV-AR-01, RV-AR-16) |
+| **Plurals** | Counts use CLDR plural rules (`Intl.PluralRules`): Arabic zero/one/two/few/many/other, e.g. «نتيجة واحدة», «نتيجتان», «٥ نتائج», «١٦٤ نتيجة»; `{n_assets}` above means the pluralised phrase (RV-AR-06) |
+| **Digits in input** | Search and date fields accept Arabic-Indic (٠–٩) and Persian digits and normalise them to Western digits before matching (RV-AR-07) |
+| **Dates** | Date filters are text fields in **DD/MM/YYYY** (any digits), validated, not the browser's locale-dependent date picker; displayed dates are computed in **Asia/Riyadh** (RV-AR-09, RV-AR-19) |
+| **Distances** | Always one decimal (e.g. «٣٫٢ م») (RV-AR-19) |
+| **Focus** | After any re-render focus returns to the same control; when it no longer exists, to the page heading (RV-AR-02) |
+| **Keyboard map** | Location map: arrows pan, **Enter** (or "Place marker at map centre") puts the marker at the centre; the marker can be moved with the arrows once focused (RV-AR-03) |
+| **Sheets & dialogs** | Mobile filter sheet: focus moves in, Tab is trapped, Esc closes, focus returns to the Filters button. Dialogs: **Enter = primary action** (Save/Delete), Cancel is a plain button; errors appear under the field that has them, fields carry `required`, `aria-invalid`, `aria-describedby` (RV-AR-04, RV-AR-08, RV-AR-13) |
+| **Touch targets** | ≥ 44 × 44 px on mobile for every button, chip, toggle and icon button (RV-AR-10) |
+| **Labels** | Icon-only buttons and navigation landmarks have labels in the UI language; the browser tab title names the screen; 404 explains itself and offers a way back (RV-AR-11, RV-AR-14) |
+| **Mobile list** | Assets list on phones uses the asset card (§4), not a cut-down table (RV-AR-18) |
+| **GPS** | High accuracy requested; accuracy circle shown; if accuracy is worse than 10 m the user is told to drag the marker (RV-GIS-05) |

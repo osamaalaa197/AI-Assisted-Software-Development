@@ -18,3 +18,8 @@ The hand-over must be runnable and testable by a reviewer with a few commands (Q
 
 ## Verification
 How this decision is proven in practice: TC-073; CI status on every PR; review-06 RR-01…RR-05.
+
+## Changes after independent review (v1.1 · 2026-12-12)
+- **Run:** `cp .env.example .env` (set the admin user and password) → `docker compose up --build` → `https://localhost:8443`. Two commands (NFR-11 allows ≤ 3). The app fails fast with a clear message if a required setting is missing (RV-SEC-02, RV-SEC-11).
+- **CI supply-chain gates (T-35):** secret scan (gitleaks), `dotnet list package --vulnerable --include-transitive`, `npm audit --audit-level=high`, container image scan (Trivy), Dependabot; High/Critical findings fail the build; licence inventory `THIRD-PARTY-LICENSES.md` generated and checked against an allow-list (MIT, Apache-2.0, BSD, ISC, PostgreSQL, ODbL for data) (RV-SEC-12, 13, 14).
+- `ASPNETCORE_ENVIRONMENT=Production` in compose: ProblemDetails without exception details (RV-SEC-09).

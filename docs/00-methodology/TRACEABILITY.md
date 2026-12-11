@@ -1,4 +1,7 @@
 # Traceability Model
+| Version | Date | Status |
+|---|---|---|
+| 1.1 | 2026-12-12 | Current (TC-nnn format, D-23) |
 
 Every artifact links **back** to the thing that justified it and **forward** to the thing that delivers or verifies it. Nobody builds anything that is not traced to an approved requirement, and every "why" has a written answer.
 
@@ -28,7 +31,7 @@ Order agreed with the participant on 2026-12-11 (replaces the earlier order wher
 | Screen | `SCR-nn` | Phase 02 design | FEAT | T |
 | Decision (architecture/tech) | `ADR-nnn` | `docs/03-engineering/adr/` | NFR / constraint | T |
 | Task | `T-nn` | Implementation plan + GitHub issue | FEAT, SCR, ADR | commit / PR |
-| Test case | `TC-nn` | `docs/05-qa/test-cases.md` | FEAT, US criteria | execution result |
+| Test case | `TC-nnn` (three digits, e.g. TC-038) | `docs/05-qa/test-cases.md` | FEAT, US criteria | execution result |
 | Bug | `BUG-nn` | GitHub issue + defect log | FEAT, TC | fix task / PR |
 | Release | `vX.Y.Z` | `docs/06-release/RELEASE-NOTES.md` + GitHub release | FEATs shipped | — |
 
@@ -38,7 +41,7 @@ Order agreed with the participant on 2026-12-11 (replaces the earlier order wher
 | Release | Milestone `v0.n` per release (slices grouped, see technical-plan §6) |
 | Feature | Issue labelled `feature`, title `FEAT-nn: …` |
 | Task | Issue labelled `task`, body "Part of FEAT-nn", linked to the feature |
-| Bug | Issue labelled `bug`, body "Affects FEAT-nn, found by TC-nn" |
+| Bug | Issue labelled `bug`, body "Affects FEAT-nn, found by TC-nnn" |
 | Implementation | Branch `feat/T-nn-<slug>`, PR "Closes #<task issue>" |
 | Release | Tag + GitHub Release listing FEATs and closed bugs |
 

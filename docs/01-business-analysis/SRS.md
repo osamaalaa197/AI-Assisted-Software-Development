@@ -5,6 +5,8 @@
 
 Approval evidence: [approvals.md § G1](../decisions/approvals.md#g1). Origin of every requirement: [§ 11 BRD → BR → FR/NFR → FEAT](#11-requirement-origin-brd--br--frnfr--feat).
 Sources: [BRD](source/BRD.md) · [BO answers Q1–Q72 & clarifications C-01–C-11](../decisions/bo-queries.md)
+**v1.0.1 (2026-12-12, editorial, D-23):** BR-07 and FEAT-00 added for traceability only (independent review RV-TR-04/06); no FR, NFR, priority or rule changed, so the G1 approval stands.
+
 Change from v0.1: rewritten against the BO's answers (radius 10 m, dashboard for both roles, soft delete, username login, date-range filter, Arabic-insensitive search, JPG/PNG only, no manual coordinates).
 
 ## 1. Purpose & scope
@@ -33,6 +35,7 @@ Multiple admins are allowed; at least one active admin must always exist (Q45).
 | BR-04 | Reduce duplicate registration of the same physical asset. |
 | BR-05 | Provide a simple overview of asset counts. |
 | BR-06 | Protect data through per-user accounts and role permissions. |
+| BR-07 | Let staff use the system in Arabic or English from office computers and phones in the field. *(v1.0.1 editorial: the BRD's general requirements, previously listed as "—", now have a business requirement of their own; no FR/NFR changed.)* |
 
 ## 4. Functional requirements
 Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archived.
@@ -157,6 +160,7 @@ Maintenance work orders (Q63) · notifications (Q64) · Excel import (Q65) · bu
 | BR-04 | FR-26 |
 | BR-05 | FR-31 |
 | BR-06 | FR-01–FR-08 |
+| BR-07 | FR-32, FR-33 (with NFR-01, NFR-02, NFR-10) |
 
 ## 11. Requirement origin: BRD → BR → FR/NFR → FEAT
 Every requirement comes from a BRD statement or a BO answer. Nothing here was added by the AI without one of the two (unknowns were raised as questions, A-01…A-05 were accepted at G1).
@@ -178,13 +182,13 @@ Every requirement comes from a BRD statement or a BO answer. Nothing here was ad
 | 13 | Interactive Map → التعرف على الأصول المتقاربة لتجنب التكرار | BR-04 | FR-26 | FEAT-08 | Q28–Q31, C-01 |
 | 14 | Interactive Map → البحث والتصفية | BR-02 | FR-27, FR-28, FR-29, FR-30 | FEAT-10 | Q38–Q42 |
 | 15 | Dashboard → إجمالي الأصول، حسب التصنيف، حسب الحالة | BR-05 | FR-31 | FEAT-11 | Q32–Q37 |
-| 16 | General → يدعم العربية والإنجليزية | — (quality of all BRs) | FR-32, FR-33 | FEAT-12 | Q59–Q62 |
-| 17 | General → Web Application; كمبيوتر وهواتف عبر المتصفح | — | NFR-01, NFR-02 | all | Q56, Q57 |
-| 18 | General → 50 مستخدمًا و10,000 أصل | — | NFR-03, NFR-04 | all | Q50, Q51, Q58 |
-| 19 | General → تجربة بسيطة وسهلة | — | NFR-10 | all | — |
-| 20 | General → داخل المملكة (no BRD text on cost) | — | NFR-08 | FEAT-09 | Q20, Q71 |
-| 21 | — (BO answer only) | — | NFR-09 backup | — | Q55 |
-| 22 | — (BO answer only) | — | NFR-11 maintainability | — | Q70, Q72 |
-| 23 | — (BO answer only) | — | NFR-12 online only | — | Q54 |
+| 16 | General → يدعم العربية والإنجليزية | BR-07 | FR-32, FR-33 | FEAT-12 | Q59–Q62 |
+| 17 | General → Web Application; كمبيوتر وهواتف عبر المتصفح | BR-07 | NFR-01, NFR-02 | FEAT-00 | Q56, Q57 |
+| 18 | General → 50 مستخدمًا و10,000 أصل | — | NFR-03, NFR-04 | FEAT-00 | Q50, Q51, Q58 |
+| 19 | General → تجربة بسيطة وسهلة | BR-07 | NFR-10 | FEAT-00 | — |
+| 20 | General → داخل المملكة (no BRD text on cost) | — | NFR-08 | FEAT-00, FEAT-09 | Q20, Q71 |
+| 21 | — (BO answer only) | — | NFR-09 backup | FEAT-00 | Q55 |
+| 22 | — (BO answer only) | — | NFR-11 maintainability | FEAT-00 | Q70, Q72 |
+| 23 | — (BO answer only) | — | NFR-12 online only | FEAT-00 | Q54 |
 
-**Check:** FR-01…FR-33 each appear once in this table (FR-15 and FR-25 share row 6 by design); NFR-01…NFR-12 each appear; every FEAT-01…FEAT-12 appears; every BR-01…BR-06 appears.
+**Check:** FR-01…FR-33 each appear once in this table (FR-15 and FR-25 share row 6 by design); NFR-01…NFR-12 each appear; every FEAT-00…FEAT-12 appears; every BR-01…BR-07 appears. NFR rows marked "—" in the BR column are quality constraints set by BO answers, not business needs.

@@ -20,10 +20,26 @@ Two spatial rules are approved: the location must lie inside Saudi Arabia, check
 | B. Haversine in C# over all assets | No spatial DB | Full scan per click; duplicates rule logic |
 
 ## Decision
-A + A. Locations stored as `geography(Point, 4326)` (WGS84).
+A + A. Locations stored as `geography(Point, 4326)` (WGS84) for distances; the boundary is stored as **`geometry(MultiPolygon, 4326)`** (see v1.1 below).
 
 ## Consequences
 + Both rules are single, testable queries. − Boundary file must be loaded by a migration (automated).
 
 ## Verification
 How this decision is proven in practice: **Server-side proof:** TC-038 calls `POST /api/assets` **directly (no UI)** with points in the Red Sea, Jordan and the UAE and expects `422 OUTSIDE_KSA`, and with Riyadh/Jeddah/Dammam points and expects success. TC-040–TC-045 cover 9.9 / 10.0 / 10.1 / 11 m, other category, archived and self-exclusion through the API. review-03 GIS-02…GIS-06.
+
+## Changes after independent review (v1.1 · 2026-12-12)
+Findings from `docs/reviews/phase-03/03-gis-2026-12-12.md`:
+| Finding | Decision | Test |
+|---|---|---|
+| RV-GIS-04 geodesic edges | The boundary is stored as **`geometry(MultiPolygon, 4326)`** and checked with planar `ST_Covers(geom, point::geometry)`, so edges are straight lines in lon/lat exactly as the dataset defines them (a `geography` polygon would bend long desert borders by kilometres). It is split with `ST_Subdivide` (≤ 256 vertices per piece) with a GiST index so the check stays fast. Distances stay on `geography` (ellipsoid). | TC-038 |
+| RV-GIS-08 on-border | `ST_Covers` (not `ST_Contains`) so a point exactly on the boundary is **accepted**. The browser does **no** boundary check of its own (the prototype's rectangle is dropped): on every map tap the UI calls `/assets/nearby`, which returns `OUTSIDE_KSA` from the same server rule — one source of truth. | TC-038 |
+| RV-GIS-03 dataset | Natural Earth 1:10m is generalised (coastline error of hundreds of metres) and is **not** an "official" boundary as A-02 says. Proposed: an OpenStreetMap-derived country polygon (ODbL, detailed coastline incl. reclaimed corniches and ports) **plus a 500 m seaward tolerance**, unless the authority provides an official boundary (e.g. from the national survey authority). **This needs a BO decision — question Q73** (bo-queries.md). Whatever is chosen is pinned in the data model with source, edition, date and SHA-256 and loaded by migration. | TC-038 |
+| RV-GIS-05 GPS accuracy | The location button requests `enableHighAccuracy`, shows the fix accuracy (±N m) as a circle and text, and if accuracy is worse than 10 m warns "Location accuracy ±N m: drag the marker to the exact spot". Recorded as a known limitation: duplicate detection is only as good as the marker position. | TC-037 |
+| RV-GIS-06 coordinate order | One mapper converts `GeoPoint(Latitude, Longitude)` ↔ NetTopologySuite `Point(x = Longitude, y = Latitude)`; SQL uses `ST_MakePoint(lng, lat)`; the API and map payload use explicit `lat`/`lng` names (the positional points array is `[id, lat, lng, status, categoryId]`, documented). No other code builds points. | TC-038, TC-040 (asymmetric fixtures that fail if swapped) |
+| RV-GIS-07 edit | `PUT /assets/{id}` applies the same boundary rule (`422 OUTSIDE_KSA`). | TC-038 |
+| RV-GIS-02 precision & ties | Coordinates are **not rounded** on input or storage (full double precision; JSON output 7 decimals ≈ 1 cm). Test fixtures are generated in the DB with `ST_Project(point::geography, d, azimuth)` at 9.9 m, 10.0 m and 10.1 m; 10.0 m must warn (inclusive). | TC-040, TC-044 |
+| RV-GIS-10 distance | `distanceM = ST_Distance(location, point)` on `geography` (spheroid) — the same metric as `ST_DWithin`; rounded to 0.1 m only for display. | TC-040 |
+| RV-GIS-09 indexes | Queries state `NOT is_archived` literally so the partial GiST index is used; T-30 records `EXPLAIN (ANALYZE, BUFFERS)` for the proximity and boundary queries at 10,000 assets. | TC-053, TC-060 |
+| RV-GIS-12 validation | Latitude ∈ [-90, 90], longitude ∈ [-180, 180], finite numbers → otherwise `400 INVALID_COORDINATE`, before the boundary check. | TC-077 |
+| RV-GIS-13 warning only | API test: POST and PUT onto the exact coordinates of a same-category asset succeed (0 m), and `/nearby` lists it with `distanceM = 0`. | TC-041 |

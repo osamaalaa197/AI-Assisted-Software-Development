@@ -1,4 +1,7 @@
 # User Flows
+| Version | Date | Status |
+|---|---|---|
+| 1.0 | 2026-12-11 | Approved at G2 (D-16) |
 One flow per Must feature that involves more than a single screen. Alternate and error paths included.
 
 ## UF-01 Sign in (FEAT-01)

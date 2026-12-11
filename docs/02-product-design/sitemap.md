@@ -1,4 +1,7 @@
 # Sitemap & Navigation
+| Version | Date | Status |
+|---|---|---|
+| 1.0 | 2026-12-11 | Approved at G2 (D-16) |
 
 ```mermaid
 flowchart TD

@@ -17,7 +17,7 @@ Today: 50 accounts, ~10,000 assets. Q51 says this is the *initial* size, not a c
 ### Built in from day one (cheap, no extra infrastructure)
 | Enabler | Why it matters later |
 |---|---|
-| **Stateless app instances**: no in-memory sessions; auth ticket in the cookie; Data Protection keys stored in the DB | Run 2…N instances behind a load balancer with no code change |
+| **Stateless app instances**: no in-memory sessions; sessions in a DB table (ADR-007 v1.1) readable by every instance; Data Protection keys stored in the DB, encrypted | Run 2…N instances behind a load balancer with no code change |
 | **Photo storage behind one interface** (`IPhotoStore`: local folder now) | Swap to S3-compatible/MinIO/Azure Blob when instances > 1 |
 | **Indexes for every query path** (GiST spatial, trigram search, filter/order B-trees) | Query time grows slowly with data |
 | **Server-side paging** for lists; **compact map payload** (5 numbers per asset) | No endpoint ever returns "everything with details" |

@@ -31,3 +31,9 @@ Leaflet + client-side clustering; OSM tiles now; production tile source decided 
 
 ## Verification
 How this decision is proven in practice: TC-050–TC-053 (map behaviour and load time with 10,000 points); review-03 GIS-12 (tile and data licences, attribution).
+
+## Changes after independent review (v1.1 · 2026-12-12)
+- **Attribution on every map** including the small map on the details page (RV-GIS-11).
+- **Referrer-Policy `strict-origin-when-cross-origin`** and CSP `img-src 'self' https://tile.openstreetmap.org` so OSM receives the Referer it requires (BUG-P01 must not return) (RV-GIS-11, RV-SEC-15).
+- **CI and performance tests never call OSM:** E2E and T-30 use a local stub tile server (blank tiles), complying with the OSM tile usage policy (RV-GIS-11).
+- Leaflet, markercluster and fonts are **bundled/self-hosted** by Vite — no third-party CDN at runtime (RV-SEC-15).

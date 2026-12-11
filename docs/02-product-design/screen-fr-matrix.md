@@ -1,8 +1,11 @@
 # Screen ↔ Feature ↔ Requirement Matrix
+| Version | Date | Status |
+|---|---|---|
+| 1.0.1 | 2026-12-12 | Approved at G2 (D-16); 1.0.1 adds FR-03 to SCR-01 (editorial, D-23) |
 
 | SCR | Screen | Roles | FEAT | FRs | Stories |
 |---|---|---|---|---|---|
-| SCR-01 | Sign in | All | FEAT-01, FEAT-12 | FR-01, FR-32 | US-01, US-15 |
+| SCR-01 | Sign in | All | FEAT-01, FEAT-12 | FR-01, FR-03, FR-32 | US-01, US-15 |
 | SCR-02 | Dashboard | All | FEAT-11 | FR-31, FR-33 | US-14 |
 | SCR-03 | Assets — Map view (+ popup, legend, filters) | All | FEAT-09, FEAT-10 | FR-23–FR-25, FR-27–FR-29 | US-11–US-13 |
 | SCR-04 | Assets — List view (+ filters, pagination) | All | FEAT-10 | FR-27–FR-30, FR-33 | US-13 |

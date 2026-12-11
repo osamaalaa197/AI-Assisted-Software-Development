@@ -26,3 +26,6 @@ Libraries (each for one job): React Router, TanStack Query, react-i18next, react
 
 ## Verification
 How this decision is proven in practice: TC-063, TC-064 and the E2E suite (TC-070); review-05 compares the built screens with the approved prototype.
+
+## Changes after independent review (v1.1 · 2026-12-12)
+**XSS rules (RV-SEC-10):** `dangerouslySetInnerHTML` is forbidden (ESLint `react/no-danger` = error in CI). Map popups, the proximity panel and cluster labels are rendered as React components (react-leaflet `Popup`/portals) or DOM nodes set with `textContent` — never Leaflet HTML strings built from user data. A baseline CSP is active from S0 (T-02), not only at hardening. The prototype's HTML-string helpers are **not** ported.

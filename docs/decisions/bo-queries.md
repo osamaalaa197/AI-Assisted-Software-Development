@@ -92,3 +92,9 @@ Questions prepared by the analyst (with AI-assisted recommendations, see [source
 | C-09 | الأصول المؤرشفة لا تظهر في القوائم أو الخريطة أو البحث أو المؤشرات. |
 | C-10 | التقاط الصور مباشرة من كاميرا الهاتف تحسين اختياري وليس متطلبًا إلزاميًا. |
 | C-11 | اعتماد الإجابات والقرارات لا يعني اعتماد مرحلة Business Analysis بالكامل قبل مراجعة مخرجاتها. |
+
+## Open questions raised during Phase 03 (pending BO)
+| # | Question | Why it matters | Proposed default (used until answered) |
+|---|---|---|---|
+| Q73 | Which KSA boundary should decide "inside the Kingdom"? An official boundary file from a government source, or an open OpenStreetMap-derived boundary (licence ODbL, attribution required)? And how far into the sea should coastal assets (piers, lighthouses, sea signs) be accepted? | C-08 needs a concrete polygon; the source decides accuracy, licence and coastal edge cases (ADR-008 v1.1) | OSM-derived boundary + **500 m** seaward tolerance; replaced by the official file if the BO provides one |
+| Q74 | A signed-in session ends after **8 h without activity** and in any case **12 h after sign-in**. Is that acceptable for field staff? | Security vs convenience (ADR-007 v1.1, TC-078) | 8 h idle / 12 h absolute |

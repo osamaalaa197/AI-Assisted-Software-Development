@@ -1,9 +1,14 @@
-# Feature Catalogue (v1.0)
+# Feature Catalogue (v1.0.1)
+| Version | Date | Status |
+|---|---|---|
+| 1.0 | 2026-12-11 | Approved at G1 (D-06) |
+| 1.0.1 | 2026-12-12 | Editorial: FEAT-00 added as the home of cross-cutting work (no scope change, D-23) |
 
 Features group requirements into deliverable units. Each feature becomes a GitHub issue, is designed in Phase 02, broken into tasks in Phase 03, verified by test cases in Phase 05 and listed in the release that ships it.
 
 | FEAT | Feature | FRs | User stories | Priority | Why it exists |
 |---|---|---|---|---|---|
+| FEAT-00 | Platform foundation & non-functional quality | — (NFR-01…NFR-12) | — | M | Gives every cross-cutting task (solution set-up, CI, security hardening, backup, performance, accessibility, release) a parent so it traces to requirements. Adds no new function. |
 | FEAT-01 | Authentication & sessions | FR-01, FR-02, FR-03, FR-08 | US-01, US-02 | M | BR-06: each user has their own account and permissions are enforced (Q44, Q46, C-04) |
 | FEAT-02 | User management | FR-04 – FR-07 | US-03 | M | BR-06: admins manage accounts without self sign-up (Q44, Q45, Q47, C-03) |
 | FEAT-03 | Asset registration & editing | FR-09 – FR-13, FR-16, FR-20 | US-04, US-06, US-09 | M | BR-01, BR-03: core inventory and condition tracking |
@@ -20,4 +25,4 @@ Features group requirements into deliverable units. Each feature becomes a GitHu
 NFRs apply across features and are verified by dedicated test cases (performance, security, responsiveness, browsers).
 
 ## Coverage check
-All 33 FRs are mapped to exactly one feature; all 15 user stories are mapped. ✔
+All 33 FRs are mapped to exactly one feature (FEAT-01…12); all 15 user stories are mapped; all 12 NFRs are carried by FEAT-00 (and verified by dedicated TCs). ✔

@@ -1,4 +1,7 @@
 # User Stories & Acceptance Criteria (v1.0)
+| Version | Date | Status |
+|---|---|---|
+| 1.0 | 2026-12-11 | Approved at G1 (D-06) |
 Traced to [SRS v1.0](SRS.md). All stories are **Must** unless marked.
 
 ## EPIC A — Access & users

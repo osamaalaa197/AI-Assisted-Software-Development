@@ -8,7 +8,7 @@ The data is small today (10,000 assets) but must grow without a rewrite (ADR-012
 | Criterion | PostgreSQL + PostGIS | SQL Server |
 |---|---|---|
 | Licence as the system grows | Free, **no edition limits** at any size | Express (free) in SQL Server 2025: 50 GB per database **but** max 1 socket / 4 cores and ≈ 1.4 GB buffer-pool memory per instance; beyond that → **Standard (paid per core)**. Developer edition is not allowed in production |
-| 10 m proximity & inside-KSA | `geography` + `ST_DWithin` / `ST_Covers`, GiST index | `geography` + `STDistance` / `STIntersects`, spatial index — **equivalent** |
+| 10 m proximity & inside-KSA | `geography` + `ST_DWithin` for distance; boundary as planar `geometry` + `ST_Covers` (ADR-008 v1.1); GiST index | `geography` + `STDistance` / `STIntersects`, spatial index — **equivalent** |
 | Partial search `…name contains "اشار"…` (FR-27) | `pg_trgm` GIN index serves `%term%` | A B-tree index cannot serve a leading `%`; full-text search is word-based, not substring → scans as data grows |
 | Scaling the map past ~100k points | PostGIS builds vector tiles in SQL (`ST_AsMVT`) and clusters in SQL (`ST_ClusterDBSCAN`) | No built-in vector tiles; would need an extra tile server |
 | Future GIS integration (Q19) | Native data source for QGIS, GeoServer, ArcGIS | Supported by ArcGIS; fewer open-source GIS tools |
