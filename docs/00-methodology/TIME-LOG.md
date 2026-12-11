@@ -6,3 +6,4 @@
 | 2026-12-11 | 01 | BRD analysis, SRS v0.1, user stories, glossary, BO queries | 1.0h | Awaiting G1 |
 | 2026-12-11 | 01 | Incorporated BO answers (72 Q + 11 clarifications), SRS v1.0, stories v1.0 | 0.75h | Submitted for G1 |
 | 2026-12-11 | 00 | Traceability model, feature catalogue, matrix skeleton (manager guidance) | 0.5h | |
+| 2026-12-11 | 02 | Personas, sitemap, flows, UI spec, screen matrix, clickable prototype + headless smoke test | 1.5h | Submitted for G2 |

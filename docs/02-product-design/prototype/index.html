@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoAssets — Clickable Prototype (Phase 02)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<style>
+:root{--primary:#0B6E4F;--primary-d:#08523b;--bg:#F5F7F6;--surface:#fff;--text:#1F2933;--muted:#5F6B76;--border:#DDE3E1;
+--good:#1E7B34;--maint:#B25E09;--out:#B3261E;--radius:8px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px}
+a{color:var(--primary)}
+button,input,select,textarea{font:inherit}
+.proto-bar{background:#222;color:#eee;font-size:12px;padding:4px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.proto-bar select{font-size:12px}
+header.top{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 16px;height:56px;position:sticky;top:0;z-index:1000}
+.logo{font-weight:700;color:var(--primary);font-size:20px;display:flex;align-items:center;gap:6px}
+nav.main{display:flex;gap:4px;flex:1}
+nav.main a{padding:8px 12px;border-radius:var(--radius);text-decoration:none;color:var(--text)}
+nav.main a.active{background:#E3F1EC;color:var(--primary);font-weight:600}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:8px 14px;min-height:40px;cursor:pointer;color:var(--text)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-d)}
+.btn.danger{background:var(--out);border-color:var(--out);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:14px}
+main{padding:16px;max-width:1400px;margin:0 auto}
+h1{font-size:24px;margin:4px 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kpi .v{font-size:36px;font-weight:700}
+.kpi .l{color:var(--muted)}
+.bar{display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer}
+.bar .t{width:150px;font-size:14px}
+.bar .track{flex:1;background:#EEF2F0;border-radius:4px;height:22px;position:relative}
+.bar .fill{height:100%;border-radius:4px;background:var(--primary)}
+.bar .n{width:48px;text-align:end;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.badge.GOOD{color:var(--good);background:#E6F2E9}.badge.MAINT{color:var(--maint);background:#FBEFE2}.badge.OUT{color:var(--out);background:#F8E5E4}
+.shape{display:inline-block;width:10px;height:10px}
+.shape.GOOD{border-radius:50%;background:var(--good)}
+.shape.MAINT{width:0;height:0;border-inline:6px solid transparent;border-bottom:10px solid var(--maint)}
+.shape.OUT{background:var(--out)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters input[type=search]{flex:1;min-width:220px}
+input,select,textarea{border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;min-height:40px;background:#fff}
+.chip{border:1px solid var(--border);border-radius:99px;padding:6px 12px;background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip.on{border-color:var(--primary);background:#E3F1EC}
+.split{display:grid;grid-template-columns:1fr 380px;gap:12px;height:calc(100vh - 230px);min-height:420px}
+#map,#pickmap,#minimap{border-radius:var(--radius);border:1px solid var(--border)}
+#map{height:100%}
+.results{overflow:auto;height:100%}
+.rcard{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer}
+.rcard:hover{background:#F0F6F3}
+.rcard .num{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:10px;text-align:start;border-bottom:1px solid var(--border);font-size:14px}
+th{background:#F0F3F2;font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:#F0F6F3}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;cursor:pointer}
+.seg button.on{background:var(--primary);color:#fff}
+.legend{background:#fff;padding:8px 10px;border-radius:var(--radius);box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:13px;line-height:1.8}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field .req{color:var(--out)}
+.field input,.field select,.field textarea{width:100%}
+.field input[type=radio]{width:auto;min-height:auto;margin:0}
+.err{color:var(--out);font-size:13px;margin-top:4px}
+.help{color:var(--muted);font-size:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#pickmap{height:360px}
+.prox{border:1px solid #E9B77A;background:#FDF4E8;border-radius:var(--radius);padding:12px;margin-top:8px}
+.prox.ok{border-color:#A6D3B1;background:#EEF7F0}
+.ro{background:#F0F3F2;padding:8px 10px;border-radius:var(--radius);color:var(--muted)}
+.dl{display:grid;grid-template-columns:160px 1fr;gap:8px 16px}
+.dl dt{color:var(--muted)}
+.photo{width:100%;max-height:260px;object-fit:cover;border-radius:var(--radius);background:#E6ECEA;display:flex;align-items:center;justify-content:center;height:200px;color:var(--muted)}
+.dialog-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:3000}
+.dialog{background:#fff;border-radius:12px;padding:20px;width:min(460px,92vw)}
+.dialog h3{margin-top:0}
+.dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;inset-block-start:70px;inset-inline-end:16px;background:#1F2933;color:#fff;padding:12px 16px;border-radius:var(--radius);z-index:4000}
+.login{max-width:380px;margin:8vh auto}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.tabbar{display:none}
+.mk{display:flex;align-items:center;justify-content:center}
+.mk span{display:block;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.mk.GOOD span{width:18px;height:18px;border-radius:50%;background:var(--good)}
+.mk.MAINT span{width:0;height:0;border:0;box-shadow:none;border-inline:11px solid transparent;border-bottom:19px solid var(--maint);filter:drop-shadow(0 0 1px #fff)}
+.mk.OUT span{width:17px;height:17px;background:var(--out)}
+.mk.hl span{outline:3px solid #FFB000;outline-offset:2px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{outline-offset:6px}}
+.cl{border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.8)}
+@media (max-width:820px){
+ nav.main{display:none}
+ .split{grid-template-columns:1fr;height:auto}
+ #map{height:60vh}
+ .results{height:auto}
+ .split.map-only .results{display:none}.split.list-only #map{display:none}
+ .form-grid{grid-template-columns:1fr}
+ .dl{grid-template-columns:1fr}
+ main{padding-bottom:80px}
+ .tabbar{display:flex;position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--border);z-index:1500}
+ .tabbar a{flex:1;text-align:center;padding:10px 4px;text-decoration:none;color:var(--muted);font-size:13px}
+ .tabbar a.active{color:var(--primary);font-weight:700}
+ .hide-m{display:none}
+}
+@media (min-width:821px){.show-m{display:none}}
+</style>
+</head>
+<body>
+<div class="proto-bar">
+  <strong>PROTOTYPE</strong> · mock data, no backend ·
+  <label>Role: <select id="roleSel"><option value="ADMIN">Admin</option><option value="VIEWER">Viewer</option></select></label>
+  <span id="protoScr"></span>
+</div>
+<div id="app"></div>
+
+<script>
+// ---------- i18n ----------
+const T={
+ar:{app:"الأصول الجغرافية",dashboard:"لوحة المؤشرات",assets:"الأصول",add:"إضافة أصل",categories:"التصنيفات",users:"المستخدمون",signout:"تسجيل الخروج",
+signin:"تسجيل الدخول",username:"اسم المستخدم",password:"كلمة المرور",badlogin:"اسم المستخدم أو كلمة المرور غير صحيحة",
+total:"إجمالي الأصول النشطة",byCat:"الأصول حسب التصنيف",bySt:"الأصول حسب الحالة",search:"ابحث بالاسم أو رقم الأصل",cat:"التصنيف",allCats:"كل التصنيفات",status:"الحالة",from:"من تاريخ",to:"إلى تاريخ",clear:"مسح الفلاتر",
+map:"خريطة",list:"قائمة",results:"نتيجة",num:"رقم الأصل",name:"اسم الأصل",reg:"تاريخ التسجيل",notes:"الملاحظات",photo:"صورة الأصل",location:"الموقع الجغرافي",details:"عرض التفاصيل",
+GOOD:"بحالة جيدة",MAINT:"يحتاج إلى صيانة",OUT:"خارج الخدمة",edit:"تعديل",del:"حذف",save:"حفظ",cancel:"إلغاء",back:"رجوع",
+newAsset:"تسجيل أصل جديد",editAsset:"تعديل الأصل",auto:"يُولَّد تلقائيًا",required:"هذا الحقل مطلوب",max100:"الحد الأقصى 100 حرف",
+tapMap:"اضغط على الخريطة لتحديد موقع الأصل",myLoc:"استخدم موقعي",outKSA:"يجب أن يكون الموقع داخل المملكة العربية السعودية",noLoc:"حدد موقع الأصل على الخريطة",
+proxFound:n=>`يوجد ${n} أصل من نفس التصنيف ضمن 10 أمتار — تأكد أنه ليس الأصل نفسه`,proxNone:"لا توجد أصول متقاربة من نفس التصنيف",proxNote:"يمكنك المتابعة والحفظ، أو نقل العلامة، أو فتح الأصل الموجود.",
+m:"م",open:"فتح",choosePhoto:"اختر صورة (JPG/PNG حتى 5MB)",takePhoto:"التقاط صورة",saved:n=>`تم حفظ الأصل ${n}`,deleted:"تم حذف الأصل",
+delQ:"حذف الأصل؟",delBody:n=>`سيتم حذف ${n} من القوائم والخريطة ولوحة المؤشرات.`,
+nameAr:"الاسم بالعربية",nameEn:"الاسم بالإنجليزية",count:"عدد الأصول",addCat:"إضافة تصنيف",inUse:n=>`مرتبط بـ ${n} أصل`,
+fullName:"الاسم الكامل",role:"الدور",ADMIN:"مدير النظام",VIEWER:"مستخدم استعراض",active:"نشط",inactive:"موقوف",deactivate:"إيقاف",activate:"إعادة تفعيل",setPw:"تعيين كلمة مرور",addUser:"إضافة مستخدم",self:"لا يمكنك تعديل دورك أو إيقاف حسابك",
+noResults:"لا توجد نتائج مطابقة",page:"صفحة",actions:"إجراءات",lang:"English"},
+en:{app:"GeoAssets",dashboard:"Dashboard",assets:"Assets",add:"Add asset",categories:"Categories",users:"Users",signout:"Sign out",
+signin:"Sign in",username:"Username",password:"Password",badlogin:"Invalid username or password",
+total:"Total active assets",byCat:"Assets by category",bySt:"Assets by status",search:"Search by name or asset number",cat:"Category",allCats:"All categories",status:"Status",from:"From",to:"To",clear:"Clear filters",
+map:"Map",list:"List",results:"results",num:"Asset number",name:"Asset name",reg:"Registered",notes:"Notes",photo:"Asset photo",location:"Location",details:"View details",
+GOOD:"Good",MAINT:"Needs maintenance",OUT:"Out of service",edit:"Edit",del:"Delete",save:"Save",cancel:"Cancel",back:"Back",
+newAsset:"Register new asset",editAsset:"Edit asset",auto:"Generated automatically",required:"This field is required",max100:"Maximum 100 characters",
+tapMap:"Tap the map to set the asset location",myLoc:"Use my location",outKSA:"Location must be inside Saudi Arabia",noLoc:"Select the asset location on the map",
+proxFound:n=>`${n} asset(s) of the same category within 10 m — make sure it is not the same asset`,proxNone:"No nearby assets of this category",proxNote:"You can continue and save, move the marker, or open the existing asset.",
+m:"m",open:"Open",choosePhoto:"Choose photo (JPG/PNG up to 5 MB)",takePhoto:"Take photo",saved:n=>`Asset ${n} saved`,deleted:"Asset deleted",
+delQ:"Delete asset?",delBody:n=>`${n} will be removed from lists, the map and the dashboard.`,
+nameAr:"Arabic name",nameEn:"English name",count:"Assets",addCat:"Add category",inUse:n=>`Used by ${n} assets`,
+fullName:"Full name",role:"Role",ADMIN:"Admin",VIEWER:"Viewer",active:"Active",inactive:"Deactivated",deactivate:"Deactivate",activate:"Reactivate",setPw:"Set password",addUser:"Add user",self:"You cannot change your own role or deactivate yourself",
+noResults:"No matching assets",page:"Page",actions:"Actions",lang:"العربية"}};
+let lang=localStorage.getItem("ga_lang")||"ar";
+const t=(k,...a)=>{const v=T[lang][k];return typeof v==="function"?v(...a):(v??k)};
+
+// ---------- mock data ----------
+const cats=[{id:1,ar:"أعمدة الإنارة",en:"Street lights"},{id:2,ar:"الأشجار",en:"Trees"},{id:3,ar:"اللوحات الإرشادية",en:"Signboards"}];
+const users=[{id:1,full:"خالد العتيبي",u:"khalid",role:"ADMIN",active:true},{id:2,full:"نورة القحطاني",u:"noura",role:"VIEWER",active:true},{id:3,full:"Omar Saleh",u:"omar",role:"VIEWER",active:false}];
+const names={1:["عمود إنارة طريق الملك فهد","عمود إنارة حي العليا","Light pole Olaya St"],2:["نخلة حديقة السلام","شجرة سدر الدائري","Ghaf tree park"],3:["لوحة إرشادية مخرج 5","لوحة إشارة مدرسة","Sign Exit 9"]};
+const sts=["GOOD","GOOD","GOOD","MAINT","OUT"];
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+let assets=[];
+for(let i=1;i<=60;i++){const c=1+Math.floor(rnd()*3);const nm=names[c][Math.floor(rnd()*3)];
+ const d=new Date(2026,0,1+Math.floor(rnd()*340));
+ assets.push({id:i,num:"AST-"+String(i).padStart(6,"0"),name:nm+" "+i,cat:c,st:sts[Math.floor(rnd()*5)],lat:24.62+rnd()*0.18,lng:46.62+rnd()*0.18,notes:i%4?"":"قريب من الإشارة الضوئية",reg:d,photo:i%3!==0});}
+// a pair for the proximity demo
+assets[0].lat=24.7136;assets[0].lng=46.6753;assets[0].cat=1;assets[0].name="عمود إنارة شارع التحلية";
+let nextNum=61;
+let role="ADMIN";const me=users[0];
+let filt={q:"",cats:[],sts:[],from:"",to:""};let view="map";let pageNo=1;
+
+// ---------- helpers ----------
+const norm=s=>String(s).toLowerCase().replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+const fmtD=d=>{const p=n=>String(n).padStart(2,"0");return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`};
+const fmtN=n=>n.toLocaleString(lang==="ar"?"ar-SA":"en-US");
+const catName=id=>{const c=cats.find(c=>c.id==id);return c?c[lang]:""};
+const badge=s=>`<span class="badge ${s}"><span class="shape ${s}"></span>${t(s)}</span>`;
+const dist=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180;const dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const inKSA=(la,ln)=>la>=16.3&&la<=32.2&&ln>=34.5&&ln<=55.7; // prototype only: real app uses boundary polygon (A-02)
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+function dialog(title,body,okLabel,okClass,onOk){const bg=document.createElement("div");bg.className="dialog-bg";
+ bg.innerHTML=`<div class="dialog" role="dialog" aria-modal="true"><h3>${title}</h3><div>${body}</div><div class="actions"><button class="btn" id="dCancel">${t("cancel")}</button><button class="btn ${okClass}" id="dOk">${okLabel}</button></div></div>`;
+ document.body.appendChild(bg);bg.querySelector("#dCancel").onclick=()=>bg.remove();bg.querySelector("#dOk").onclick=()=>{if(onOk(bg)!==false)bg.remove()};}
+function filtered(){return assets.filter(a=>{const q=norm(filt.q.trim());
+ if(q&&!(norm(a.name).includes(q)||norm(a.num).includes(q)))return false;
+ if(filt.cats.length&&!filt.cats.includes(a.cat))return false;
+ if(filt.sts.length&&!filt.sts.includes(a.st))return false;
+ if(filt.from&&a.reg<new Date(filt.from))return false;
+ if(filt.to&&a.reg>new Date(filt.to+"T23:59:59"))return false;return true}).sort((a,b)=>b.reg-a.reg)}
+const mkIcon=(s,hl)=>L.divIcon({className:"",html:`<div class="mk ${s} ${hl?"hl":""}"><span></span></div>`,iconSize:[24,24],iconAnchor:[12,12]});
+
+// ---------- layout ----------
+function shell(active,content,scr){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.getElementById("protoScr").textContent=scr;
+ const admin=role==="ADMIN";
+ const nav=[["dashboard","#/dashboard"],["assets","#/assets"]].concat(admin?[["add","#/new"],["categories","#/categories"],["users","#/users"]]:[]);
+ document.getElementById("app").innerHTML=`
+ <header class="top"><div class="logo">◉ ${t("app")}</div>
+ <nav class="main">${nav.map(([k,h])=>`<a href="${h}" class="${active===k?"active":""}">${t(k)}</a>`).join("")}</nav>
+ <div class="hdr-actions"><button class="btn sm" id="langBtn">${t("lang")}</button><span class="hide-m">${esc(role==="ADMIN"?me.full:users[1].full)}</span><a class="btn sm" href="#/login">${t("signout")}</a></div></header>
+ <main>${content}</main>
+ <nav class="tabbar">${nav.slice(0,admin?3:2).map(([k,h])=>`<a href="${h}" class="${active===k?"active":""}">${t(k)}</a>`).join("")}${admin?`<a href="#/categories" class="${["categories","users"].includes(active)?"active":""}">⋯</a>`:""}</nav>`;
+ document.getElementById("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("ga_lang",lang);route()};
+}
+
+// ---------- screens ----------
+function scrLogin(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("protoScr").textContent="SCR-01 Sign in";
+ document.getElementById("app").innerHTML=`<div class="login card"><div class="logo" style="justify-content:center;margin-bottom:16px">◉ ${t("app")}</div>
+ <form id="lf"><div class="field"><label for="u">${t("username")}</label><input id="u" autocomplete="username" value="Khalid"></div>
+ <div class="field"><label for="p">${t("password")}</label><input id="p" type="password" autocomplete="current-password" value="demo1234"></div>
+ <div id="le" class="err" role="alert"></div><button class="btn primary" style="width:100%">${t("signin")}</button></form>
+ <p style="text-align:center"><button class="btn sm" id="langBtn">${t("lang")}</button></p>
+ <p class="help">Prototype: any username except "wrong" signs in. Username is case-insensitive.</p></div>`;
+ document.getElementById("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("ga_lang",lang);route()};
+ document.getElementById("lf").onsubmit=e=>{e.preventDefault();if(document.getElementById("u").value.toLowerCase()==="wrong"){document.getElementById("le").textContent=t("badlogin");return}location.hash="#/dashboard"};
+}
+function scrDashboard(){
+ const tot=assets.length;const max=Math.max(1,...cats.map(c=>assets.filter(a=>a.cat===c.id).length));
+ const sc={GOOD:0,MAINT:0,OUT:0};assets.forEach(a=>sc[a.st]++);
+ shell("dashboard",`<h1>${t("dashboard")}</h1>
+ <div class="grid kpis"><div class="card kpi"><div class="l">${t("total")}</div><div class="v">${fmtN(tot)}</div></div>
+ ${["GOOD","MAINT","OUT"].map(s=>`<div class="card kpi" style="cursor:pointer" data-st="${s}"><div class="l">${badge(s)}</div><div class="v">${fmtN(sc[s])}</div></div>`).join("")}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:16px">
+ <div class="card"><h3>${t("byCat")}</h3>${cats.map(c=>{const n=assets.filter(a=>a.cat===c.id).length;return `<div class="bar" data-cat="${c.id}"><span class="t">${esc(c[lang])}</span><span class="track"><span class="fill" style="display:block;width:${n/max*100}%"></span></span><span class="n">${fmtN(n)}</span></div>`}).join("")}</div>
+ <div class="card"><h3>${t("bySt")}</h3>${["GOOD","MAINT","OUT"].map(s=>`<div class="bar" data-st="${s}"><span class="t">${badge(s)}</span><span class="track"><span class="fill" style="display:block;width:${sc[s]/tot*100}%;background:var(--${s==="GOOD"?"good":s==="MAINT"?"maint":"out"})"></span></span><span class="n">${fmtN(sc[s])}</span></div>`).join("")}</div></div>
+ <p class="help">Click any count to open the assets page with that filter (FR-31).</p>`,"SCR-02 Dashboard");
+ document.querySelectorAll("[data-st]").forEach(e=>e.onclick=()=>{filt={q:"",cats:[],sts:[e.dataset.st],from:"",to:""};location.hash="#/assets"});
+ document.querySelectorAll("[data-cat]").forEach(e=>e.onclick=()=>{filt={q:"",cats:[+e.dataset.cat],sts:[],from:"",to:""};location.hash="#/assets"});
+}
+let bigMap;
+function scrAssets(){
+ const res=filtered();const per=20;const pages=Math.max(1,Math.ceil(res.length/per));pageNo=Math.min(pageNo,pages);const pg=res.slice((pageNo-1)*per,pageNo*per);
+ shell("assets",`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>${t("assets")} <small class="help">(${fmtN(res.length)} ${t("results")})</small></h1>
+ <div style="display:flex;gap:8px"><div class="seg"><button data-v="map" class="${view==="map"?"on":""}">${t("map")}</button><button data-v="list" class="${view==="list"?"on":""}">${t("list")}</button></div>${role==="ADMIN"?`<a class="btn primary" href="#/new">+ ${t("add")}</a>`:""}</div></div>
+ <div class="filters"><input type="search" id="q" placeholder="${t("search")}" value="${esc(filt.q)}" aria-label="${t("search")}">
+ <select id="fc" aria-label="${t("cat")}"><option value="">${t("allCats")}</option>${cats.map(c=>`<option value="${c.id}" ${filt.cats.includes(c.id)?"selected":""}>${esc(c[lang])}</option>`).join("")}</select>
+ ${["GOOD","MAINT","OUT"].map(s=>`<button class="chip ${filt.sts.includes(s)?"on":""}" data-s="${s}"><span class="shape ${s}"></span>${t(s)}</button>`).join("")}
+ <label class="help">${t("from")} <input type="date" id="ff" value="${filt.from}"></label><label class="help">${t("to")} <input type="date" id="ft" value="${filt.to}"></label>
+ <button class="btn sm" id="clr">${t("clear")}</button></div>
+ ${view==="map"?`<div class="split"><div id="map"></div><div class="results card" style="padding:0">${res.length?res.slice(0,100).map(a=>`<div class="rcard" data-id="${a.id}"><div class="num">${a.num} · ${esc(catName(a.cat))}</div><div><strong>${esc(a.name)}</strong></div>${badge(a.st)}</div>`).join(""):`<div class="empty">${t("noResults")}</div>`}</div></div>`
+ :`${res.length?`<table><thead><tr><th>${t("num")}</th><th>${t("name")}</th><th class="hide-m">${t("cat")}</th><th>${t("status")}</th><th class="hide-m">${t("reg")}</th></tr></thead><tbody>${pg.map(a=>`<tr class="click" data-id="${a.id}"><td>${a.num}</td><td>${esc(a.name)}</td><td class="hide-m">${esc(catName(a.cat))}</td><td>${badge(a.st)}</td><td class="hide-m">${fmtD(a.reg)}</td></tr>`).join("")}</tbody></table>
+ <div class="pager"><button class="btn sm" id="pp" ${pageNo<=1?"disabled":""}>‹</button>${t("page")} ${fmtN(pageNo)} / ${fmtN(pages)}<button class="btn sm" id="pn" ${pageNo>=pages?"disabled":""}>›</button></div>`:`<div class="empty card">${t("noResults")}</div>`}`}`,view==="map"?"SCR-03 Assets — map":"SCR-04 Assets — list");
+ const q=document.getElementById("q");let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{filt.q=q.value;pageNo=1;scrAssets();const n=document.getElementById("q");n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
+ document.getElementById("fc").onchange=e=>{filt.cats=e.target.value?[+e.target.value]:[];pageNo=1;scrAssets()};
+ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s;filt.sts=filt.sts.includes(s)?filt.sts.filter(x=>x!==s):[...filt.sts,s];pageNo=1;scrAssets()});
+ document.getElementById("ff").onchange=e=>{filt.from=e.target.value;scrAssets()};document.getElementById("ft").onchange=e=>{filt.to=e.target.value;scrAssets()};
+ document.getElementById("clr").onclick=()=>{filt={q:"",cats:[],sts:[],from:"",to:""};scrAssets()};
+ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;scrAssets()});
+ document.querySelectorAll("[data-id]").forEach(r=>r.onclick=()=>{if(view==="map"&&bigMap){const a=assets.find(x=>x.id==r.dataset.id);bigMap.setView([a.lat,a.lng],17);openPopup(a)}else location.hash="#/asset/"+r.dataset.id});
+ const pp=document.getElementById("pp");if(pp){pp.onclick=()=>{pageNo--;scrAssets()};document.getElementById("pn").onclick=()=>{pageNo++;scrAssets()}}
+ if(view==="map"){
+  bigMap=L.map("map").setView([24.71,46.68],11);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(bigMap);
+  const sev={GOOD:0,MAINT:1,OUT:2};
+  const cl=L.markerClusterGroup({iconCreateFunction:c=>{const ms=c.getAllChildMarkers();const w=ms.reduce((m,x)=>Math.max(m,sev[x.options.st]),0);const col=["var(--good)","var(--maint)","var(--out)"][w];const n=c.getChildCount();const s=n<10?34:n<50?40:48;return L.divIcon({html:`<div class="cl" style="background:${col};width:${s}px;height:${s}px">${n}</div>`,className:"",iconSize:[s,s]})}});
+  window._mk={};res.forEach(a=>{const m=L.marker([a.lat,a.lng],{icon:mkIcon(a.st),st:a.st});m.bindPopup(()=>popupHtml(a));cl.addLayer(m);_mk[a.id]=m});
+  bigMap.addLayer(cl);window._cl=cl;
+  const lg=L.control({position:"bottomleft"});lg.onAdd=()=>{const d=L.DomUtil.create("div","legend");d.innerHTML=["GOOD","MAINT","OUT"].map(s=>`<div><span class="shape ${s}"></span> ${t(s)}</div>`).join("");return d};lg.addTo(bigMap);
+ }
+}
+function popupHtml(a){return `<div style="min-width:200px;font-family:inherit"><div class="photo" style="height:90px">${a.photo?"📷":"—"}</div><div class="help">${a.num}</div><strong>${esc(a.name)}</strong><div>${esc(catName(a.cat))}</div>${badge(a.st)}<div style="margin-top:6px"><a href="#/asset/${a.id}">${t("details")}</a></div></div>`}
+function openPopup(a){const m=_mk[a.id];if(!m)return;_cl.zoomToShowLayer(m,()=>m.openPopup())}
+function scrDetails(id){
+ const a=assets.find(x=>x.id==id);if(!a){shell("assets",`<div class="empty card">404</div>`,"404");return}
+ shell("assets",`<p><a href="#/assets">← ${t("back")}</a></p><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap"><h1>${esc(a.name)}</h1>
+ ${role==="ADMIN"?`<div style="display:flex;gap:8px"><a class="btn" href="#/edit/${a.id}">${t("edit")}</a><button class="btn danger" id="delBtn">${t("del")}</button></div>`:""}</div>
+ <div class="form-grid"><div class="card"><dl class="dl"><dt>${t("num")}</dt><dd>${a.num}</dd><dt>${t("cat")}</dt><dd>${esc(catName(a.cat))}</dd><dt>${t("status")}</dt><dd>${badge(a.st)}</dd><dt>${t("reg")}</dt><dd>${fmtD(a.reg)}</dd><dt>${t("location")}</dt><dd dir="ltr">${a.lat.toFixed(6)}, ${a.lng.toFixed(6)}</dd><dt>${t("notes")}</dt><dd>${esc(a.notes)||"—"}</dd></dl></div>
+ <div class="card"><div class="photo">${a.photo?"📷 "+t("photo"):"—"}</div><div id="minimap" style="height:220px;margin-top:12px"></div></div></div>`,"SCR-05 Asset details");
+ const mm=L.map("minimap",{zoomControl:false}).setView([a.lat,a.lng],16);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(mm);L.marker([a.lat,a.lng],{icon:mkIcon(a.st)}).addTo(mm);
+ const db=document.getElementById("delBtn");if(db)db.onclick=()=>dialog(t("delQ"),t("delBody",`${a.num} — ${esc(a.name)}`),t("del"),"danger",()=>{assets=assets.filter(x=>x!==a);toast(t("deleted"));location.hash="#/assets"});
+}
+function scrForm(id){
+ if(role!=="ADMIN"){shell("assets",`<div class="empty card">403</div>`,"403");return}
+ const a=id?assets.find(x=>x.id==id):null;const st={lat:a?.lat,lng:a?.lng,cat:a?.cat||"",ack:false};
+ shell("add",`<p><a href="${a?"#/asset/"+a.id:"#/assets"}">← ${t("back")}</a></p><h1>${a?t("editAsset"):t("newAsset")}</h1>
+ <form id="af" novalidate class="form-grid"><div class="card">
+ <div class="field"><label>${t("num")}</label><div class="ro">${a?a.num:t("auto")}</div></div>
+ <div class="field"><label for="fn">${t("name")} <span class="req">*</span></label><input id="fn" maxlength="101" value="${esc(a?.name||"")}"><div class="err" id="en"></div></div>
+ <div class="field"><label for="fcat">${t("cat")} <span class="req">*</span></label><select id="fcat"><option value="">—</option>${cats.map(c=>`<option value="${c.id}" ${a?.cat===c.id?"selected":""}>${esc(c[lang])}</option>`).join("")}</select><div class="err" id="ec"></div></div>
+ <div class="field"><label>${t("status")} <span class="req">*</span></label>${["GOOD","MAINT","OUT"].map(s=>`<label class="chip" style="margin-inline-end:6px"><input type="radio" name="fst" value="${s}" ${(a?.st||"GOOD")===s?"checked":""}> ${badge(s)}</label>`).join("")}</div>
+ <div class="field"><label for="fno">${t("notes")}</label><textarea id="fno" rows="3" maxlength="1000">${esc(a?.notes||"")}</textarea><div class="help">≤ 1,000</div></div>
+ <div class="field"><label>${t("photo")}</label><input type="file" accept="image/jpeg,image/png" id="fph"><div class="help">${t("choosePhoto")} · <span class="show-m">${t("takePhoto")} (capture)</span></div><div class="err" id="ep"></div></div>
+ ${a?`<div class="field"><label>${t("reg")}</label><div class="ro">${fmtD(a.reg)}</div></div>`:""}
+ </div><div class="card"><div class="field"><label>${t("location")} <span class="req">*</span></label><div class="help">${t("tapMap")}</div></div>
+ <div id="pickmap"></div><div style="display:flex;justify-content:space-between;margin-top:8px;align-items:center"><button type="button" class="btn sm" id="gps">📍 ${t("myLoc")}</button><span class="help" dir="ltr" id="coords"></span></div>
+ <div class="err" id="el"></div><div id="prox"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><a class="btn" href="${a?"#/asset/"+a.id:"#/assets"}">${t("cancel")}</a><button class="btn primary">${t("save")}</button></div></div></form>
+ <p class="help">Try: choose "${cats[0][lang]}" and tap right next to the asset at King Fahd / Tahlia (map centre) to see the proximity warning. Tap the sea or outside KSA to see the boundary error.</p>`,"SCR-06 Asset form + SCR-08 proximity");
+ const pm=L.map("pickmap").setView(a?[a.lat,a.lng]:[24.7136,46.6753],a?16:16);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(pm);
+ let marker=null,hl=[];
+ const others=L.layerGroup().addTo(pm);
+ function drawOthers(near){others.clearLayers();assets.filter(x=>x!==a).forEach(x=>{if(pm.getBounds().pad(.5).contains([x.lat,x.lng]))L.marker([x.lat,x.lng],{icon:mkIcon(x.st,near.includes(x)),opacity:near.includes(x)?1:.5,interactive:false}).addTo(others)})}
+ function check(){
+  const el=document.getElementById("el"),px=document.getElementById("prox");el.textContent="";px.innerHTML="";
+  document.getElementById("coords").textContent=st.lat?`${st.lat.toFixed(6)}, ${st.lng.toFixed(6)}`:"";
+  if(st.lat==null){drawOthers([]);return}
+  if(!inKSA(st.lat,st.lng)){el.textContent=t("outKSA");drawOthers([]);return}
+  if(!st.cat){drawOthers([]);return}
+  const near=assets.filter(x=>x!==a&&x.cat==st.cat).map(x=>({x,d:dist(st.lat,st.lng,x.lat,x.lng)})).filter(o=>o.d<=10).sort((p,q)=>p.d-q.d);
+  drawOthers(near.map(o=>o.x));
+  px.innerHTML=near.length?`<div class="prox" role="status"><strong>⚠ ${t("proxFound",near.length)}</strong><ul>${near.map(o=>`<li>${o.x.num} — ${esc(o.x.name)} · ${o.d.toFixed(1)} ${t("m")} · <a href="#/asset/${o.x.id}" target="_blank">${t("open")}</a></li>`).join("")}</ul><div class="help">${t("proxNote")}</div></div>`:`<div class="prox ok">✓ ${t("proxNone")}</div>`;
+ }
+ function place(ll){st.lat=ll.lat;st.lng=ll.lng;if(!marker){marker=L.marker(ll,{draggable:true}).addTo(pm);marker.on("dragend",e=>place(e.target.getLatLng()))}else marker.setLatLng(ll);check()}
+ if(a)place(L.latLng(a.lat,a.lng));else drawOthers([]);
+ pm.on("click",e=>place(e.latlng));pm.on("moveend",()=>check());
+ document.getElementById("fcat").onchange=e=>{st.cat=e.target.value;check()};
+ document.getElementById("gps").onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{const ll=L.latLng(p.coords.latitude,p.coords.longitude);pm.setView(ll,17);place(ll)},()=>toast("GPS unavailable")):toast("GPS unavailable");
+ document.getElementById("fph").onchange=e=>{const f=e.target.files[0];const ep=document.getElementById("ep");ep.textContent="";if(f&&!/image\/(jpeg|png)/.test(f.type)){ep.textContent=lang==="ar"?"الصورة يجب أن تكون JPG أو PNG":"Photo must be JPG or PNG";e.target.value=""}else if(f&&f.size>5*1024*1024){ep.textContent=lang==="ar"?"حجم الصورة يجب ألا يتجاوز 5 ميجابايت":"Photo must not exceed 5 MB";e.target.value=""}};
+ document.getElementById("af").onsubmit=e=>{e.preventDefault();let ok=true;const n=document.getElementById("fn").value.trim();
+  document.getElementById("en").textContent=!n?t("required"):n.length>100?t("max100"):"";if(!n||n.length>100)ok=false;
+  document.getElementById("ec").textContent=st.cat?"":t("required");if(!st.cat)ok=false;
+  if(st.lat==null){document.getElementById("el").textContent=t("noLoc");ok=false}else if(!inKSA(st.lat,st.lng))ok=false;
+  if(!ok)return;
+  const s=document.querySelector("[name=fst]:checked").value,no=document.getElementById("fno").value;
+  if(a){Object.assign(a,{name:n,cat:+st.cat,st:s,lat:st.lat,lng:st.lng,notes:no});toast(t("saved",a.num));location.hash="#/asset/"+a.id}
+  else{const na={id:Date.now(),num:"AST-"+String(nextNum++).padStart(6,"0"),name:n,cat:+st.cat,st:s,lat:st.lat,lng:st.lng,notes:no,reg:new Date(),photo:!!document.getElementById("fph").files[0]};assets.push(na);toast(t("saved",na.num));location.hash="#/asset/"+na.id}};
+}
+function scrCategories(){
+ if(role!=="ADMIN"){shell("categories",`<div class="empty card">403</div>`,"403");return}
+ shell("categories",`<div style="display:flex;justify-content:space-between;align-items:center"><h1>${t("categories")}</h1><button class="btn primary" id="addC">+ ${t("addCat")}</button></div>
+ <table><thead><tr><th>${t("nameAr")}</th><th>${t("nameEn")}</th><th>${t("count")}</th><th>${t("actions")}</th></tr></thead><tbody>${cats.map(c=>{const n=assets.filter(a=>a.cat===c.id).length;return `<tr><td>${esc(c.ar)}</td><td>${esc(c.en)}</td><td>${fmtN(n)}</td><td><button class="btn sm" data-e="${c.id}">${t("edit")}</button> <button class="btn sm" data-d="${c.id}" ${n?`disabled title="${t("inUse",n)}"`:""}>${t("del")}</button>${n?` <span class="help">${t("inUse",n)}</span>`:""}</td></tr>`}).join("")}</tbody></table>
+ <p class="help">Delete is disabled while a category is used by any asset, including archived ones (Q13). The server also enforces this.</p>`,"SCR-09 Categories");
+ const form=c=>dialog(c?t("edit"):t("addCat"),`<div class="field"><label>${t("nameAr")} <span class="req">*</span></label><input id="car" value="${esc(c?.ar||"")}"></div><div class="field"><label>${t("nameEn")} <span class="req">*</span></label><input id="cen" dir="ltr" value="${esc(c?.en||"")}"></div><div class="err" id="cer"></div>`,t("save"),"primary",bg=>{
+  const ar=bg.querySelector("#car").value.trim(),en=bg.querySelector("#cen").value.trim();const er=bg.querySelector("#cer");
+  if(!ar||!en){er.textContent=t("required");return false}
+  if(cats.some(x=>x!==c&&(norm(x.ar)===norm(ar)||x.en.toLowerCase()===en.toLowerCase()))){er.textContent=lang==="ar"?"هذا الاسم مستخدم لتصنيف آخر":"This name is already used by another category";return false}
+  if(c)Object.assign(c,{ar,en});else cats.push({id:Date.now(),ar,en});scrCategories()});
+ document.getElementById("addC").onclick=()=>form(null);
+ document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>form(cats.find(c=>c.id==b.dataset.e)));
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>dialog(t("del")+"?",esc(cats.find(c=>c.id==b.dataset.d)[lang]),t("del"),"danger",()=>{cats.splice(cats.findIndex(c=>c.id==b.dataset.d),1);scrCategories()}));
+}
+function scrUsers(){
+ if(role!=="ADMIN"){shell("users",`<div class="empty card">403</div>`,"403");return}
+ shell("users",`<div style="display:flex;justify-content:space-between;align-items:center"><h1>${t("users")}</h1><button class="btn primary" id="addU">+ ${t("addUser")}</button></div>
+ <table><thead><tr><th>${t("fullName")}</th><th>${t("username")}</th><th>${t("role")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead><tbody>${users.map(u=>{const self=u===me;return `<tr><td>${esc(u.full)}${self?" (you)":""}</td><td dir="ltr">${esc(u.u)}</td><td>${t(u.role)}</td><td>${u.active?t("active"):t("inactive")}</td>
+ <td><button class="btn sm" data-ue="${u.id}">${t("edit")}</button> <button class="btn sm" data-ut="${u.id}" ${self?`disabled title="${t("self")}"`:""}>${u.active?t("deactivate"):t("activate")}</button> <button class="btn sm" data-up="${u.id}">${t("setPw")}</button></td></tr>`}).join("")}</tbody></table>
+ <p class="help">${t("self")}. No delete: users are deactivated (C-03). At least one active admin must remain (Q45).</p>`,"SCR-10 Users");
+ const form=u=>dialog(u?t("edit"):t("addUser"),`<div class="field"><label>${t("fullName")} *</label><input id="uf" value="${esc(u?.full||"")}"></div><div class="field"><label>${t("username")} *</label><input id="uu" dir="ltr" value="${esc(u?.u||"")}"></div>
+ <div class="field"><label>${t("role")} *</label><select id="ur" ${u===me?"disabled":""}><option value="VIEWER" ${u?.role==="VIEWER"?"selected":""}>${t("VIEWER")}</option><option value="ADMIN" ${u?.role==="ADMIN"?"selected":""}>${t("ADMIN")}</option></select>${u===me?`<div class="help">${t("self")}</div>`:""}</div>
+ ${u?"":`<div class="field"><label>${t("password")} *</label><input id="up" type="password"></div>`}<div class="err" id="uer"></div>`,t("save"),"primary",bg=>{
+  const f=bg.querySelector("#uf").value.trim(),un=bg.querySelector("#uu").value.trim();const er=bg.querySelector("#uer");
+  if(!f||!un){er.textContent=t("required");return false}
+  if(users.some(x=>x!==u&&x.u.toLowerCase()===un.toLowerCase())){er.textContent=lang==="ar"?"اسم المستخدم مستخدم مسبقًا":"Username already in use";return false}
+  if(u)Object.assign(u,{full:f,u:un,role:bg.querySelector("#ur").value});else users.push({id:Date.now(),full:f,u:un,role:bg.querySelector("#ur").value,active:true});scrUsers()});
+ document.getElementById("addU").onclick=()=>form(null);
+ document.querySelectorAll("[data-ue]").forEach(b=>b.onclick=()=>form(users.find(u=>u.id==b.dataset.ue)));
+ document.querySelectorAll("[data-ut]").forEach(b=>b.onclick=()=>{const u=users.find(x=>x.id==b.dataset.ut);u.active=!u.active;scrUsers()});
+ document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>dialog(t("setPw"),`<input type="password" style="width:100%">`,t("save"),"primary",()=>toast("✓")));
+}
+
+// ---------- router ----------
+function route(){bigMap=null;const h=location.hash||"#/login";const [,p,id]=h.split("/");
+ ({login:scrLogin,dashboard:scrDashboard,assets:scrAssets,asset:()=>scrDetails(id),new:()=>scrForm(null),edit:()=>scrForm(id),categories:scrCategories,users:scrUsers}[p]||scrLogin)();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+document.getElementById("roleSel").onchange=e=>{role=e.target.value;route()};
+route();
+</script>
+</body>
+</html>

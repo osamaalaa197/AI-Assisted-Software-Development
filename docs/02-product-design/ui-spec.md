@@ -1,0 +1,85 @@
+# UI Specification & Design System
+Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choice lists **why**.
+
+## 1. Design principles
+| # | Principle | Why |
+|---|---|---|
+| 1 | **Map and list are one result set** | Q40: filters apply to both; users switch views without losing context |
+| 2 | **Mobile-first forms, desktop-first tables** | P-01 registers assets in the field; P-02 browses at a desk |
+| 3 | **Warn, don't block** | Q30/Q31: proximity is a warning; only hard rules (KSA boundary, required fields) block |
+| 4 | **Hide what you can't use** | FR-02: Viewers never see admin actions; less clutter than disabled buttons |
+| 5 | **RTL-first** | Arabic is the default (Q60); designing RTL first avoids mirrored-layout bugs |
+| 6 | **Status is never colour alone** | NFR-10 / WCAG: shape + colour + text label |
+
+## 2. Design tokens
+| Token | Value | Why |
+|---|---|---|
+| Font | **IBM Plex Sans Arabic** (one family for AR and EN) | Free (OFL), designed for Arabic+Latin pairing, consistent metrics in both directions |
+| Base size | 16 px body, 14 px table, 24/20/18 px headings | Readable on phones; tables need density |
+| Primary | `#0B6E4F` (deep green) | Neutral public-sector feel; AA contrast with white text (6.6:1) |
+| Surface / bg | `#FFFFFF` / `#F5F7F6` | Calm background so markers stand out |
+| Text | `#1F2933`, muted `#5F6B76` | ≥ 4.5:1 on both surfaces |
+| Status — Good | `#1E7B34` green · ● circle | Universal "OK" |
+| Status — Needs maintenance | `#B25E09` amber · ▲ triangle | Warning convention |
+| Status — Out of service | `#B3261E` red · ■ square | Stop/critical convention |
+| Radius / spacing | 8 px radius; 4-px spacing scale (4, 8, 12, 16, 24, 32) | Consistent rhythm |
+| Tap target | ≥ 44 × 44 px | Field use with gloves/sun glare |
+
+## 3. Layout
+- **Desktop (≥ 1024 px):** top bar (logo, nav, language, user menu). Assets page = filter bar on top, then map (≈ 65%) beside a result list (≈ 35%), with a toggle to a full-width table.
+- **Mobile (< 768 px):** compact header; bottom tab bar (Dashboard, Assets, + Add (admin), More); Assets page shows Map **or** List with a segmented toggle; filters in a bottom sheet.
+- Direction: `dir="rtl"` for Arabic, `dir="ltr"` for English; logical CSS properties (margin-inline-start) so one stylesheet serves both.
+
+## 4. Components
+| Component | Spec | States |
+|---|---|---|
+| Filter bar | Search input (name/number) · Category multi-select · Status chips (3) · Registered from/to date · Clear | Active filter count badge on mobile |
+| Status badge | Shape icon + text in status colour on 10% tint | — |
+| Map marker | Shape per status, 28 px; selected = enlarged with white ring | default / selected / highlighted (proximity) |
+| Cluster | Circle with count; colour = most severe status inside | Why: lets users spot problem areas at low zoom |
+| Popup | Thumbnail (or category placeholder), number, name, category, status badge, "View details" | — |
+| Asset card (mobile list) | Number · name · category · status badge · date | — |
+| Table (desktop list) | Columns: Number, Name, Category, Status, Registered; 20 rows/page; default order newest first | loading skeleton / empty / error |
+| Form field | Label above, required marker `*`, help text, inline error below in red with icon | default / focus / error / disabled |
+| Map picker | Map 320 px tall (mobile) with centred hint "Tap the asset location"; "Use my location" button; shows lat/lng read-only under map | no location / valid / outside KSA |
+| Proximity panel | Amber panel under the map: "N assets of the same category within 10 m" + list (number, name, distance m, open link); nearby markers pulse on map | hidden / no-match note / match |
+| Photo field | Drop zone / "Choose photo" (+ "Take photo" on mobile, FR-16), preview, Remove | empty / uploading / preview / error |
+| Dialog | Title, body, primary + secondary buttons; destructive primary in red | — |
+| Toast | Bottom (mobile) / top-end (desktop), 4 s | success / error |
+
+## 5. Screen states
+Every data screen defines: **Loading** (skeletons), **Empty** (illustration + message + primary action for admin), **Error** (message + retry), **Forbidden** (403 page with link home).
+
+## 6. Validation messages (bilingual)
+| Rule | Arabic | English |
+|---|---|---|
+| Required | هذا الحقل مطلوب | This field is required |
+| Name length | الحد الأقصى 100 حرف | Maximum 100 characters |
+| Notes length | الحد الأقصى 1,000 حرف | Maximum 1,000 characters |
+| Photo type | الصورة يجب أن تكون JPG أو PNG | Photo must be JPG or PNG |
+| Photo size | حجم الصورة يجب ألا يتجاوز 5 ميجابايت | Photo must not exceed 5 MB |
+| Location missing | حدد موقع الأصل على الخريطة | Select the asset location on the map |
+| Outside KSA | يجب أن يكون الموقع داخل المملكة العربية السعودية | Location must be inside Saudi Arabia |
+| Category name taken | هذا الاسم مستخدم لتصنيف آخر | This name is already used by another category |
+| Category in use | لا يمكن حذف التصنيف لارتباطه بـ {n} أصل | Cannot delete: used by {n} assets |
+| Username taken | اسم المستخدم مستخدم مسبقًا | Username already in use |
+| Login failed | اسم المستخدم أو كلمة المرور غير صحيحة | Invalid username or password |
+| Self-change | لا يمكنك تعديل دورك أو إيقاف حسابك | You cannot change your own role or deactivate yourself |
+| Last admin | يجب وجود مدير نشط واحد على الأقل | At least one active admin is required |
+
+## 7. Formatting
+Dates `DD/MM/YYYY` in Riyadh time (Q62). Numbers formatted per UI language (Arabic-Indic digits in Arabic UI for counts, e.g. ١٬٢٣٤; asset numbers stay `AST-000123` in Latin for consistency when shared). Distances in metres, 1 decimal.
+
+## 8. Accessibility
+WCAG 2.1 AA contrast; all controls keyboard reachable with visible focus ring; form errors linked with `aria-describedby`; map has list alternative (list view) for screen-reader users; `lang` and `dir` set on `<html>`.
+
+## 9. Design decisions log
+| ID | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| DD-01 | Dashboard is the landing page for both roles | Map as landing | Q32 gives both roles the dashboard; counts give immediate orientation, map is one click away |
+| DD-02 | Map + list side-by-side on desktop, toggle on mobile | Separate pages | Q40 one result set; screen space differs |
+| DD-03 | Shapes + colours per status | Colour only; category icons | Accessibility; Q14 says icons per category are not required, so status (the BO's key visual need, Q23) gets the shape |
+| DD-04 | Proximity panel inline, not a modal | Blocking modal on save | Q30 "warning without blocking"; inline keeps the map visible to compare |
+| DD-05 | Clusters coloured by worst status | Neutral clusters | Users spot maintenance hot-spots without zooming |
+| DD-06 | Filters stored in URL | Local state only | Shareable views; back button works |
+| DD-07 | One font family for AR/EN | Separate fonts | Visual consistency; fewer downloads |

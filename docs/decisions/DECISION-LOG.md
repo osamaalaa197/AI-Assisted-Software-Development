@@ -9,3 +9,4 @@
 | D-05 | 2026-12-11 | 01 | Adopt explicit traceability chain BR→FR→FEAT→SCR/ADR→T→TC→BUG→release, with GitHub issues/milestones/labels | Manager guidance: process and the "why" of every decision are assessed, not only the product | Manager / AI |
 | D-06 | 2026-12-11 | 01 | **Gate G1 passed:** SRS v1.0 approved by the BO, assumptions A-01–A-05 accepted | All requirements traced to BRD or BO answers | BO |
 | D-07 | 2026-12-11 | 00 | Work continues in the BO's local clone; .gitattributes enforces LF line endings | Avoid Windows CRLF noise in diffs | AI |
+| D-08 | 2026-12-11 | 02 | Design: Dashboard landing for both roles, map+list one result set, status shape+colour, inline proximity warning (DD-01…DD-07) | See ui-spec.md §9 for options and reasons | AI, pending G2 |
