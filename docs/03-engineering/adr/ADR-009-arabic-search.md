@@ -12,4 +12,4 @@
 **A.** The normaliser is one C# class with unit tests for every FR-28 rule; the same rules exist in the front-end only for highlighting.
 
 ## Consequences
-+ Search under 2 s at 10,000 assets (verified in T-27). − Rule changes need a one-off re-computation (migration).
++ Search under 2 s at 10,000 assets (verified in T-30, TC-060). − Rule changes need a one-off re-computation (migration).

@@ -22,4 +22,4 @@ The decisive reasons are the three that grow with the system: **no licence ceili
 
 ## Consequences
 + No licence decision when the data or users grow (Q71). + Search and map stay fast at 10–100× today's size.
-− The participant learns psql/pgAdmin basics. EF Core keeps a later move to SQL Server possible if the authority mandates it (spatial and search queries would need rewriting — isolated in two classes).
+− The participant learns psql/pgAdmin basics. A later move to SQL Server is designed in: everything database-specific sits in one persistence project behind interfaces, guarded by shared contract tests (ADR-003 v2.0, ADR-013).

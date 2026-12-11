@@ -17,8 +17,13 @@ BRD ─► 01 Business Analysis ─[G1 BO approval]─► 02 Product Design ─[
 | 05 | Testing & QA | `phase-05-qa` | Build + SRS | Test plan, test cases, execution report, defect log, traceability matrix | **G5**: 100% FR coverage, no open Critical/Major defects |
 | 06 | Release & Delivery | `phase-06-release` | QA-passed build | Tagged release, run guide, release notes, final report | **G6**: BO runs the app from the guide and accepts |
 
-## Traceability chain (manager guidance, 2026-12-11)
-BA analysis → Requirements → **Features** → Design + Planning → **Tasks** + **Test cases** → Implementation (linked to tasks) → **Bugs** (linked to features) → **Release** (lists the features shipped). Full model, ID scheme and GitHub mapping: [TRACEABILITY.md](TRACEABILITY.md). Every decision records its *why* (BO answer, design rationale, or ADR).
+## Traceability chain (agreed with the participant, 2026-12-11)
+`Business Analysis ➔ Requirements ➔ Features ➔ Planning ➔ Tasks ➔ Design ➔ Testing ➔ Implementation ➔ Bugs ➔ Releases`
+- **Planning** = product design (SCR, G2) + technical decisions and plan (ADR, G3).
+- **Design** = a short technical design note in each task's issue before coding.
+- **Testing before Implementation** = test cases (TC) are written from acceptance criteria before code; a task is done when its TCs pass.
+- Delivery is **feature by feature** (vertical slices S0–S10) with releases v0.1…v1.0.
+Full model and GitHub mapping: [TRACEABILITY.md](TRACEABILITY.md); BO-facing explanation: [technical-plan.md](../03-engineering/technical-plan.md).
 
 ## Working loop inside each phase
 1. **Load** the phase skill and its inputs.

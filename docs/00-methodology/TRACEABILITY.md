@@ -4,20 +4,18 @@ Every artifact links **back** to the thing that justified it and **forward** to 
 
 ```mermaid
 flowchart LR
-  BRD[BRD] --> BA[BA analysis<br/>Q&A with BO]
-  BA --> REQ[Requirements<br/>BR / FR / NFR]
+  BA[Business Analysis<br/>Q / C] --> REQ[Requirements<br/>BR · FR · NFR · US]
   REQ --> FEAT[Features<br/>FEAT-nn]
-  FEAT --> DES[Design<br/>SCR-nn screens]
-  FEAT --> PLAN[Planning<br/>ADR-nnn decisions]
-  DES --> TASK[Tasks<br/>T-nn]
-  PLAN --> TASK
-  FEAT --> TC[Test cases<br/>TC-nn]
-  TASK --> IMPL[Implementation<br/>commits / PRs]
-  TC --> RUN[Test execution]
-  RUN --> BUG[Bugs<br/>BUG-nn → FEAT]
+  FEAT --> PLAN[Planning<br/>SCR-nn · ADR-nnn]
+  PLAN --> TASK[Tasks<br/>T-nn]
+  TASK --> DES[Design<br/>note in task issue]
+  DES --> TEST[Testing<br/>TC-nnn written first]
+  TEST --> IMPL[Implementation<br/>commits / PRs]
+  IMPL --> BUG[Bugs<br/>BUG-nn → FEAT, TC]
   BUG --> TASK
-  IMPL --> REL[Release vX.Y<br/>lists FEATs shipped]
+  IMPL --> REL[Releases<br/>v0.1 … v1.0]
 ```
+Order agreed with the participant on 2026-12-11 (replaces the earlier order where tasks and tests were parallel).
 
 ## ID scheme
 | Level | ID | Lives in | Links back to | Links forward to |
@@ -37,7 +35,7 @@ flowchart LR
 ## GitHub mapping
 | Concept | GitHub object |
 |---|---|
-| Phase | Milestone `Phase 0N – <name>` |
+| Release | Milestone `v0.n` per release (slices grouped, see technical-plan §6) |
 | Feature | Issue labelled `feature`, title `FEAT-nn: …` |
 | Task | Issue labelled `task`, body "Part of FEAT-nn", linked to the feature |
 | Bug | Issue labelled `bug`, body "Affects FEAT-nn, found by TC-nn" |

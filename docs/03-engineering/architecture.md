@@ -1,5 +1,5 @@
 # GeoAssets — Solution Architecture
-**Version 1.1 — submitted for Gate G3** (v1.1 adds scalability §7, expanded ADR-004/005/007) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
+**Version 2.0 — submitted for Gate G3** (v2.0: Clean Architecture back-end, database independence, feature-by-feature delivery; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
 
 ## 1. Architecture drivers
 What actually shapes the design, taken from the approved requirements — not from preference.
@@ -36,16 +36,24 @@ flowchart TB
   subgraph Browser
     R[React 19 + TypeScript<br/>Router · TanStack Query · i18next<br/>Leaflet + markercluster]
   end
-  subgraph Server[ASP.NET Core 10 — modular monolith]
+  subgraph Server[ASP.NET Core 10 — Clean Architecture]
     direction TB
-    A1[Auth] --- A2[Users] --- A3[Categories] --- A4[Assets<br/>search · map points · proximity · photos] --- A5[Dashboard]
-    MW[Middleware: auth cookie re-validation · antiforgery · rate limit · security headers · ProblemDetails · Serilog]
+    API[GeoAssets.Api<br/>controllers · cookie auth · middleware · composition root]
+    APP[GeoAssets.Application<br/>use cases · validation · ports]
+    DOM[GeoAssets.Domain<br/>entities · value objects · rules]
+    INF[GeoAssets.Infrastructure<br/>photo store · hasher · clock]
+    PER[GeoAssets.Persistence.PostgreSql<br/>EF Core · PostGIS · pg_trgm · migrations]
+    API --> APP --> DOM
+    INF -.implements ports.-> APP
+    PER -.implements ports.-> APP
+    API --> INF
+    API --> PER
   end
-  R -->|JSON /api/*| MW
-  Server --> DB[(PostgreSQL + PostGIS<br/>users · categories · assets · ksa_boundary)]
-  Server --> V[(/data/photos)]
+  R -->|JSON /api/*| API
+  PER --> DB[(PostgreSQL + PostGIS)]
+  INF --> V[(Photo volume)]
 ```
-Code is organised **by feature** (`Features/Assets`, `Features/Users`, …), each with its controller, DTOs, validation and EF queries. No separate repository/service layers: EF Core already is the data-access layer, and an extra layer would only forward calls (ADR-003).
+**Clean Architecture (ADR-003 v2.0):** business rules live in Domain and Application and know nothing about the database, the web or the UI. Everything database-specific (spatial queries, Arabic search index, number sequence) sits in one project, `Persistence.PostgreSql`, behind interfaces — so the database can be replaced by adding another persistence project that passes the same contract tests (ADR-013). Inside Application, each use case has its own folder (vertical slice), which keeps features easy to find and lets us deliver them one by one.
 
 ## 3. Key flows
 **Register an asset (FR-09…FR-13, FR-21, FR-22, FR-26)**
@@ -61,19 +69,19 @@ Code is organised **by feature** (`Features/Assets`, `Features/Users`, …), eac
 |---|---|---|
 | NFR-01 Responsive | Layouts from the prototype (CSS logical properties, breakpoints 820/1100 px) | E2E at 390 px and 1366 px |
 | NFR-02 Browsers | Standard web platform only; no browser-specific APIs except optional camera capture | Manual pass on Chrome, Edge, Firefox, Safari (iOS) |
-| NFR-03 Capacity | Indexed tables, server-side paging, compact map payload; nothing loads "all rows with photos" | Seed 10,000 assets (T-27) |
-| NFR-04 Performance | GiST spatial index, pg_trgm GIN on search column, B-tree on filters, Brotli/Gzip compression, SPA code-splitting | Performance test T-27 with documented conditions |
+| NFR-03 Capacity | Indexed tables, server-side paging, compact map payload; nothing loads "all rows with photos" | Seed 10,000 assets (T-30, TC-053, TC-060) |
+| NFR-04 Performance | GiST spatial index, pg_trgm GIN on search column, B-tree on filters, Brotli/Gzip compression, SPA code-splitting | Performance test T-30 with documented conditions (TC-053, TC-060) |
 | NFR-05 Security | PBKDF2 password hashing (ASP.NET Core `PasswordHasher`), cookie `HttpOnly` + `Secure` + `SameSite=Strict`, antiforgery token on writes, role policies on every endpoint, server-side validation, EF parameterised queries, React output encoding + CSP header, file-signature sniffing + 5 MB limit + re-encoded file names, login rate limiting, generic sign-in error | Integration + security tests (TC set in Phase 05) |
 | NFR-06 Logging | Serilog structured logs: sign-in success/failure, access denied, validation of uploads, unhandled errors (no personal data beyond username) | Log assertions in integration tests |
 | NFR-07 Data protection | Only user name/username/role stored; soft-deactivation; photos behind authorised endpoint | Review + tests |
 | NFR-08 Cost | All components open source; OSM tiles for dev/test; Natural Earth boundary (public domain) | ADR-006, ADR-008 |
-| NFR-09 Backup | `scripts/backup` = `pg_dump` + copy of the photo volume; `scripts/restore` documented and tested once | T-28 |
+| NFR-09 Backup | `scripts/backup` = `pg_dump` + copy of the photo volume; `scripts/restore` documented and tested once | T-31, TC-069 |
 | NFR-10 Usability/a11y | Prototype components and states; shape + colour + text for status; labelled inputs, focus management | Accessibility checks in Phase 05 |
 | NFR-11 Maintainability | `docker compose up --build` (one command); CI runs every test on each push | README run guide; GitHub Actions |
 | NFR-12 Online only | No offline caching or sync | — |
 
 ## 5. What is deliberately *not* in the architecture
-Microservices, message brokers, Redis/caching servers, a separate GIS server, server-side map clustering, SSO, background jobs, a CDN. Each was considered and rejected because no approved requirement needs it at this scale (see ADR "Options" sections). They remain possible later because the app is a standard ASP.NET Core + PostGIS system.
+Microservices, message brokers, Redis/caching servers, a separate GIS server, server-side map clustering, SSO, background jobs, a CDN, MediatR/AutoMapper (commercial licences since 2025). Each was considered and rejected because no approved requirement needs it at this scale (see ADR "Options" sections). They remain possible later because the app is a standard ASP.NET Core + PostGIS system.
 
 ## 6. Proposals (CR-01…05) — fit, not built
 None of the proposals changes this architecture. If approved they add endpoints (dashboard aggregates, viewport stats), one boundary table for regions, and front-end components. Estimates are in the [implementation plan §5](implementation-plan.md#5-optional-work-packages-for-proposals).

@@ -15,7 +15,7 @@ Today: 50 accounts, ~10,000 assets. Q51 says this is the *initial* size, not a c
 | **Framework-neutral API + OpenAPI** | Mobile app or other clients can be added |
 | Response compression, HTTP caching for static files | Lower bandwidth per user |
 
-## Growth path (what to do when, measured by the T-27 performance test)
+## Growth path (what to do when, measured by the T-30 performance test)
 | Stage | Size | Action | Change to code |
 |---|---|---|---|
 | 1 (now) | ≤ 50 users, ≤ 50k assets | 1 app container + 1 PostgreSQL | — |
@@ -24,7 +24,7 @@ Today: 50 accounts, ~10,000 assets. Q51 says this is the *initial* size, not a c
 | 4 | multi-authority / national | Partition assets by region; consider splitting search or tiles into separate services | Targeted refactor of one module |
 
 ## Verification
-T-27 seeds 10,000 assets (NFR-04) **and** a stretch run with 100,000 assets to show where stage 2 begins; results recorded in Phase 05.
+T-30 seeds 10,000 assets (NFR-04) **and** a stretch run with 100,000 assets to show where stage 2 begins; results recorded in Phase 05.
 
 ## Consequences
 + Day-one system stays small and cheap. + Every scaling step is known, measured and local. − Stage 3 requires real map-endpoint work (planned, not hidden).
