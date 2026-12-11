@@ -25,3 +25,5 @@
 | CR-01 Light/dark mode | Global header, SCR-01 | See change-requests.md |
 | CR-02 Dashboard explorer & insights | SCR-02 (drill-down to SCR-03/04 with region / no-photo chips) | See change-requests.md |
 | CR-03 Map view modes | SCR-03, SCR-05, SCR-06 | Imagery licence needs a Phase 03 ADR + BO approval (Q71) |
+| CR-04 Advanced dashboard analysis | SCR-02 → SCR-03 (map focus on hot-spot / duplicate pair) | See change-requests.md |
+| CR-05 Map information layers | SCR-03 | See change-requests.md |

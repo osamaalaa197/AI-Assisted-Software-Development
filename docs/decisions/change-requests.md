@@ -2,13 +2,15 @@
 
 Scope after Gate G1 is the approved SRS v1.0. Anything above it is a **change request (CR)**: designed and shown in the prototype so the BO can judge it, but **not built** unless the BO approves it (WORKFLOW.md → Change control; BO note: rejected ideas stay as future proposals).
 
-In the prototype every CR is marked with a purple dashed **"Proposal · CR-nn"** tag. The prototype bar has a **Show proposals** switch: off = approved baseline only, on = baseline + CRs.
+In the prototype every CR is marked with a purple dashed **"Proposal · CR-nn"** tag. The prototype bar has a **Show proposals** switch: off = approved baseline only, on = baseline + CRs (CR-01…05).
 
 | CR | Title | Status | Requested by | Date |
 |---|---|---|---|---|
 | CR-01 | Light / dark mode | Proposed — awaiting BO | Participant (Osama) | 2026-12-11 |
 | CR-02 | Multi-dimensional dashboard explorer and automatic insights | Proposed — awaiting BO | Participant (Osama) | 2026-12-11 |
 | CR-03 | Map view modes: satellite basemap and density (heat) layer | Proposed — awaiting BO | Participant (Osama) | 2026-12-11 |
+| CR-04 | Advanced dashboard analysis: hot-spots, possible duplicates, region × category, data completeness | Proposed — awaiting BO | Participant (Osama) | 2026-12-11 |
+| CR-05 | Map information layers and live "in view" summary | Proposed — awaiting BO | Participant (Osama) | 2026-12-11 |
 
 ---
 
@@ -60,6 +62,41 @@ In the prototype every CR is marked with a purple dashed **"Proposal · CR-nn"**
 - The density layer is ~40 lines of our own canvas code — no extra library.
 
 **Impact if approved:** imagery provider ADR; map component work; test cases. Estimate ≈ 1 day (excluding provider approval). Risk: medium (licence) / low (technical).
+
+## CR-04 — Advanced dashboard analysis
+**What (new "Advanced analysis" section on SCR-02, under CR-02):**
+1. **Hot-spots needing attention** — the five ~5 km squares with the most assets that need maintenance or are out of service, with region, centre coordinates and share. Each row opens the map zoomed to that square.
+2. **Possible duplicates** — pairs of assets of the same category 10 m or less apart (the same rule as the registration warning, Q28–Q29, applied to data already saved). Count + the closest pairs; each opens the map on the pair.
+3. **Region × category** — attention rate in every region/category cell, shaded by rate; each cell opens the matching assets.
+4. **Data completeness** — share of assets with a photo and with notes, per category; "with photo" opens the assets missing one.
+
+**Why we recommend it:** the proximity warning only protects *new* registrations, and it can be skipped (Q31). Duplicates already in the data are invisible today. Hot-spots tell a manager *where to send a crew*; region × category shows *which asset type fails where*; completeness shows *where the inventory is weak*.
+
+**Business value:** cleaner inventory (fewer double counts in every report), better-targeted maintenance trips, and a measurable data-quality goal (photo coverage).
+
+**Notes:** uses only stored fields; no new data entry. Production computes these on the server (spatial index; duplicate check limited to same-category neighbours) so it stays fast at 10,000+ assets. The 5 km square size is a proposal the BO can change.
+
+**Impact if approved:** 4 new FRs, 3 aggregate API endpoints, test cases. Estimate ≈ 1.5–2 days. Risk: low–medium (duplicate query performance → spatial index).
+
+## CR-05 — Map information layers and live "in view" summary
+**What (assets map):**
+1. **"In view" summary bar** on top of the map, updated on every pan/zoom: assets in view, how many need attention (and %), out of service, without photo, possible duplicates in view.
+2. **Information layers** panel (checkboxes):
+   - *Region summary* (on by default, at country zoom): a card per region with asset count, status mix bar, attention % and out-of-service count; click zooms to the region.
+   - *Possible duplicates* (on by default): a red "Duplicate?" badge and dashed line between the two assets; 10 m circle when zoomed in; click zooms to the pair.
+   - *Hot-spot grid*: squares coloured by attention rate (green → amber → red) and shaded by number of assets, with the count; click zooms in.
+   - *Added in the last 30 days*: blue ring around new assets.
+   - *No photo*: dark dot on assets missing a photo.
+3. **Colour markers by status or by category** — status keeps its shape (circle/triangle/square), so both are readable at once.
+4. The legend always explains exactly what is shown.
+
+**Why we recommend it:** today the first look at the map only answers "where are the assets". With the default layers the first look also answers *how many per region, how healthy, where the duplicates are*, before any click. The optional layers answer follow-up questions without leaving the map.
+
+**Business value:** faster situational picture for managers and coordinators; duplicates found visually; less switching between dashboard and map.
+
+**Notes:** all layers come from the same filtered result set as the list (Q40), so filters still drive everything. No new provider, licence or dependency (drawn with Leaflet's built-in shapes). Works with CR-03 (satellite / density).
+
+**Impact if approved:** map component work, viewport aggregation endpoint for large data, test cases. Estimate ≈ 1.5 days. Risk: low.
 
 ---
 

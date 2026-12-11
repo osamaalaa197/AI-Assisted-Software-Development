@@ -19,3 +19,6 @@
 | CR-02 | 2026-12-11 | 02 | **Proposed:** multi-dimensional dashboard explorer, KPI tiles, matrix, trend, regions, rule-based insights with drill-down | Goes beyond Q33/Q35; shown for BO decision (change-requests.md) | Pending BO |
 | CR-03 | 2026-12-11 | 02 | **Proposed:** satellite basemap and density layer | Precise placement and hot-spots; imagery licence subject to Q71 (change-requests.md) | Pending BO |
 | D-13 | 2026-12-11 | 02 | Phase 02 package submitted for Gate G2 with CR-01…03 for decision | Self-review checklist passed (G2-review.md §5) | Pending BO |
+| D-15 | 2026-12-11 | 02 | Road-sign visual redesign (v1.3) reverted; v1.2 design kept | Participant preferred the previous design; revert commit keeps the trial in history | Participant |
+| CR-04 | 2026-12-11 | 02 | **Proposed:** advanced dashboard analysis (hot-spots, possible duplicates, region × category, data completeness) | Finds duplicates already saved and where to send crews (change-requests.md) | Pending BO |
+| CR-05 | 2026-12-11 | 02 | **Proposed:** map information layers + live "in view" summary | More information at first look at the map (change-requests.md) | Pending BO |

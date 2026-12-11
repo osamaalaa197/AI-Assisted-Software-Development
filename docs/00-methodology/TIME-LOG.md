@@ -10,3 +10,5 @@
 | 2026-12-11 | 02 | Prototype polish pass (impeccable skill), visual QA desktop + mobile | 1.0h | |
 | 2026-12-11 | 02 | Prototype v1.2: usability pass + CR-01..03 designed in prototype, CR register, headless visual QA (AR/EN, light/dark, desktop/mobile) | 1.5h | CRs await BO |
 | 2026-12-11 | 02 | G2 review pack (summary, run guide, review script, decision table) | 0.25h | Submitted for G2 |
+| 2026-12-11 | 02 | Redesign trial v1.3 (reverted) | 1.5h | Kept in history |
+| 2026-12-11 | 02 | Prototype v1.4: CR-04 dashboard analysis, CR-05 map layers, docs, visual QA | 1.25h | CRs await BO |

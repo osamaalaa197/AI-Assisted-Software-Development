@@ -318,6 +318,49 @@ kbd{font:600 11px/1 ui-monospace,monospace;border:1px solid var(--border-strong)
 .copy{width:28px;height:28px;vertical-align:middle;margin-inline-start:4px}
 .copy svg{width:15px;height:15px}
 
+
+/* ---- CR-04 dashboard analysis ---- */
+.adv-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:28px 0 0;padding-top:20px;border-top:1px solid var(--border)}
+.adv-h h2{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.hrow:last-child{border-bottom:0}.hrow:hover{background:var(--hover)}
+.hrow small{display:block;color:var(--muted);font-size:12px}
+.hrow>svg{color:var(--muted)}
+.rank{width:24px;height:24px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:12px;font-weight:600}
+.hbar>span{display:block;height:8px;border-radius:4px;overflow:hidden}.hbar>span>span{display:block;height:100%}
+.dd{font-weight:600;color:var(--out)}
+.dup-h{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px}.dup-h b{font-size:28px}
+.mx td button small{display:block;font:400 11px/1.2 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--muted);margin-top:2px}
+.mx td button{min-height:46px}
+.cmp{padding:10px 0;border-bottom:1px solid var(--border);display:grid;gap:6px}.cmp:last-child{border-bottom:0}
+.cmp-r{display:grid;grid-template-columns:110px 1fr 48px;gap:10px;align-items:center;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;padding:2px 0;text-align:start;width:100%}
+button.cmp-r{cursor:pointer}button.cmp-r:hover{color:var(--text)}
+.cmp-r .meter{margin:0}.cmp-r .num-t{text-align:end;color:var(--text);font-weight:600}
+/* ---- CR-05 map information layers ---- */
+.mstats{position:absolute;z-index:800;top:10px;inset-inline-start:56px;inset-inline-end:200px;margin-inline:auto;width:max-content;max-width:calc(100% - 260px);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--surface);color:var(--text);border-radius:var(--r);box-shadow:var(--sh-2);padding:7px 12px;font:13px/1.3 "IBM Plex Sans Arabic",system-ui,sans-serif}
+.mstats>span{display:inline-flex;align-items:center;gap:5px}.mstats svg{width:15px;height:15px;color:var(--muted)}
+.mstats small{color:var(--muted)}
+.layers summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600;padding:2px 4px;list-style:none}
+.layers summary::-webkit-details-marker{display:none}
+.lyr{display:grid;gap:4px;padding:6px 4px 2px;min-width:190px}
+.lyr label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:28px}
+.lyr input{min-height:0;width:16px;height:16px;accent-color:var(--primary)}
+.rsum{background:var(--surface);color:var(--text);border-radius:var(--r);box-shadow:var(--sh-2);padding:8px 10px;display:grid;gap:3px;width:140px;font:12px/1.3 "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer;border-top:3px solid var(--primary)}
+.rsum>b{font-size:13px}.rsum .bar3{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:1px;background:var(--surface-2)}
+.gcell{background:rgba(255,255,255,.9);color:#1B2530;border-radius:9px;font:600 11px/18px "IBM Plex Sans Arabic",system-ui,sans-serif;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.dupb{display:inline-flex;align-items:center;gap:4px;background:#B3261E;color:#fff;border-radius:99px;padding:3px 8px;font:600 11px/1 "IBM Plex Sans Arabic",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);border:1.5px solid #fff}
+.dupb svg{width:12px;height:12px}.dupb.sm{padding:2px 6px;box-shadow:none}
+.mk{position:relative}
+.mk.c.GOOD span,.mk.c.OUT span{background:var(--mc)}.mk.c.MAINT span{border-bottom-color:var(--mc)}
+.mk.new::before{content:"";position:absolute;inset:-7px;border:2px solid #2563EB;border-radius:50%}
+.mk.noph::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:9px;height:9px;border-radius:50%;background:#1B2530;border:1.5px solid #fff}
+.legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend .lg-sep{height:1px;background:var(--border);margin:4px 0}
+.legend .ramp3{width:30px;height:8px;border-radius:2px;background:linear-gradient(90deg,#1E7B34,#C26A08,#B3261E);display:inline-block}
+.legend .ring{width:12px;height:12px;border:2px solid #2563EB;border-radius:50%;display:inline-block}
+.legend .nodot{width:9px;height:9px;border-radius:50%;background:#1B2530;display:inline-block}
+@media (max-width:820px){.mstats{inset-inline:8px;max-width:none;width:auto;top:auto;bottom:8px;font-size:12px;gap:4px 10px}.hrow{grid-template-columns:auto 1fr auto}.hrow .hbar{grid-column:2/-1}.cmp-r{grid-template-columns:90px 1fr 44px}}
+
 .tabbar{display:none}
 .mk{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .mk span{display:block;border:2px solid #fff}
@@ -453,7 +496,15 @@ insNone:"لا توجد رؤى لهذه الفلاتر",matrix:"التصنيف ×
 trendT:"التسجيل الشهري حسب الحالة",trendSub:"عام ٢٠٢٦، اضغط على أي شهر لعرض أصوله",byRegion:"المناطق",byRegionSub:"اضغط على منطقة لتصفية كل المؤشرات",
 months:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
 mStreet:"شوارع",mSat:"قمر صناعي",mMarkers:"العلامات",mHeat:"الكثافة",heatT:"كثافة الأصول التي تحتاج تدخل",low:"منخفضة",high:"مرتفعة",
-noPhotoF:"بدون صورة",copied:"تم نسخ رقم الأصل",copy:"نسخ رقم الأصل",clearAll:"مسح الكل",remove:"إزالة"},
+noPhotoF:"بدون صورة",copied:"تم نسخ رقم الأصل",copy:"نسخ رقم الأصل",clearAll:"مسح الكل",remove:"إزالة",
+adv:"تحليلات متقدمة",advSub:"تُحسب من البيانات المسجلة فقط، بدون إدخال إضافي",
+hot:"بؤر تحتاج تدخل",hotSub:"مربعات بطول ٥ كم تقريبًا فيها أكبر عدد من الأصول التي تحتاج صيانة أو خارج الخدمة",hotRow:(a,n)=>`${a} من ${n} تحتاج تدخل`,onMap:"على الخريطة",
+dup:"تكرار محتمل",dupSub:"أصول من نفس التصنيف على بعد ١٠ أمتار أو أقل من بعضها، غالبًا سُجلت مرتين. راجعها واحذف المكرر.",dupN:n=>`${n} حالة تحتاج مراجعة`,dupNone:"لا توجد حالات تكرار محتمل",
+rxc:"المنطقة × التصنيف",rxcSub:"نسبة الأصول التي تحتاج تدخل. اضغط على خلية لعرض أصولها",
+comp:"اكتمال البيانات",compSub:"نسبة الأصول التي لها صورة وملاحظات، حسب التصنيف",withPhoto:"لها صورة",withNotes:"لها ملاحظات",
+layers:"طبقات المعلومات",lRegions:"ملخص المناطق",lGrid:"شبكة البؤر",lDups:"التكرار المحتمل",lRecent:"المضاف آخر ٣٠ يومًا",lNoph:"بدون صورة",
+colorBy:"تلوين العلامات",cStatus:"بالحالة",cCat:"بالتصنيف",inView:"في الجزء المعروض",attShort:"تحتاج تدخل",dupBadge:"تكرار؟",
+gridLg:"نسبة التدخل في المربع",dupLg:"أصلان متقاربان من نفس التصنيف",recentLg:"مضاف آخر ٣٠ يومًا",nophLg:"بدون صورة",asset:"أصل"},
 en:{app:"GeoAssets",dashboard:"Dashboard",assets:"Assets",add:"Add asset",categories:"Categories",users:"Users",signout:"Sign out",
 signin:"Sign in",signinLead:"Enter your account details to continue",username:"Username",password:"Password",badlogin:"Invalid username or password",
 sideTitle:"Every field asset, in its right place",sideText:"Inventory street lights, trees, signboards and more, and track their condition on one map.",
@@ -485,7 +536,15 @@ insNone:"No insights for these filters",matrix:"Category × status",matrixSub:"S
 trendT:"Monthly registrations by status",trendSub:"2026. Select a month to see its assets",byRegion:"Regions",byRegionSub:"Select a region to filter every indicator",
 months:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
 mStreet:"Streets",mSat:"Satellite",mMarkers:"Markers",mHeat:"Density",heatT:"Density of assets that need attention",low:"Low",high:"High",
-noPhotoF:"No photo",copied:"Asset number copied",copy:"Copy asset number",clearAll:"Clear all",remove:"Remove"}};
+noPhotoF:"No photo",copied:"Asset number copied",copy:"Copy asset number",clearAll:"Clear all",remove:"Remove",
+adv:"Advanced analysis",advSub:"Computed only from data already registered, no extra input",
+hot:"Hot-spots needing attention",hotSub:"Squares of about 5 km with the most assets needing maintenance or out of service",hotRow:(a,n)=>`${a} of ${n} need attention`,onMap:"On the map",
+dup:"Possible duplicates",dupSub:"Assets of the same category 10 m or less apart, often registered twice. Review them and delete the copy.",dupN:n=>`${n} cases to review`,dupNone:"No possible duplicates",
+rxc:"Region × category",rxcSub:"Share of assets needing attention. Select a cell to see its assets",
+comp:"Data completeness",compSub:"Share of assets with a photo and with notes, by category",withPhoto:"With photo",withNotes:"With notes",
+layers:"Information layers",lRegions:"Region summary",lGrid:"Hot-spot grid",lDups:"Possible duplicates",lRecent:"Added in last 30 days",lNoph:"No photo",
+colorBy:"Colour markers",cStatus:"By status",cCat:"By category",inView:"In view",attShort:"need attention",dupBadge:"Duplicate?",
+gridLg:"Attention rate per square",dupLg:"Two close assets of one category",recentLg:"Added in last 30 days",nophLg:"No photo",asset:"assets"}};
 let lang=localStorage.getItem("ga_lang")||"ar";
 const t=(k,...a)=>{const v=T[lang][k];return typeof v==="function"?v(...a):(v??k)};
 
@@ -512,7 +571,9 @@ for(let i=1;i<=160;i++){let r=rnd(),ci=0;while(r>cities[ci].w&&ci<cities.length-
  let st=C.mix[Math.floor(rnd()*C.mix.length)];if(c===3&&rnd()<.25)st="OUT"; // signboards fail more often
  assets.push({id:i,num:"AST-"+String(i).padStart(6,"0"),name:nm+" "+i,cat:c,st,lat:C.lat+rnd()*C.s,lng:C.lng+rnd()*C.s,rgn:C.rg,notes:i%4?"":"قريب من الإشارة الضوئية",reg:d,photo:rnd()>.2});}
 assets[0].lat=24.7136;assets[0].lng=46.6753;assets[0].cat=1;assets[0].name="عمود إنارة شارع التحلية";assets[0].rgn="RUH";
-let nextNum=161;
+// four near-duplicates (same category, 3–8 m apart) so the duplicate analysis (CR-04/05) has real cases to show
+[[12,4],[37,6.5],[88,8],[121,3]].forEach(([i,m],k)=>{const o=assets[i];assets.push({...o,id:900+k,num:"AST-"+String(161+k).padStart(6,"0"),lat:o.lat+m/111320,reg:new Date(Math.min(+NOW,+o.reg+864e5*(20+k*15))),photo:k%2===0})});
+let nextNum=165;
 let role="ADMIN";const me=users[0];
 const F0=()=>({q:"",cats:[],sts:[],from:"",to:"",rgn:"",noph:false});
 let filt=F0();let view="map";let pageNo=1;let moreOpen=false;
@@ -520,6 +581,8 @@ let filt=F0();let view="map";let pageNo=1;let moreOpen=false;
 let cr=localStorage.getItem("ga_cr")!=="0";
 let theme=localStorage.getItem("ga_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 let dashF={rgn:"",cat:"",per:"all"};let mapBase="street",mapMode="markers";let loadedAt=new Date();
+// CR-05 map information layers: defaults chosen so the first look already answers "where, how many, what needs attention, any duplicates"
+let mapLayers={regions:true,dups:true,grid:false,recent:false,noph:false},colorBy="status",mapFocus=null;
 
 // ---------- helpers ----------
 const norm=s=>String(s).toLowerCase().replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
@@ -556,7 +619,8 @@ const crTag=id=>cr?`<span class="cr-tag" title="${lang==="ar"?"مقترح تطو
 function applyTheme(){document.documentElement.dataset.theme=cr?theme:"light"} // baseline (CR off) is light only
 function toggleTheme(){theme=theme==="dark"?"light":"dark";localStorage.setItem("ga_theme",theme);applyTheme();const b=document.getElementById("themeBtn");if(b){b.innerHTML=ic(theme==="dark"?"sun":"moon");b.title=b.ariaLabel=t(theme==="dark"?"light":"dark")}}
 function themeBtn(){return cr?`<button class="icon-btn" id="themeBtn" title="${t(theme==="dark"?"light":"dark")}" aria-label="${t(theme==="dark"?"light":"dark")}">${ic(theme==="dark"?"sun":"moon")}</button>`:""}
-const mkIcon=(s,hl)=>L.divIcon({className:"",html:`<div class="mk ${s} ${hl?"hl":""}"><span></span></div>`,iconSize:[24,24],iconAnchor:[12,12]});
+const mkIcon=(s,hl,a)=>{let cls="",sty="";if(cr&&a){if(colorBy==="cat"){cls+=" c";sty=`--mc:${catCol(a.cat)}`}if(mapLayers.recent&&a.reg>=NOW-30*864e5)cls+=" new";if(mapLayers.noph&&!a.photo)cls+=" noph"}
+ return L.divIcon({className:"",html:`<div class="mk ${s} ${hl?"hl":""}${cls}" style="${sty}"><span></span></div>`,iconSize:[24,24],iconAnchor:[12,12]})};
 // Tile servers (OSM, CARTO) refuse requests from a file opened from disk (no website Referer).
 // Run start-prototype.cmd to serve the prototype on http://localhost; then OSM tiles load normally.
 const street=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19,className:"street-tiles"});
@@ -583,6 +647,13 @@ const HeatLayer=window.L&&L.Layer.extend({
   for(let i=3;i<d.length;i+=4){const a=d[i];if(!a)continue;const j=Math.min(255,a)*4;d[i-3]=pal[j];d[i-2]=pal[j+1];d[i-1]=pal[j+2];d[i]=Math.min(235,40+a*1.4)}x.putImageData(img,0,0)}
 });
 const heatW={GOOD:0,MAINT:.6,OUT:1};
+// ---------- CR-04/05 analysis helpers (prototype computes in the browser; production = server-side aggregates) ----------
+function dupPairs(list){const out=[];for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.cat!==b.cat||Math.abs(a.lat-b.lat)>.0002||Math.abs(a.lng-b.lng)>.0003)continue;const d=dist(a.lat,a.lng,b.lat,b.lng);if(d<=10)out.push({a,b,d})}return out.sort((p,q)=>p.d-q.d)}
+function cellsOf(list,deg){const m=new Map();list.forEach(a=>{const i=Math.floor(a.lat/deg),j=Math.floor(a.lng/deg),k=i+":"+j;let c=m.get(k);if(!c){c={la:i*deg,ln:j*deg,deg,n:0,att:0,out:0,items:[]};m.set(k,c)}c.n++;c.items.push(a);if(a.st!=="GOOD")c.att++;if(a.st==="OUT")c.out++});return [...m.values()]}
+const rateHex=r=>r<.25?"#1E7B34":r<.5?"#C26A08":"#B3261E"; // hex, not CSS vars: Leaflet writes SVG attributes
+const catPal=["#2563EB","#7C3AED","#0E7490","#BE185D","#4D7C0F","#9A3412"];const catCol=id=>catPal[cats.findIndex(c=>c.id==id)%catPal.length];
+const cellDeg=z=>52*360/(256*2**z); // ~52 px squares at any zoom
+const bnds=list=>{let a=90,b=180,c=-90,d=-180;list.forEach(x=>{a=Math.min(a,x.lat);b=Math.min(b,x.lng);c=Math.max(c,x.lat);d=Math.max(d,x.lng)});return [[a,b],[c,d]]};
 function setBase(m,b){mapBase=b;if(m._base)m.removeLayer(m._base);m._base=(b==="sat"?satellite():street()).addTo(m);m._base.bringToBack()}
 // One control: basemap switch for every map; marker/density switch only on the assets map (withMode)
 function mapViewCtl(m,withMode,onMode){const c=L.control({position:"topright"});c.onAdd=()=>{const d=L.DomUtil.create("div","mapctl");L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
@@ -639,14 +710,38 @@ function scrLogin(){
 function dashSet(ignoreRgn){if(!cr)return assets;const since=dashF.per==="all"?null:new Date(NOW-(+dashF.per)*864e5);
  return assets.filter(a=>(ignoreRgn||!dashF.rgn||a.rgn===dashF.rgn)&&(!dashF.cat||a.cat==dashF.cat)&&(!since||a.reg>=since))}
 // Dashboard → assets: carry the current slice, then add the clicked dimension, so list + map show exactly what was clicked (Q40).
-function drill(extra){const f=F0();if(cr){if(dashF.rgn)f.rgn=dashF.rgn;if(dashF.cat)f.cats=[+dashF.cat];if(dashF.per!=="all")f.from=iso(new Date(NOW-(+dashF.per)*864e5))}
+function drillMap(extra,bounds){drill(extra,bounds)}
+function drill(extra,bounds){if(bounds){mapFocus=bounds;view="map"}const f=F0();if(cr){if(dashF.rgn)f.rgn=dashF.rgn;if(dashF.cat)f.cats=[+dashF.cat];if(dashF.per!=="all")f.from=iso(new Date(NOW-(+dashF.per)*864e5))}
  filt=Object.assign(f,extra);pageNo=1;location.hash="#/assets"}
+// CR-04 advanced analysis: four views built only from fields already stored (location, category, status, photo, notes, date)
+function advanced(set,dr){
+ const S=["GOOD","MAINT","OUT"];
+ // 1) hot-spots: ~5 km squares ranked by assets needing attention
+ const hs=cellsOf(set,.05).filter(c=>c.att).sort((p,q)=>q.att-p.att||q.att/q.n-p.att/p.n).slice(0,5);const hmax=Math.max(1,...hs.map(c=>c.n));
+ const hot=hs.length?hs.map((c,i)=>{const r=c.att/c.n,cen=[c.la+c.deg/2,c.ln+c.deg/2];return `<button class="hrow" ${dr({},[[c.la,c.ln],[c.la+c.deg,c.ln+c.deg]])}><span class="rank num-t">${digits(i+1)}</span><span><b>${esc(rgName(c.items[0].rgn))}</b><small class="num-t" dir="ltr">${cen[0].toFixed(3)}, ${cen[1].toFixed(3)}</small></span><span class="hbar"><span style="width:${c.n/hmax*100}%;background:var(--surface-2)"><span style="width:${r*100}%;background:${rateHex(r)}"></span></span><small>${t("hotRow",fmtN(c.att),fmtN(c.n))}</small></span>${ic("map")}</button>`}).join(""):`<div class="help">${t("insNone")}</div>`;
+ // 2) possible duplicates
+ const dp=dupPairs(set);
+ const dup=`<div class="dup-h"><b class="num-t" style="color:${dp.length?"var(--out)":"var(--good)"}">${fmtN(dp.length)}</b><span>${dp.length?t("dupN",fmtN(dp.length)):t("dupNone")}</span></div>`+dp.slice(0,5).map(({a,b,d})=>`<button class="hrow" ${dr({},[[Math.min(a.lat,b.lat),Math.min(a.lng,b.lng)],[Math.max(a.lat,b.lat),Math.max(a.lng,b.lng)]])}><span class="shape ${a.st}"></span><span><b class="num-t" dir="ltr">${a.num} · ${b.num}</b><small>${esc(catName(a.cat))} · ${esc(rgName(a.rgn))}</small></span><span class="num-t dd">${fmtN(+d.toFixed(1))} ${t("m")}</span>${ic("map")}</button>`).join("");
+ // 3) region × category attention rate
+ const rxc=`<table class="mx"><thead><tr><th>${t("region")}</th>${cats.map(c=>`<th>${esc(c[lang])}</th>`).join("")}</tr></thead><tbody>${regions.map(r=>`<tr><td>${esc(r[lang])}</td>${cats.map(c=>{const xs=set.filter(a=>a.rgn===r.id&&a.cat===c.id),n=xs.length,k=xs.filter(a=>a.st!=="GOOD").length,q=n?k/n:0;
+  return `<td>${n?`<button ${dr({rgn:r.id,cats:[c.id]})} style="background:color-mix(in srgb,${rateHex(q)} ${Math.round(8+q*45)}%,var(--surface))" aria-label="${esc(r[lang])}، ${esc(c[lang])}: ${pct(k,n)}"><span class="num-t">${pct(k,n)}</span><small class="num-t">${fmtN(n)}</small></button>`:`<span class="help">—</span>`}</td>`}).join("")}</tr>`).join("")}</tbody></table>`;
+ // 4) data completeness
+ const comp=cats.map(c=>{const xs=set.filter(a=>a.cat===c.id),n=xs.length||1,ph=xs.filter(a=>a.photo).length,no=xs.filter(a=>a.notes).length;
+  return `<div class="cmp"><b>${esc(c[lang])}</b>${[[t("withPhoto"),ph,{cats:[c.id],noph:true}],[t("withNotes"),no,null]].map(([l,k,f])=>`<${f?`button ${dr(f)}`:"div"} class="cmp-r"><span>${l}</span><span class="meter"><span style="width:${k/n*100}%;background:${k/n>=.8?"var(--good)":k/n>=.5?"var(--maint)":"var(--out)"}"></span></span><span class="num-t">${pct(k,n)}</span></${f?"button":"div"}>`).join("")}</div>`}).join("");
+ return `<div class="adv-h"><h2>${ic("trend")} ${t("adv")}</h2>${crTag("CR-04")}<span class="help">${t("advSub")}</span></div>
+ <div class="grid2" style="margin-top:12px">
+  <section class="panel"><div class="sec-head"><h2>${t("hot")}</h2>${crTag("CR-04")}</div><p class="help" style="margin:-8px 0 8px">${t("hotSub")}</p>${hot}</section>
+  <section class="panel"><div class="sec-head"><h2>${t("dup")}</h2>${crTag("CR-04")}</div><p class="help" style="margin:-8px 0 8px">${t("dupSub")}</p>${dup}</section>
+ </div><div class="grid2">
+  <section class="panel"><div class="sec-head"><h2>${t("rxc")}</h2>${crTag("CR-04")}</div><p class="help" style="margin:-8px 0 8px">${t("rxcSub")}</p>${rxc}</section>
+  <section class="panel"><div class="sec-head"><h2>${t("comp")}</h2>${crTag("CR-04")}</div><p class="help" style="margin:-8px 0 8px">${t("compSub")}</p>${comp}</section>
+ </div>`}
 function scrDashboard(){
  loadedAt=new Date();
  const S=["GOOD","MAINT","OUT"],col={GOOD:"var(--good)",MAINT:"var(--maint)",OUT:"var(--out)"};
  const set=dashSet();const tot=set.length;const sc={GOOD:0,MAINT:0,OUT:0};set.forEach(a=>sc[a.st]++);
  const cc=cats.map(c=>({c,n:set.filter(a=>a.cat===c.id).length})).sort((a,b)=>b.n-a.n);const max=Math.max(1,...cc.map(x=>x.n));
- const D=[];const dr=f=>{D.push(f);return `data-dr="${D.length-1}"`};
+ const D=[];const dr=(f,b)=>{D.push([f,b]);return `data-dr="${D.length-1}"`};
  const hm=d=>digits(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));
  // ---- approved baseline (Q33): total, by status, by category ----
  const baseline=`<div class="dash">
@@ -704,11 +799,11 @@ function scrDashboard(){
   <div class="grid2">
    <section class="panel cr-zone"><div class="sec-head"><h2>${t("trendT")}</h2>${crTag("CR-02")}</div><p class="help" style="margin:-8px 0 12px">${t("trendSub")}</p>${trend}</section>
    <section class="panel cr-zone"><div class="sec-head"><h2>${t("byRegion")}</h2>${crTag("CR-02")}</div><p class="help" style="margin:-8px 0 12px">${t("byRegionSub")}</p>${rg}</section>
-  </div>`;
+  </div>`+advanced(set,dr);
  }
  shell("dashboard",`<div class="page-head"><h1>${t("dashboard")}</h1><div class="updated">${t("updated")} <span class="num-t">${hm(loadedAt)}</span><button class="icon-btn" id="refBtn" title="${t("refresh")}" aria-label="${t("refresh")}">${ic("refresh")}</button></div></div>
  ${top}${baseline}${extra}`,cr?"SCR-02 Dashboard + CR-02 explorer":"SCR-02 Dashboard");
- document.querySelectorAll("[data-dr]").forEach(e=>e.onclick=()=>drill(D[+e.dataset.dr]));
+ document.querySelectorAll("[data-dr]").forEach(e=>e.onclick=()=>drill(...D[+e.dataset.dr]));
  document.getElementById("refBtn").onclick=scrDashboard;
  if(cr){
   document.getElementById("dRg").onchange=e=>{dashF.rgn=e.target.value;scrDashboard()};
@@ -727,6 +822,37 @@ function activeChips(){const ch=[];const c=(k,label,isCr)=>ch.push(`<button type
  if(filt.from)c("from",t("from")+" "+fmtD(new Date(filt.from+"T00:00")));if(filt.to)c("to",t("to")+" "+fmtD(new Date(filt.to+"T00:00")));
  if(cr&&filt.rgn)c("rgn",t("region")+": "+rgName(filt.rgn),true);if(cr&&filt.noph)c("noph",t("noPhotoF"),true);
  return ch.length?`<div class="active-f">${ch.join("")}</div>`:""}
+// legend explains every symbol currently on the map (status or category colours + active CR-05 layers)
+function legendHtml(){const L1=["GOOD","MAINT","OUT"].map(s=>`<div><span class="shape ${s}"></span>${t(s)}</div>`).join("");if(!cr)return L1;
+ let h=colorBy==="cat"?cats.map(c=>`<div><span class="sw" style="background:${catCol(c.id)}"></span>${esc(c[lang])}</div>`).join("")+`<div class="lg-sep"></div>`+L1:L1;
+ if(mapLayers.grid)h+=`<div class="lg-sep"></div><div><span class="ramp3"></span>${t("gridLg")}</div>`;
+ if(mapLayers.dups)h+=`<div><span class="dupb sm">${t("dupBadge")}</span>${t("dupLg")}</div>`;
+ if(mapLayers.recent)h+=`<div><span class="ring"></span>${t("recentLg")}</div>`;
+ if(mapLayers.noph)h+=`<div><span class="nodot"></span>${t("nophLg")}</div>`;return h}
+// CR-05: information layers + a live summary of what is in view
+function mapInfo(m,res,cl,applyMode){
+ const ov=L.layerGroup().addTo(m);
+ const stats=L.DomUtil.create("div","mstats");m.getContainer().appendChild(stats);L.DomEvent.disableClickPropagation(stats);
+ const pairs=dupPairs(res);
+ const draw=()=>{ov.clearLayers();const z=m.getZoom(),b=m.getBounds();
+  const inV=res.filter(a=>b.contains([a.lat,a.lng])),att=inV.filter(a=>a.st!=="GOOD").length,out=inV.filter(a=>a.st==="OUT").length,np=inV.filter(a=>!a.photo).length,dv=pairs.filter(p=>b.contains([p.a.lat,p.a.lng])).length;
+  stats.innerHTML=`<b>${t("inView")}</b><span><b class="num-t">${fmtN(inV.length)}</b> ${t("asset")}</span><span><span class="shape MAINT"></span><b class="num-t">${fmtN(att)}</b> ${t("attShort")} <small class="num-t">(${pct(att,inV.length)})</small></span><span><span class="shape OUT"></span><b class="num-t">${fmtN(out)}</b> ${t("OUT")}</span><span>${ic("camera")}<b class="num-t">${fmtN(np)}</b> ${t("nophLg")}</span>${dv?`<span class="dupb sm">${fmtN(dv)} ${t("dupBadge")}</span>`:""}${crTag("CR-05")}`;
+  if(mapLayers.grid){const deg=cellDeg(z);const cs=cellsOf(inV,deg);const nmax=Math.max(1,...cs.map(c=>c.n));cs.forEach(c=>{const r=c.att/c.n,bb=[[c.la,c.ln],[c.la+deg,c.ln+deg]];
+   L.rectangle(bb,{color:rateHex(r),weight:1,fillColor:rateHex(r),fillOpacity:.12+.4*(c.n/nmax)}).on("click",()=>m.fitBounds(bb)).addTo(ov);
+   L.marker([c.la+deg/2,c.ln+deg/2],{interactive:false,icon:L.divIcon({className:"",html:`<div class="gcell">${fmtN(c.n)}</div>`,iconSize:[30,18],iconAnchor:[15,9]})}).addTo(ov)})}
+  if(mapLayers.regions&&z<9)regions.forEach(r=>{const xs=res.filter(a=>a.rgn===r.id);if(!xs.length)return;const la=xs.reduce((s,a)=>s+a.lat,0)/xs.length,ln=xs.reduce((s,a)=>s+a.lng,0)/xs.length,k=xs.filter(a=>a.st!=="GOOD").length,o=xs.filter(a=>a.st==="OUT").length;
+   L.marker([la,ln],{zIndexOffset:2000,icon:L.divIcon({className:"",html:`<div class="rsum"><b>${esc(r[lang])}</b><span><b class="num-t">${fmtN(xs.length)}</b> ${t("asset")}</span><span class="bar3">${["GOOD","MAINT","OUT"].map(s=>{const q=xs.filter(a=>a.st===s).length;return q?`<i style="flex:${q};background:var(--${{GOOD:"good",MAINT:"maint",OUT:"out"}[s]})"></i>`:""}).join("")}</span><span><b class="num-t" style="color:${rateHex(k/xs.length)}">${pct(k,xs.length)}</b> ${t("attShort")} · ${fmtN(o)} ${t("OUT")}</span></div>`,iconSize:null,iconAnchor:[70,40]})}).on("click",()=>m.fitBounds(bnds(xs),{padding:[30,30]})).addTo(ov)});
+  if(mapLayers.dups)pairs.forEach(({a,b:c2,d})=>{L.polyline([[a.lat,a.lng],[c2.lat,c2.lng]],{color:"#B3261E",weight:3,dashArray:"4 4"}).addTo(ov);if(z>=16)L.circle([a.lat,a.lng],{radius:10,color:"#B3261E",weight:1,fillOpacity:.06}).addTo(ov);
+   L.marker([(a.lat+c2.lat)/2,(a.lng+c2.lng)/2],{zIndexOffset:3000,title:`${a.num} · ${c2.num} · ${d.toFixed(1)} m`,icon:L.divIcon({className:"",html:`<div class="dupb">${ic("copy")}${t("dupBadge")}</div>`,iconSize:null,iconAnchor:[34,34]})}).on("click",()=>m.fitBounds(bnds([a,c2]),{maxZoom:19,padding:[120,120]})).addTo(ov)});
+ };
+ m.on("moveend zoomend",draw);draw();
+ const c=L.control({position:"topright"});c.onAdd=()=>{const d=L.DomUtil.create("details","mapctl layers");if(innerWidth>820)d.open=true;L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+  const ui=()=>{d.innerHTML=`<summary>${ic("layers")}${t("layers")}</summary><div class="lyr">${crTag("CR-05")}
+   ${[["regions","lRegions"],["grid","lGrid"],["dups","lDups"],["recent","lRecent"],["noph","lNoph"]].map(([k,l])=>`<label><input type="checkbox" data-l="${k}" ${mapLayers[k]?"checked":""}>${t(l)}</label>`).join("")}
+   <span class="lbl" style="margin:6px 0 0;font-size:12px">${t("colorBy")}</span><div class="seg"><button type="button" data-cb="status" aria-pressed="${colorBy==="status"}">${t("cStatus")}</button><button type="button" data-cb="cat" aria-pressed="${colorBy==="cat"}">${t("cCat")}</button></div></div>`;
+   const refresh=()=>{res.forEach(a=>_mk[a.id]&&_mk[a.id].setIcon(mkIcon(a.st,false,a)));if(cl.refreshClusters)cl.refreshClusters();applyMode();draw()};
+   d.querySelectorAll("[data-l]").forEach(x=>x.onchange=()=>{mapLayers[x.dataset.l]=x.checked;refresh()});
+   d.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{colorBy=x.dataset.cb;ui();refresh()})};ui();return d};c.addTo(m)}
 function scrAssets(){
  const res=filtered();const per=20;const pages=Math.max(1,Math.ceil(res.length/per));pageNo=Math.min(pageNo,pages);const pg=res.slice((pageNo-1)*per,pageNo*per);const nf=nFilt();
  const empty=`<div class="empty">${ic("search")}<strong>${t("noResults")}</strong><span>${t("noResultsSub")}</span><button class="btn sm" data-clear>${t("clear")}</button></div>`;
@@ -754,17 +880,17 @@ function scrAssets(){
   bigMap=L.map("map").setView([24.71,46.68],11);tiles(bigMap);
   const sev={GOOD:0,MAINT:1,OUT:2};
   const cl=L.markerClusterGroup({showCoverageOnHover:false,iconCreateFunction:c=>{const ms=c.getAllChildMarkers();const w=ms.reduce((m,x)=>Math.max(m,sev[x.options.st]),0);const col=["var(--good)","var(--maint)","var(--out)"][w];const n=c.getChildCount();const s=n<10?34:n<50?40:48;return L.divIcon({html:`<div class="cl" style="background:${col};width:${s}px;height:${s}px">${fmtN(n)}</div>`,className:"",iconSize:[s,s]})}});
-  window._mk={};res.forEach(a=>{const m=L.marker([a.lat,a.lng],{icon:mkIcon(a.st),st:a.st,title:a.num+" "+a.name});m.bindPopup(()=>popupHtml(a));cl.addLayer(m);_mk[a.id]=m});
+  window._mk={};res.forEach(a=>{const m=L.marker([a.lat,a.lng],{icon:mkIcon(a.st,false,a),st:a.st,title:a.num+" "+a.name});m.bindPopup(()=>popupHtml(a));cl.addLayer(m);_mk[a.id]=m});
   window._cl=cl;
-  if(res.length)bigMap.fitBounds(cl.getBounds(),{padding:[30,30],maxZoom:15});
+  if(mapFocus){bigMap.fitBounds(mapFocus,{padding:[60,60],maxZoom:19});mapFocus=null}else if(res.length)bigMap.fitBounds(cl.getBounds(),{padding:[30,30],maxZoom:15});
   // legend explains whichever layer is showing: status shapes (markers) or the colour ramp (density, CR-03)
   const lg=L.control({position:lang==="ar"?"bottomright":"bottomleft"});let lgDiv;lg.onAdd=()=>{lgDiv=L.DomUtil.create("div","legend");return lgDiv};lg.addTo(bigMap);
   const heat=HeatLayer?new HeatLayer(res.filter(a=>a.st!=="GOOD").map(a=>[a.lat,a.lng,heatW[a.st]])):null;
   const applyMode=()=>{const h=cr&&mapMode==="heat"&&heat;
    if(h){bigMap.removeLayer(cl);bigMap.addLayer(heat);lgDiv.className="legend heat-lgd";lgDiv.innerHTML=`<div style="display:block"><b>${t("heatT")}</b></div><div class="ramp"></div><div class="ends"><span>${t("low")}</span><span>${t("high")}</span></div>`}
-   else{if(heat)bigMap.removeLayer(heat);bigMap.addLayer(cl);lgDiv.className="legend";lgDiv.innerHTML=["GOOD","MAINT","OUT"].map(s=>`<div><span class="shape ${s}"></span>${t(s)}</div>`).join("")}};
+   else{if(heat)bigMap.removeLayer(heat);bigMap.addLayer(cl);lgDiv.className="legend";lgDiv.innerHTML=legendHtml()}};
   applyMode();window._applyMode=applyMode;
-  if(cr)mapViewCtl(bigMap,true,applyMode);
+  if(cr){mapViewCtl(bigMap,true,applyMode);mapInfo(bigMap,res,cl,applyMode)}
  }
 }
 function wireFilters(root,live){

@@ -121,3 +121,13 @@ Requested by the participant: make the prototype more user friendly, add insight
 | DD-10 | Heat layer written in-house (canvas) | leaflet.heat plugin | One less dependency (CLAUDE.md simplicity rule) |
 | DD-11 | Region derived from location, not a form field | New "region" field | No extra data entry; consistent with Q3 required fields |
 | DD-12 | Insights are fixed, explainable rules | AI-generated text | Predictable, testable, no external service |
+
+## 12. Prototype v1.4 (2026-12-11): analysis and map information layers (proposals)
+The road-sign redesign (v1.3) was tried and **reverted at the participant's request**: the v1.2 visual design stays (D-15). v1.4 adds, on top of v1.2, two proposals requested by the participant: **CR-04** advanced dashboard analysis and **CR-05** map information layers (details, reasons and value in [change-requests.md](../decisions/change-requests.md)). Both are tagged "Proposal" and hidden when *Show proposals* is off.
+
+| ID | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| DD-13 | Map defaults: region summary + possible duplicates on, other layers off | All layers on; all off | First look answers "how many, how healthy, any duplicates" without clutter; detail layers are one click away |
+| DD-14 | Status keeps its shape when markers are coloured by category | Replace status with category colour | Two facts readable at once; status stays never-colour-alone |
+| DD-15 | Hot-spot grid in fixed screen-size squares (~52 px) at every zoom | Fixed km grid; hexagons | Readable at any zoom; simplest to compute and explain |
+| DD-16 | Layer colours as hex in the map (green/amber/red ramp) | CSS variables | Leaflet writes SVG attributes, which cannot read CSS variables |
