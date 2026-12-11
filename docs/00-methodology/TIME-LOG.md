@@ -10,4 +10,3 @@
 | 2026-12-11 | 02 | Prototype polish pass (impeccable skill), visual QA desktop + mobile | 1.0h | |
 | 2026-12-11 | 02 | Prototype v1.2: usability pass + CR-01..03 designed in prototype, CR register, headless visual QA (AR/EN, light/dark, desktop/mobile) | 1.5h | CRs await BO |
 | 2026-12-11 | 02 | G2 review pack (summary, run guide, review script, decision table) | 0.25h | Submitted for G2 |
-| 2026-12-11 | 02 | Redesign v1.3 with impeccable + taste-skill: product questions, PRODUCT.md, 3 directions, build, visual QA, DESIGN.md | 1.5h | |
