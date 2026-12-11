@@ -18,3 +18,4 @@
 | CR-01 | 2026-12-11 | 02 | **Proposed:** light / dark mode | Low-light comfort; no new provider (change-requests.md) | Pending BO |
 | CR-02 | 2026-12-11 | 02 | **Proposed:** multi-dimensional dashboard explorer, KPI tiles, matrix, trend, regions, rule-based insights with drill-down | Goes beyond Q33/Q35; shown for BO decision (change-requests.md) | Pending BO |
 | CR-03 | 2026-12-11 | 02 | **Proposed:** satellite basemap and density layer | Precise placement and hot-spots; imagery licence subject to Q71 (change-requests.md) | Pending BO |
+| D-13 | 2026-12-11 | 02 | Phase 02 package submitted for Gate G2 with CR-01…03 for decision | Self-review checklist passed (G2-review.md §5) | Pending BO |
