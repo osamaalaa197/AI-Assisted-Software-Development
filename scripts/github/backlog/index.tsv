@@ -1,0 +1,46 @@
+feature	FEAT-01	FEAT-01: Authentication & sessions	v0.1	FEAT-01.md		
+feature	FEAT-02	FEAT-02: User management	v0.2	FEAT-02.md		
+feature	FEAT-03	FEAT-03: Asset registration & editing	v0.3	FEAT-03.md		
+feature	FEAT-04	FEAT-04: Asset archiving (soft delete)	v0.3	FEAT-04.md		
+feature	FEAT-05	FEAT-05: Asset details	v0.3	FEAT-05.md		
+feature	FEAT-06	FEAT-06: Category management	v0.2	FEAT-06.md		
+feature	FEAT-07	FEAT-07: Map location picker & KSA validation	v0.3	FEAT-07.md		
+feature	FEAT-08	FEAT-08: Proximity (duplicate) warning	v0.3	FEAT-08.md		
+feature	FEAT-09	FEAT-09: Interactive map view	v0.4	FEAT-09.md		
+feature	FEAT-10	FEAT-10: Search & filter (list + map)	v0.4	FEAT-10.md		
+feature	FEAT-11	FEAT-11: Dashboard	v0.4	FEAT-11.md		
+feature	FEAT-12	FEAT-12: Bilingual UI (AR/EN, RTL/LTR)	v0.1	FEAT-12.md		
+task	T-01	T-01: Solution with Clean Architecture projects (Domain, Application, Infrastructure, Persistence.PostgreSql, Api) and test projects; architecture test	v0.1	T-01.md	S0	
+task	T-02	T-02: Docker Compose (app + PostGIS), multi-stage Dockerfile, configuration, health check; GitHub Actions CI	v0.1	T-02.md	S0	
+task	T-03	T-03: Persistence foundation: DbContext, provider selection by config, migrations (extensions, sequence), KSA boundary load, seed categories, Data Protection keys in DB	v0.1	T-03.md	S0	FEAT-06 FEAT-07
+task	T-04	T-04: Web shell: React + Vite + TS, router, i18n AR/EN + RTL/LTR + digits rule, prototype design tokens and components, header/tab bar, typed API client	v0.1	T-04.md	S0	FEAT-12
+task	T-05	T-05: Domain + Application: User, Role, security stamp; SignIn/SignOut/Me use cases; ports `IUserRepository`, `IPasswordHasher`	v0.1	T-05.md	S1	FEAT-01
+task	T-06	T-06: Adapters + API: user repository, PBKDF2 hasher, cookie auth, per-request re-validation, antiforgery, rate limit, first-admin provisioning, auth logs	v0.1	T-06.md	S1	FEAT-01
+task	T-07	T-07: UI: sign-in page, session guard, sign-out, 401 → sign-in, 403/404 pages, role-based navigation	v0.1	T-07.md	S1	FEAT-01
+task	T-08	T-08: Role matrix tests for all endpoints (grows with each slice) + E2E sign-in	v0.1	T-08.md	S1	FEAT-01
+task	T-09	T-09: Categories: domain name rules, use cases, repository, API (CRUD, uniqueness, delete guard)	v0.2	T-09.md	S2	FEAT-06
+task	T-10	T-10: Categories UI (table, add/edit dialog, delete with reason) + E2E	v0.2	T-10.md	S2	FEAT-06
+task	T-11	T-11: Users: `AdminPolicy` (R-05), use cases (create, edit, (de)activate, set password), API	v0.2	T-11.md	S3	FEAT-02
+task	T-12	T-12: Users UI (table, dialogs, self-row rules) + E2E	v0.2	T-12.md	S3	FEAT-02
+task	T-13	T-13: Domain: Asset, AssetNumber, AssetStatus, GeoPoint, text limits; Create/Edit use cases; ports `ISpatialService`, `IAssetNumberGenerator`	v0.3	T-13.md	S4	FEAT-03 FEAT-07
+task	T-14	T-14: Persistence: asset repository, number sequence, `IsInsideKsa` (PostGIS), search_text maintenance	v0.3	T-14.md	S4	FEAT-03 FEAT-07
+task	T-15	T-15: Photos: `IPhotoStore` (file system), signature + size check, thumbnail, authorised download	v0.3	T-15.md	S4	FEAT-03
+task	T-16	T-16: Assets API: create, edit (number/date ignored), photo replace/remove	v0.3	T-16.md	S4	FEAT-03
+task	T-17	T-17: Asset form UI: fields, counters, status tiles, photo picker + camera, validation messages	v0.3	T-17.md	S4	FEAT-03
+task	T-18	T-18: Map picker: tap/drag marker, GPS button, KSA feedback; E2E registration	v0.3	T-18.md	S4	FEAT-07
+task	T-19	T-19: `FindNearby` (PostGIS `ST_DWithin`, same category, active, exclude self) + API	v0.3	T-19.md	S5	FEAT-08
+task	T-20	T-20: Proximity panel UI (list, highlight, warn-only) + E2E	v0.3	T-20.md	S5	FEAT-08
+task	T-21	T-21: Get-details and Archive use cases + API; number never reused	v0.3	T-21.md	S6	FEAT-05 FEAT-04
+task	T-22	T-22: Details page (fields, photo, mini map) + delete dialog + E2E	v0.3	T-22.md	S6	FEAT-05 FEAT-04
+task	T-23	T-23: `ArabicText` normaliser (all FR-28 rules) + `IAssetSearch` (pg_trgm, filters, paging, order) + API	v0.4	T-23.md	S7	FEAT-10
+task	T-24	T-24: List UI: toolbar, status chips, date range, mobile filter sheet, URL state, pagination, empty state	v0.4	T-24.md	S7	FEAT-10
+task	T-25	T-25: Map points query (same filters, compact, compressed) + API	v0.4	T-25.md	S8	FEAT-09
+task	T-26	T-26: Map UI: Leaflet, clusters (worst status), status markers, legend, popup, list ↔ map sync + E2E	v0.4	T-26.md	S8	FEAT-09
+task	T-27	T-27: Dashboard query + API	v0.4	T-27.md	S9	FEAT-11
+task	T-28	T-28: Dashboard UI with drill-down + E2E; status change visible everywhere	v0.4	T-28.md	S9	FEAT-11
+task	T-29	T-29: Security hardening: headers + CSP, cookie flags, log review	v1.0	T-29.md	S10	
+task	T-30	T-30: Seed 10,000 assets; performance test (+100,000 stretch); record conditions	v1.0	T-30.md	S10	FEAT-09 FEAT-10
+task	T-31	T-31: Backup/restore scripts and guide, tested once	v1.0	T-31.md	S10	
+task	T-32	T-32: Full E2E regression (all G2 review scenarios), mobile 390 px	v1.0	T-32.md	S10	
+task	T-33	T-33: Accessibility + browser pass	v1.0	T-33.md	S10	
+task	T-34	T-34: Release v1.0: run guide, release notes listing features, tag, GitHub Release	v1.0	T-34.md	S10	
