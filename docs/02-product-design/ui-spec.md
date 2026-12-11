@@ -83,3 +83,19 @@ WCAG 2.1 AA contrast; all controls keyboard reachable with visible focus ring; f
 | DD-05 | Clusters coloured by worst status | Neutral clusters | Users spot maintenance hot-spots without zooming |
 | DD-06 | Filters stored in URL | Local state only | Shareable views; back button works |
 | DD-07 | One font family for AR/EN | Separate fonts | Visual consistency; fewer downloads |
+
+## 10. Prototype polish pass (v1.1, 2026-12-11)
+Done with the `impeccable` design skill (polish mode, Operate surface: precision over decoration). The look and every screen and flow stay the same; only quality improved.
+
+| Area | Change | Why |
+|---|---|---|
+| Icons | Emoji and Unicode glyphs replaced by one SVG icon set (24 px grid, 1.8 stroke); directional icons mirror in RTL | Consistent, crisp at any size, correct in both directions |
+| Sign in | Split layout with a brand panel (desktop) and a clean form; error shown as an inline alert | Client-facing first impression; error is visible without shifting the layout |
+| Header | Icons in navigation, underline for the active page, user avatar with name and role, sign-out icon | Faster scanning; users always see who they are signed in as |
+| Dashboard | Total with a stacked status bar plus status rows; category bars sorted by count; every row is clickable | One glance answers "how many, and how healthy"; drill-down stays one click (FR-31) |
+| Filters | One toolbar: search with icon, category, status chips (pressed state), date range behind a toggle; mobile gets a "Filters" bottom sheet with an active-count badge | Less clutter; the date range is used least, so it is one click away; thumb-friendly on phones |
+| Map/list | Results list beside the map with a selected state; map fits the results; legend placed to match reading direction | The list and the map stay in sync (Q40) |
+| Asset form | Status as three large choice tiles; character counters; photo drop area with preview, remove and "Take photo" on mobile (FR-16); map hint overlay; errors focus the first invalid field | Fewer mistakes in the field; meets the validation rules in §6 |
+| Proximity | Warning and success notes with icons, localised distance, "Open" link with an external-link icon | The warning is clear but does not block saving (Q30) |
+| States | 403 page, empty state that suggests how to recover, toasts with icons, native `<dialog>` for confirmations | Complete states as required in §5 |
+| Browser details | Brand-coloured text selection, focus rings and scrollbars; tabular numbers for IDs, counts and dates; reduced-motion support | Small details that make the app feel finished, and better accessibility |
