@@ -1,5 +1,5 @@
 # GeoAssets — Software Requirements Specification (SRS)
-**Version 1.0 — submitted for Gate G1** · 2026-12-11
+**Version 1.0 — APPROVED at Gate G1 (2026-12-11)** · 2026-12-11
 Sources: [BRD](source/BRD.md) · [BO answers Q1–Q72 & clarifications C-01–C-11](../decisions/bo-queries.md)
 Change from v0.1: rewritten against the BO's answers (radius 10 m, dashboard for both roles, soft delete, username login, date-range filter, Arabic-insensitive search, JPG/PNG only, no manual coordinates).
 

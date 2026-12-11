@@ -7,3 +7,5 @@
 | D-03 | 2026-12-11 | 01 | BO answered Q1–Q72 and gave clarifications C-01–C-11; they replace the AI's earlier proposed defaults | BO authority on business rules | BO |
 | D-04 | 2026-12-11 | 01 | SRS rewritten as v1.0 (33 FR, 12 NFR) and submitted for Gate G1 | Align spec with BO answers | AI, pending G1 |
 | D-05 | 2026-12-11 | 01 | Adopt explicit traceability chain BR→FR→FEAT→SCR/ADR→T→TC→BUG→release, with GitHub issues/milestones/labels | Manager guidance: process and the "why" of every decision are assessed, not only the product | Manager / AI |
+| D-06 | 2026-12-11 | 01 | **Gate G1 passed:** SRS v1.0 approved by the BO, assumptions A-01–A-05 accepted | All requirements traced to BRD or BO answers | BO |
+| D-07 | 2026-12-11 | 00 | Work continues in the BO's local clone; .gitattributes enforces LF line endings | Avoid Windows CRLF noise in diffs | AI |

@@ -2,7 +2,7 @@
 
 AI-assisted delivery of the GeoAssets system through a full, gated software lifecycle.
 
-> Status: **Phase 01 — SRS v1.0 submitted for Business Owner approval (Gate G1).**
+> Status: **Phase 02 — Product design in progress (G1 passed).**
 
 ## How this project is run
 - AI instructions: [`CLAUDE.md`](CLAUDE.md)
@@ -15,8 +15,8 @@ AI-assisted delivery of the GeoAssets system through a full, gated software life
 ## Deliverables by phase
 | Phase | Folder | Status |
 |---|---|---|
-| 01 Business Analysis | `docs/01-business-analysis/` | Awaiting G1 |
-| 02 Product Design | `docs/02-product-design/` | Not started |
+| 01 Business Analysis | `docs/01-business-analysis/` | ✅ Approved (G1) |
+| 02 Product Design | `docs/02-product-design/` | In progress |
 | 03 Engineering Planning | `docs/03-engineering/` | Not started |
 | 04 Implementation | `src/` | Not started |
 | 05 Testing & QA | `docs/05-qa/` | Not started |
