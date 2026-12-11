@@ -121,3 +121,24 @@ Requested by the participant: make the prototype more user friendly, add insight
 | DD-10 | Heat layer written in-house (canvas) | leaflet.heat plugin | One less dependency (CLAUDE.md simplicity rule) |
 | DD-11 | Region derived from location, not a form field | New "region" field | No extra data entry; consistent with Q3 required fields |
 | DD-12 | Insights are fixed, explainable rules | AI-generated text | Predictable, testable, no external service |
+
+## 12. Visual redesign v1.3 (2026-12-11): from "AI-looking" to a designed world
+**Why:** the participant felt v1.2 looked machine-made (white cards, soft shadows, one green accent on grey, big-number tiles). Redesigned with the **impeccable** skill (pbakaus/impeccable v4.13.8, Operate mode, redesign = replacement world) and the copy-tells list from **taste-skill** (Leonxlnx/taste-skill 2.5.1). taste-skill's page rules target marketing sites, so only its copy checks were used.
+
+**Process followed (impeccable):** product questions → `PRODUCT.md` → seven candidate worlds from the audience's own world → three directions (road signs, municipal plan sheet, standard gov platform as the comparison) → participant chose **road signs** → direction contract (`.impeccable/surfaces/prototype.md`) → build → review against the craft floor → `DESIGN.md`. The skill's helper scripts were not run (blocked by a safety check in the AI session), so the direction roll was done by hand and recorded as `seed: none (unavailable)`.
+
+| Area | v1.2 | v1.3 | Why |
+|---|---|---|---|
+| Shell | white header, green accents | sign-green band with white inner keyline | Committed shell colour; recognisable product, Saudi public-sector register |
+| Type | IBM Plex Sans Arabic | Readex Pro | Plex is on impeccable's over-used list; Readex is built for legibility (sunlight, signage) |
+| Asset number | plain text | green plate with keyline (outlined in lists) | The one signature move; numbers are what staff read out and copy |
+| Status | flat CSS dot/triangle/square in pills | sign shapes with outlines/inner rings, square badges | Reads in sunlight; matches road-sign vocabulary |
+| Dashboard | big-number tile + KPI strip of 4 tiles | guide-sign panel: total and statuses as destination lines; CR lines continue below a rule | Removes the "hero metric" and "stat strip" templates |
+| Insights | tinted icon tiles | ruled list with inline icons | Icon tiles are a template tell |
+| Clusters | coloured circles | sign plates with worst-status corner glyph | Same signature move on the map (DD-05 meaning kept) |
+| Sign-in | decorative curves and a marketing tagline | guide-sign panel: Arabic name above English, three statuses explained | No decoration; the panel teaches the status shapes |
+| Depth | soft shadows on panels | flat, 1px rules; small shadows only on floating layers | Operate mode; less SaaS |
+| Proposals | purple dashed tags and dashed panels | information-sign blue tag only | Quieter; stays clearly separate from the baseline |
+| Copy | ▲▼ glyphs, em dashes, a tagline | plain words, authored icons | taste-skill copy tells |
+
+**Design decisions added:** DD-13 road-sign world (alternatives: municipal plan sheet, standard gov platform). DD-14 Readex Pro replaces IBM Plex Sans Arabic (DD-07 one-family rule kept). DD-15 asset plate as signature, outlined in dense lists. DD-08 updated: proposals marked by a blue tag only. Section 2 tokens are superseded by `DESIGN.md` at the repo root.
