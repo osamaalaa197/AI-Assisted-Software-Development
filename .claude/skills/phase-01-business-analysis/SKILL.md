@@ -24,7 +24,7 @@ Turn the BRD into an unambiguous, testable, approved specification. Nothing outs
 7. **Write `SRS.md`** using the template below.
 
 ## Deliverables (`docs/01-business-analysis/`)
-- `BRD-analysis.md`, `SRS.md`, `user-stories.md`, `glossary.md`; queries in `docs/decisions/bo-queries.md`.
+- `BRD-analysis.md`, `SRS.md`, `features.md`, `user-stories.md`, `glossary.md`; queries in `docs/decisions/bo-queries.md`.
 
 ## SRS template
 1. Purpose & scope (in / out) · 2. Actors & roles · 3. Business requirements · 4. Functional requirements (ID, description, priority, source, acceptance) · 5. Non-functional requirements · 6. Data/domain model · 7. Business rules & validations · 8. Assumptions · 9. Open questions · 10. Out of scope
@@ -35,6 +35,7 @@ Turn the BRD into an unambiguous, testable, approved specification. Nothing outs
 - [ ] No requirement uses vague words ("fast", "easy", "etc.") without a measure.
 - [ ] Assumptions and questions are explicit, none hidden in prose.
 - [ ] Scope is the smallest that satisfies the BRD; "nice to have" is marked Could/Won't.
+- [ ] Every FR is grouped into exactly one feature (`features.md`) and the traceability matrix is started.
 
 ## Gate G1
 Present a one-page summary + open questions to the BO. Record approval as a `D-nn` row; tag `phase-01-approved`.

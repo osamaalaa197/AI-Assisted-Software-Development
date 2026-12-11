@@ -8,7 +8,8 @@ These instructions govern every AI session that works on this repository.
 
 ## Golden rules
 1. **Follow the lifecycle** in `docs/00-methodology/WORKFLOW.md`. Do not start a phase until the previous gate is approved (recorded in `docs/decisions/DECISION-LOG.md`).
-2. **Traceability first.** Every requirement has an ID (`BR-`, `FR-`, `NFR-`). Every screen, task, and test references those IDs. Nothing is built that is not traced to a requirement.
+2. **Traceability first.** Follow `docs/00-methodology/TRACEABILITY.md`: BR → FR → FEAT → SCR/ADR → T → TC → BUG → release. Every artifact references its parent ID. Nothing is built that is not traced to an approved feature.
+8. **Always answer "why".** Each decision carries its reason: a BO answer (`Qnn`), a decision-log entry, a design rationale, or an ADR listing the options considered.
 3. **Simplicity.** Choose the simplest design that meets the approved requirements. Any extra dependency or layer must be justified in an ADR.
 4. **No hallucinated scope.** If the BRD is silent, mark it as an assumption (`A-nn`) and ask the BO. Assumptions stay visible until confirmed or rejected.
 5. **Verify AI output.** Every phase ends with the skill's self-review checklist. Code is not "done" until tests pass and the QA traceability row is green.

@@ -10,12 +10,15 @@ BRD ─► 01 Business Analysis ─[G1 BO approval]─► 02 Product Design ─[
 
 | # | Phase | Skill | Inputs | Deliverables | Exit gate |
 |---|---|---|---|---|---|
-| 01 | Business Analysis | `phase-01-business-analysis` | BRD | BRD analysis, open questions, SRS (FR/NFR), user stories + acceptance criteria, glossary | **G1**: BO approves SRS; all blocking questions answered |
+| 01 | Business Analysis | `phase-01-business-analysis` | BRD | BRD analysis, BO Q&A, SRS (FR/NFR), feature catalogue, user stories + acceptance criteria, glossary | **G1**: BO approves SRS; all blocking questions answered |
 | 02 | Product Design | `phase-02-product-design` | Approved SRS | Personas, user flows, sitemap, wireframes / clickable prototype, UI spec | **G2**: BO approves design; every FR maps to a screen |
 | 03 | Engineering Planning | `phase-03-solution-design` | SRS + design | Architecture, ADRs, data model, API contract, implementation plan (tasks + estimates), test strategy | **G3**: BO approves plan; every FR maps to a task |
 | 04 | Implementation | `phase-04-implementation` | Plan | Working code, unit/integration tests, seed data, README | **G4**: all tasks done, CI/tests green, lint clean |
 | 05 | Testing & QA | `phase-05-qa` | Build + SRS | Test plan, test cases, execution report, defect log, traceability matrix | **G5**: 100% FR coverage, no open Critical/Major defects |
 | 06 | Release & Delivery | `phase-06-release` | QA-passed build | Tagged release, run guide, release notes, final report | **G6**: BO runs the app from the guide and accepts |
+
+## Traceability chain (manager guidance, 2026-12-11)
+BA analysis → Requirements → **Features** → Design + Planning → **Tasks** + **Test cases** → Implementation (linked to tasks) → **Bugs** (linked to features) → **Release** (lists the features shipped). Full model, ID scheme and GitHub mapping: [TRACEABILITY.md](TRACEABILITY.md). Every decision records its *why* (BO answer, design rationale, or ADR).
 
 ## Working loop inside each phase
 1. **Load** the phase skill and its inputs.
