@@ -22,3 +22,4 @@
 | D-15 | 2026-12-11 | 02 | Road-sign visual redesign (v1.3) reverted; v1.2 design kept | Participant preferred the previous design; revert commit keeps the trial in history | Participant |
 | CR-04 | 2026-12-11 | 02 | **Proposed:** advanced dashboard analysis (hot-spots, possible duplicates, region × category, data completeness) | Finds duplicates already saved and where to send crews (change-requests.md) | Pending BO |
 | CR-05 | 2026-12-11 | 02 | **Proposed:** map information layers + live "in view" summary | More information at first look at the map (change-requests.md) | Pending BO |
+| D-16 | 2026-12-11 | 02 | **Gate G2 passed:** product design (prototype v1.4) approved by the BO. Decisions on CR-01…05 not yet received; Phase 03 plans the approved baseline and estimates each CR as an optional work package | Reported by the participant | BO |
