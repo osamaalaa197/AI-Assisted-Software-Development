@@ -68,7 +68,7 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Last admin | يجب وجود مدير نشط واحد على الأقل | At least one active admin is required |
 
 ## 7. Formatting
-Dates `DD/MM/YYYY` in Riyadh time (Q62). Numbers formatted per UI language (Arabic-Indic digits in Arabic UI for counts, e.g. ١٬٢٣٤; asset numbers stay `AST-000123` in Latin for consistency when shared). Distances in metres, 1 decimal.
+Dates `DD/MM/YYYY` in Riyadh time (Q62). **Digits follow the UI language (D-11):** the Arabic UI shows Arabic-Indic digits (١٢٣) in counts, dates, pagination, distances, counters and messages; the English UI shows Western digits (123). Asset numbers (`AST-000123`) and coordinates stay in Latin digits in both languages because they are identifiers that people copy, search and share. Text that users type (asset names, notes) is shown exactly as entered. Distances in metres, 1 decimal.
 
 ## 8. Accessibility
 WCAG 2.1 AA contrast; all controls keyboard reachable with visible focus ring; form errors linked with `aria-describedby`; map has list alternative (list view) for screen-reader users; `lang` and `dir` set on `<html>`.

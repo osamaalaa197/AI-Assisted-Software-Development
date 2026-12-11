@@ -12,3 +12,4 @@
 | D-08 | 2026-12-11 | 02 | Design: Dashboard landing for both roles, map+list one result set, status shape+colour, inline proximity warning (DD-01…DD-07) | See ui-spec.md §9 for options and reasons | AI, pending G2 |
 | D-09 | 2026-12-11 | 02 | Sign-up page, Gmail sign-in and Auth0 **not added** | Conflicts with approved BO answers Q44 (no self sign-up), Q48 (SSO out of scope), Q71 (no paid/third-party services without approval); BO confirmed to skip | BO |
 | D-10 | 2026-12-11 | 02 | Prototype polish pass v1.1 with the impeccable design skill (ui-spec §10) | BO asked for a more attractive, user-friendly UI before client review | BO / AI |
+| D-11 | 2026-12-11 | 02 | Digits follow UI language: Arabic UI uses Arabic-Indic digits (١٢٣), English UI uses Western digits (123); asset numbers and coordinates stay Latin | BO decision refining Q62; IDs stay Latin so they can be copied and searched consistently | BO |
