@@ -131,3 +131,4 @@ The road-sign redesign (v1.3) was tried and **reverted at the participant's requ
 | DD-14 | Status keeps its shape when markers are coloured by category | Replace status with category colour | Two facts readable at once; status stays never-colour-alone |
 | DD-15 | Hot-spot grid in fixed screen-size squares (~52 px) at every zoom | Fixed km grid; hexagons | Readable at any zoom; simplest to compute and explain |
 | DD-16 | Layer colours as hex in the map (green/amber/red ramp) | CSS variables | Leaflet writes SVG attributes, which cannot read CSS variables |
+| DD-17 | One map panel (view, layers, legend) instead of three stacked controls; legend pinned at the panel bottom; "in view" summary moved above the map; file:// tile notice reduced to one dismissible line | Separate floating controls | Participant review: controls overlapped each other and the map; one panel keeps the map clear and the legend always visible |

@@ -361,6 +361,34 @@ button.cmp-r{cursor:pointer}button.cmp-r:hover{color:var(--text)}
 .legend .nodot{width:9px;height:9px;border-radius:50%;background:#1B2530;display:inline-block}
 @media (max-width:820px){.mstats{inset-inline:8px;max-width:none;width:auto;top:auto;bottom:8px;font-size:12px;gap:4px 10px}.hrow{grid-template-columns:auto 1fr auto}.hrow .hbar{grid-column:2/-1}.cmp-r{grid-template-columns:90px 1fr 44px}}
 
+/* ---- v1.4.1 map panel: one place for view, layers and legend ---- */
+.mapcol{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.mapcol #map{flex:1;min-height:0;height:auto}
+.mstats{position:static;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-lg);padding:8px 14px;font-size:13px;max-width:none;width:auto;box-shadow:none;margin:0}
+.mstats .cr-tag{margin-inline-start:auto}
+.mpanel{width:264px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-2);overflow:auto;font:13px/1.35 "IBM Plex Sans Arabic",system-ui,sans-serif}
+.mpanel:not(.open){width:auto}
+.mp-h{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:10px 12px;font-weight:600;font-size:13px;color:inherit;cursor:pointer;text-align:start;min-height:40px}
+.mp-h:hover{background:var(--hover)}
+.mp-h .mp-x{margin-inline-start:auto;color:var(--muted);width:16px;height:16px}
+.mp-b section{border-top:1px solid var(--border);padding:10px 12px 12px;display:grid;gap:8px}
+.mp-t{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:12px;color:var(--muted)}
+.mp-t .cr-tag{font-size:10px;padding:2px 6px}
+.mp-s{font-size:12px;color:var(--muted);margin-top:4px}
+.mpanel .seg{display:flex;width:100%}
+.mpanel .seg button{flex:1;justify-content:center;min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
+.mpanel .seg button svg{width:15px;height:15px}
+.mp-c{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:26px}
+.mp-c input{min-height:0;width:16px;height:16px;margin:0;accent-color:var(--primary)}
+/* legend stays pinned at the bottom of the panel, so it is visible however far the settings scroll */
+.mp-b section.mp-lg{position:sticky;bottom:0;background:var(--surface);box-shadow:0 -6px 10px -8px rgba(16,32,28,.25);max-height:46%;overflow:auto}
+.lg-in{display:grid;gap:2px;font-size:12.5px;line-height:1.8}
+.lg-in div{display:flex;align-items:center;gap:8px}
+.lg-in.heat-lgd .ramp{width:100%}
+.fnote{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:3px 4px 3px 10px;font:12px/1.4 system-ui,sans-serif;display:flex;align-items:center;gap:6px;box-shadow:var(--sh-1)}
+.fnote button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:15px;line-height:1;padding:2px 6px;min-height:0}
+@media (max-width:820px){.mapcol{height:auto}.mapcol #map{height:62vh;flex:none}.mpanel{width:min(264px,calc(100vw - 60px))}.mstats{font-size:12px;gap:4px 12px}}
+
 .tabbar{display:none}
 .mk{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .mk span{display:block;border:2px solid #fff}
@@ -414,7 +442,7 @@ button.cmp-r{cursor:pointer}button.cmp-r:hover{color:var(--text)}
 <div class="proto-bar" dir="ltr">
   <b>PROTOTYPE</b><span>Mock data · no backend</span>
   <label>View as <select id="roleSel"><option value="ADMIN">Admin</option><option value="VIEWER">Viewer</option></select></label>
-  <label title="Show or hide the proposed change requests (CR-01 dark mode, CR-02 dashboard insights, CR-03 map views). Off = approved baseline only."><input type="checkbox" id="crSel" style="min-height:0;vertical-align:-2px"> Show proposals (CR-01…03)</label>
+  <label title="Show or hide the proposed change requests (CR-01 dark mode, CR-02 dashboard insights, CR-03 map views, CR-04 analysis, CR-05 map layers). Off = approved baseline only."><input type="checkbox" id="crSel" style="min-height:0;vertical-align:-2px"> Show proposals (CR-01…05)</label>
   <span class="scr" id="protoScr"></span>
 </div>
 <div id="app"></div>
@@ -504,7 +532,7 @@ rxc:"المنطقة × التصنيف",rxcSub:"نسبة الأصول التي ت
 comp:"اكتمال البيانات",compSub:"نسبة الأصول التي لها صورة وملاحظات، حسب التصنيف",withPhoto:"لها صورة",withNotes:"لها ملاحظات",
 layers:"طبقات المعلومات",lRegions:"ملخص المناطق",lGrid:"شبكة البؤر",lDups:"التكرار المحتمل",lRecent:"المضاف آخر ٣٠ يومًا",lNoph:"بدون صورة",
 colorBy:"تلوين العلامات",cStatus:"بالحالة",cCat:"بالتصنيف",inView:"في الجزء المعروض",attShort:"تحتاج تدخل",dupBadge:"تكرار؟",
-gridLg:"نسبة التدخل في المربع",dupLg:"أصلان متقاربان من نفس التصنيف",recentLg:"مضاف آخر ٣٠ يومًا",nophLg:"بدون صورة",asset:"أصل"},
+mapPanel:"طبقات ومفتاح الخريطة",mapView:"عرض الخريطة",legend:"المفتاح",gridLg:"نسبة التدخل في المربع",dupLg:"أصلان متقاربان من نفس التصنيف",recentLg:"مضاف آخر ٣٠ يومًا",nophLg:"بدون صورة",asset:"أصل"},
 en:{app:"GeoAssets",dashboard:"Dashboard",assets:"Assets",add:"Add asset",categories:"Categories",users:"Users",signout:"Sign out",
 signin:"Sign in",signinLead:"Enter your account details to continue",username:"Username",password:"Password",badlogin:"Invalid username or password",
 sideTitle:"Every field asset, in its right place",sideText:"Inventory street lights, trees, signboards and more, and track their condition on one map.",
@@ -544,7 +572,7 @@ rxc:"Region × category",rxcSub:"Share of assets needing attention. Select a cel
 comp:"Data completeness",compSub:"Share of assets with a photo and with notes, by category",withPhoto:"With photo",withNotes:"With notes",
 layers:"Information layers",lRegions:"Region summary",lGrid:"Hot-spot grid",lDups:"Possible duplicates",lRecent:"Added in last 30 days",lNoph:"No photo",
 colorBy:"Colour markers",cStatus:"By status",cCat:"By category",inView:"In view",attShort:"need attention",dupBadge:"Duplicate?",
-gridLg:"Attention rate per square",dupLg:"Two close assets of one category",recentLg:"Added in last 30 days",nophLg:"No photo",asset:"assets"}};
+mapPanel:"Map layers & legend",mapView:"Map view",legend:"Legend",gridLg:"Attention rate per square",dupLg:"Two close assets of one category",recentLg:"Added in last 30 days",nophLg:"No photo",asset:"assets"}};
 let lang=localStorage.getItem("ga_lang")||"ar";
 const t=(k,...a)=>{const v=T[lang][k];return typeof v==="function"?v(...a):(v??k)};
 
@@ -627,7 +655,7 @@ const street=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{a
 // CR-03: satellite imagery for the prototype only. Licence/terms for production must be settled in a Phase 03 ADR and approved (Q71).
 const satellite=()=>L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Imagery © Esri, Maxar, Earthstar Geographics",maxZoom:19});
 const tiles=m=>{m._base=(cr&&mapBase==="sat"?satellite():street()).addTo(m);
- if(location.protocol==="file:"){const c=L.control({position:"topright"});c.onAdd=()=>{const d=L.DomUtil.create("div","legend");d.style.maxWidth="260px";d.dir="ltr";d.innerHTML="<b>Map tiles need a local server.</b><br>Close this tab and double-click <b>start-prototype.cmd</b> in the prototype folder.";return d};c.addTo(m)}};
+ if(location.protocol==="file:"&&!window._noteClosed){const c=L.control({position:lang==="ar"?"bottomleft":"bottomright"});c.onAdd=()=>{const d=L.DomUtil.create("div","fnote");d.dir="ltr";d.innerHTML='Street tiles need <b>start-prototype.cmd</b> <button type="button" aria-label="Close">×</button>';L.DomEvent.disableClickPropagation(d);d.querySelector("button").onclick=()=>{window._noteClosed=true;c.remove()};return d};c.addTo(m)}};
 function setDir(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";applyTheme()}
 function toggleLang(){lang=lang==="ar"?"en":"ar";localStorage.setItem("ga_lang",lang);route()}
 
@@ -832,7 +860,7 @@ function legendHtml(){const L1=["GOOD","MAINT","OUT"].map(s=>`<div><span class="
 // CR-05: information layers + a live summary of what is in view
 function mapInfo(m,res,cl,applyMode){
  const ov=L.layerGroup().addTo(m);
- const stats=L.DomUtil.create("div","mstats");m.getContainer().appendChild(stats);L.DomEvent.disableClickPropagation(stats);
+ const stats=document.getElementById("mstats");
  const pairs=dupPairs(res);
  const draw=()=>{ov.clearLayers();const z=m.getZoom(),b=m.getBounds();
   const inV=res.filter(a=>b.contains([a.lat,a.lng])),att=inV.filter(a=>a.st!=="GOOD").length,out=inV.filter(a=>a.st==="OUT").length,np=inV.filter(a=>!a.photo).length,dv=pairs.filter(p=>b.contains([p.a.lat,p.a.lng])).length;
@@ -846,13 +874,24 @@ function mapInfo(m,res,cl,applyMode){
    L.marker([(a.lat+c2.lat)/2,(a.lng+c2.lng)/2],{zIndexOffset:3000,title:`${a.num} · ${c2.num} · ${d.toFixed(1)} m`,icon:L.divIcon({className:"",html:`<div class="dupb">${ic("copy")}${t("dupBadge")}</div>`,iconSize:null,iconAnchor:[34,34]})}).on("click",()=>m.fitBounds(bnds([a,c2]),{maxZoom:19,padding:[120,120]})).addTo(ov)});
  };
  m.on("moveend zoomend",draw);draw();
- const c=L.control({position:"topright"});c.onAdd=()=>{const d=L.DomUtil.create("details","mapctl layers");if(innerWidth>820)d.open=true;L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
-  const ui=()=>{d.innerHTML=`<summary>${ic("layers")}${t("layers")}</summary><div class="lyr">${crTag("CR-05")}
-   ${[["regions","lRegions"],["grid","lGrid"],["dups","lDups"],["recent","lRecent"],["noph","lNoph"]].map(([k,l])=>`<label><input type="checkbox" data-l="${k}" ${mapLayers[k]?"checked":""}>${t(l)}</label>`).join("")}
-   <span class="lbl" style="margin:6px 0 0;font-size:12px">${t("colorBy")}</span><div class="seg"><button type="button" data-cb="status" aria-pressed="${colorBy==="status"}">${t("cStatus")}</button><button type="button" data-cb="cat" aria-pressed="${colorBy==="cat"}">${t("cCat")}</button></div></div>`;
-   const refresh=()=>{res.forEach(a=>_mk[a.id]&&_mk[a.id].setIcon(mkIcon(a.st,false,a)));if(cl.refreshClusters)cl.refreshClusters();applyMode();draw()};
-   d.querySelectorAll("[data-l]").forEach(x=>x.onchange=()=>{mapLayers[x.dataset.l]=x.checked;refresh()});
-   d.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{colorBy=x.dataset.cb;ui();refresh()})};ui();return d};c.addTo(m)}
+ return ()=>{res.forEach(a=>_mk[a.id]&&_mk[a.id].setIcon(mkIcon(a.st,false,a)));if(cl.refreshClusters)cl.refreshClusters();applyMode();draw()}}
+// One panel for everything that explains or changes the map: view (CR-03), layers (CR-05), legend. Collapsible; scrolls inside the map.
+let panelOpen=innerWidth>820;
+function mapPanel(m,applyMode,lgDiv,refresh){const c=L.control({position:"topright"});c.onAdd=()=>{const d=L.DomUtil.create("div","mpanel");L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+ const seg=(attr,cur,opts)=>`<div class="seg">${opts.map(([v,i,l])=>`<button type="button" data-${attr}="${v}" aria-pressed="${cur===v}">${ic(i)}<span>${t(l)}</span></button>`).join("")}</div>`;
+ const ui=()=>{d.style.maxHeight=(m.getSize().y-20)+"px";d.classList.toggle("open",panelOpen);
+  d.innerHTML=`<button type="button" class="mp-h" aria-expanded="${panelOpen}">${ic("layers")}<span>${t("mapPanel")}</span>${ic(panelOpen?"x":"plus","mp-x")}</button>`+(panelOpen?`<div class="mp-b">
+   <section><div class="mp-t"><span>${t("mapView")}</span>${crTag("CR-03")}</div>${seg("b",mapBase,[["street","map","mStreet"],["sat","sat","mSat"]])}${seg("m",mapMode,[["markers","pin","mMarkers"],["heat","flame","mHeat"]])}</section>
+   <section><div class="mp-t"><span>${t("layers")}</span>${crTag("CR-05")}</div>${[["regions","lRegions"],["dups","lDups"],["grid","lGrid"],["recent","lRecent"],["noph","lNoph"]].map(([k,l])=>`<label class="mp-c"><input type="checkbox" data-l="${k}" ${mapLayers[k]?"checked":""}>${t(l)}</label>`).join("")}
+    <div class="mp-s">${t("colorBy")}</div>${seg("cb",colorBy,[["status","check","cStatus"],["cat","tag","cCat"]])}</section>
+   <section class="mp-lg"><div class="mp-t"><span>${t("legend")}</span></div><div class="lgslot"></div></section></div>`:"");
+  if(panelOpen)d.querySelector(".lgslot").appendChild(lgDiv);
+  d.querySelector(".mp-h").onclick=()=>{panelOpen=!panelOpen;ui()};
+  d.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{setBase(m,x.dataset.b);ui()});
+  d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{mapMode=x.dataset.m;applyMode();ui()});
+  d.querySelectorAll("[data-l]").forEach(x=>x.onchange=()=>{mapLayers[x.dataset.l]=x.checked;refresh();ui()});
+  d.querySelectorAll("[data-cb]").forEach(x=>x.onclick=()=>{colorBy=x.dataset.cb;refresh();ui()})};
+ ui();window._mpUi=ui;return d};c.addTo(m)}
 function scrAssets(){
  const res=filtered();const per=20;const pages=Math.max(1,Math.ceil(res.length/per));pageNo=Math.min(pageNo,pages);const pg=res.slice((pageNo-1)*per,pageNo*per);const nf=nFilt();
  const empty=`<div class="empty">${ic("search")}<strong>${t("noResults")}</strong><span>${t("noResultsSub")}</span><button class="btn sm" data-clear>${t("clear")}</button></div>`;
@@ -864,7 +903,7 @@ function scrAssets(){
   ${nf||filt.q?`<button type="button" class="btn link" data-clear>${t("clear")}</button>`:""}
   <div class="more desk ${moreOpen?"open":""}"><label>${t("from")}<input type="date" id="ff" value="${filt.from}"></label><label>${t("to")}<input type="date" id="ft" value="${filt.to}"></label></div></div>
  ${activeChips()}
- ${view==="map"?`<div class="split v-map"><div class="results" role="list">${res.length?res.slice(0,100).map(a=>`<button class="rcard" role="listitem" data-id="${a.id}" aria-current="${selId===a.id}"><strong>${esc(a.name)}</strong>${badge(a.st)}<span class="meta num-t">${a.num} · ${esc(catName(a.cat))}</span></button>`).join("")+(res.length>100?`<div class="more-n">${t("showing",100,res.length)}</div>`:""):empty}</div><div id="map" role="region" aria-label="${t("map")}"></div></div>`
+ ${view==="map"?`<div class="split v-map"><div class="results" role="list">${res.length?res.slice(0,100).map(a=>`<button class="rcard" role="listitem" data-id="${a.id}" aria-current="${selId===a.id}"><strong>${esc(a.name)}</strong>${badge(a.st)}<span class="meta num-t">${a.num} · ${esc(catName(a.cat))}</span></button>`).join("")+(res.length>100?`<div class="more-n">${t("showing",100,res.length)}</div>`:""):empty}</div><div class="mapcol">${cr?`<div class="mstats" id="mstats" aria-live="polite"></div>`:""}<div id="map" role="region" aria-label="${t("map")}"></div></div></div>`
  :`${res.length?`<table><thead><tr><th>${t("num")}</th><th>${t("name")}</th><th class="hide-m">${t("cat")}</th><th>${t("status")}</th><th class="hide-m">${t("reg")}</th></tr></thead><tbody>${pg.map(a=>`<tr class="click" data-id="${a.id}" tabindex="0"><td class="num-t">${a.num}</td><td>${esc(a.name)}<div class="sub show-m">${esc(catName(a.cat))}</div></td><td class="hide-m">${esc(catName(a.cat))}</td><td>${badge(a.st)}</td><td class="hide-m num-t">${fmtD(a.reg)}</td></tr>`).join("")}</tbody></table>
  <div class="pager"><button class="btn sm" id="pp" ${pageNo<=1?"disabled":""} aria-label="Previous">${ic("back","flip")}</button><span class="num-t">${t("page")} ${fmtN(pageNo)} ${t("of")} ${fmtN(pages)}</span><button class="btn sm" id="pn" ${pageNo>=pages?"disabled":""} aria-label="Next">${ic("fwd","flip")}</button></div>`:`<div class="panel">${empty}</div>`}`}`,view==="map"?"SCR-03 Assets — map view":"SCR-04 Assets — list view");
  const q=document.getElementById("q");let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{filt.q=q.value;pageNo=1;scrAssets();const n=document.getElementById("q");n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
@@ -884,13 +923,14 @@ function scrAssets(){
   window._cl=cl;
   if(mapFocus){bigMap.fitBounds(mapFocus,{padding:[60,60],maxZoom:19});mapFocus=null}else if(res.length)bigMap.fitBounds(cl.getBounds(),{padding:[30,30],maxZoom:15});
   // legend explains whichever layer is showing: status shapes (markers) or the colour ramp (density, CR-03)
-  const lg=L.control({position:lang==="ar"?"bottomright":"bottomleft"});let lgDiv;lg.onAdd=()=>{lgDiv=L.DomUtil.create("div","legend");return lgDiv};lg.addTo(bigMap);
+  let lgDiv;if(cr)lgDiv=document.createElement("div");else{const lg=L.control({position:lang==="ar"?"bottomright":"bottomleft"});lg.onAdd=()=>{lgDiv=L.DomUtil.create("div","legend");return lgDiv};lg.addTo(bigMap)}
+  const lgCls=h=>(cr?"lg-in":"legend")+(h?" heat-lgd":"");
   const heat=HeatLayer?new HeatLayer(res.filter(a=>a.st!=="GOOD").map(a=>[a.lat,a.lng,heatW[a.st]])):null;
   const applyMode=()=>{const h=cr&&mapMode==="heat"&&heat;
-   if(h){bigMap.removeLayer(cl);bigMap.addLayer(heat);lgDiv.className="legend heat-lgd";lgDiv.innerHTML=`<div style="display:block"><b>${t("heatT")}</b></div><div class="ramp"></div><div class="ends"><span>${t("low")}</span><span>${t("high")}</span></div>`}
-   else{if(heat)bigMap.removeLayer(heat);bigMap.addLayer(cl);lgDiv.className="legend";lgDiv.innerHTML=legendHtml()}};
+   if(h){bigMap.removeLayer(cl);bigMap.addLayer(heat);lgDiv.className=lgCls(true);lgDiv.innerHTML=`<div style="display:block"><b>${t("heatT")}</b></div><div class="ramp"></div><div class="ends"><span>${t("low")}</span><span>${t("high")}</span></div>`}
+   else{if(heat)bigMap.removeLayer(heat);bigMap.addLayer(cl);lgDiv.className=lgCls(false);lgDiv.innerHTML=legendHtml()}};
   applyMode();window._applyMode=applyMode;
-  if(cr){mapViewCtl(bigMap,true,applyMode);mapInfo(bigMap,res,cl,applyMode)}
+  if(cr)mapPanel(bigMap,applyMode,lgDiv,mapInfo(bigMap,res,cl,applyMode));
  }
 }
 function wireFilters(root,live){
@@ -907,7 +947,7 @@ function openSheet(){const bg=document.createElement("div");bg.className="sheet-
  document.body.appendChild(bg);wireFilters(bg,false);
  bg.onclick=e=>{if(e.target===bg||e.target.closest("[data-close]")){bg.remove();scrAssets()}};}
 function popupHtml(a){return `<div class="pop">${photoBox(a,true)}<span class="meta num-t">${a.num} · ${esc(catName(a.cat))}</span><strong>${esc(a.name)}</strong><span>${badge(a.st)}</span><a href="#/asset/${a.id}">${t("details")}${ic("fwd","flip")}</a></div>`}
-function openPopup(a){const m=_mk[a.id];if(!m)return;if(mapMode==="heat"){mapMode="markers";_applyMode();const c=document.querySelector(".mapctl [data-m=markers]");if(c)c.click()}_cl.zoomToShowLayer(m,()=>m.openPopup())}
+function openPopup(a){const m=_mk[a.id];if(!m)return;if(mapMode==="heat"){mapMode="markers";_applyMode();if(window._mpUi)_mpUi()}_cl.zoomToShowLayer(m,()=>m.openPopup())}
 function scrDetails(id){
  const a=assets.find(x=>x.id==id);if(!a){shell("assets",`<div class="panel empty forbid">${ic("search")}<strong>404</strong></div>`,"404");return}
  shell("assets",`<a class="back" href="#/assets">${ic("back","flip")}${t("assets")}</a>
