@@ -15,3 +15,4 @@
 | 2026-12-11 | 02 | Map panel redesign after participant review (overlapping controls) | 0.5h | |
 | 2026-12-11 | 02 | Legend and region-summary fixes after participant review | 0.5h | |
 | 2026-12-11 | 03 | Architecture, 11 ADRs, data model, API contract, implementation plan (30 tasks), test strategy, traceability T column, G3 pack | 2.0h | Submitted for G3 |
+| 2026-12-11 | 03 | Scalability ADR-012; expanded ADR-004/005/007 comparisons | 0.75h | |

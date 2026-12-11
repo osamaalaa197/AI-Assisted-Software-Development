@@ -1,18 +1,25 @@
-# ADR-004 — Database: PostgreSQL 17 + PostGIS
-**Status:** Proposed for G3 · **Drivers:** FR-22, FR-23, FR-26, NFR-04, NFR-08, Q19, Q71
+# ADR-004 — Database: PostgreSQL 17 + PostGIS (not SQL Server)
+**Status:** Proposed for G3 (v1.1 — comparison expanded at participant's request) · **Drivers:** FR-22, FR-23, FR-26, FR-27/28, NFR-04, NFR-08, Q19, Q71, ADR-012 (scalability)
 
 ## Context
-We need distance in metres on the earth's surface (≤ 10 m), "point inside a country polygon", fast filtering of 10,000+ points, and Arabic partial search. Zero licence cost. Possible later GIS integration (Q19 says not now).
+The data is small today (10,000 assets) but must grow without a rewrite (ADR-012). The hard parts are spatial (≤ 10 m, inside KSA, assets in view) and **partial** Arabic search. No paid licence without BO approval (Q71). The participant knows SQL Server best.
 
-## Options
-| Option | For | Against |
+## Comparison
+| Criterion | PostgreSQL + PostGIS | SQL Server |
 |---|---|---|
-| **A. PostgreSQL + PostGIS** | The open standard for spatial data: `geography` type, `ST_DWithin`, `ST_Covers`, GiST index; `pg_trgm` for partial search; free with no edition limits; light Docker image; read natively by QGIS/ArcGIS if GIS integration comes later | Participant knows SQL Server better (SQL is similar; EF Core hides most differences) |
-| B. SQL Server (Express/Developer) | Familiar (SSMS installed); `geography` + spatial index | Express is free but capped (10 GB DB, 1 socket/4 cores); Developer edition **not licensed for production**; heavier container; no trigram index — partial Arabic search would need full scans or full-text workarounds |
-| C. SQLite + SpatiaLite | Zero setup | Weak concurrency, extension loading friction on Windows, poor fit for a multi-user server |
+| Licence as the system grows | Free, **no edition limits** at any size | Express (free) in SQL Server 2025: 50 GB per database **but** max 1 socket / 4 cores and ≈ 1.4 GB buffer-pool memory per instance; beyond that → **Standard (paid per core)**. Developer edition is not allowed in production |
+| 10 m proximity & inside-KSA | `geography` + `ST_DWithin` / `ST_Covers`, GiST index | `geography` + `STDistance` / `STIntersects`, spatial index — **equivalent** |
+| Partial search `…name contains "اشار"…` (FR-27) | `pg_trgm` GIN index serves `%term%` | A B-tree index cannot serve a leading `%`; full-text search is word-based, not substring → scans as data grows |
+| Scaling the map past ~100k points | PostGIS builds vector tiles in SQL (`ST_AsMVT`) and clusters in SQL (`ST_ClusterDBSCAN`) | No built-in vector tiles; would need an extra tile server |
+| Future GIS integration (Q19) | Native data source for QGIS, GeoServer, ArcGIS | Supported by ArcGIS; fewer open-source GIS tools |
+| Read scaling | Streaming read replicas (free) | Readable secondaries need Enterprise (Always On) |
+| Team familiarity | Medium (SQL is standard; EF Core hides most differences) | **High** (SSMS installed) |
+| Container | `postgis/postgis` ~ 0.5 GB, small RAM | ~1.5 GB image, ≥ 2 GB RAM recommended |
 
 ## Decision
-**A. PostgreSQL 17 + PostGIS 3.5** (`postgis/postgis` image), accessed through EF Core + Npgsql + NetTopologySuite.
+**PostgreSQL 17 + PostGIS 3.5**, through EF Core + Npgsql + NetTopologySuite.
+The decisive reasons are the three that grow with the system: **no licence ceiling**, **indexed substring search** for Arabic, and **map scaling inside the database** (`ST_AsMVT`). For spatial rules alone, SQL Server would be equally good.
 
 ## Consequences
-+ Spatial rules are one SQL predicate each, indexed. + No licence decision needed for production (Q71). − Participant learns pgAdmin/psql basics (small). EF Core keeps a later switch to SQL Server possible if the authority requires it.
++ No licence decision when the data or users grow (Q71). + Search and map stay fast at 10–100× today's size.
+− The participant learns psql/pgAdmin basics. EF Core keeps a later move to SQL Server possible if the authority mandates it (spatial and search queries would need rewriting — isolated in two classes).

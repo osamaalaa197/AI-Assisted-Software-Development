@@ -1,15 +1,27 @@
-# ADR-007 — Authentication and authorisation
-**Status:** Proposed for G3 · **Drivers:** FR-01–FR-08, NFR-05, NFR-06, A-04, Q44, Q47, Q48
+# ADR-007 — Authentication: secure cookie session (not JWT)
+**Status:** Proposed for G3 (v1.1 — JWT comparison expanded at participant's request) · **Drivers:** FR-01–FR-08 (esp. FR-08 / C-04), NFR-05, NFR-06, A-04, Q44, Q46–Q48, ADR-012
 
-## Options
-| Option | For | Against |
+## First: is a cookie session the same as JWT?
+No. They answer two different questions:
+- **JWT** is a *token format*: a signed JSON token holding the user's claims, usually kept by JavaScript and sent in the `Authorization: Bearer` header. The server trusts it until it **expires** without looking anything up.
+- **Cookie session** is a *transport + storage choice*: after sign-in the server sets an encrypted, signed ticket in a cookie marked `HttpOnly`; the **browser** stores and sends it automatically; JavaScript cannot read it.
+(You could even put a JWT inside a cookie; the important differences are *where the token lives* and *how revocation works*.)
+
+## Comparison for this product
+| Criterion | Cookie session (chosen) | JWT in Authorization header |
 |---|---|---|
-| **A. Cookie authentication (ASP.NET Core) + per-request user check** | Same-origin SPA → HttpOnly cookie is the safest token store; built-in sliding expiry (8 h, A-04); deactivation/role change applies on the **next request** (FR-08) by checking the user row + security stamp | One DB lookup per request (negligible at 50 users) |
-| B. JWT bearer tokens | Stateless | Token in JS storage (XSS risk) or refresh-token machinery; revocation on deactivation is hard — FR-08 would need extra work |
-| C. Full ASP.NET Core Identity with its UI | Complete | Brings self-registration, email flows, many tables we must disable (Q44, Q47) |
+| FR-08 / C-04: deactivation or role change must apply **on the next request** | We re-check the user row + security stamp on each request → immediate | A JWT stays valid until expiry. Immediate effect needs a deny-list checked on every request (a DB/cache lookup — the same cost) or very short tokens + refresh-token rotation (more code, more risk) |
+| Token theft by XSS | `HttpOnly` → script cannot read it | Token in JS memory/localStorage → readable by any injected script |
+| CSRF | Must be handled: `SameSite=Strict` + antiforgery token on writes (built in) | Not affected (header is not sent automatically) |
+| Who uses the API | Our own SPA, same origin (ADR-001) | Best for mobile apps, third-party clients, many services/domains — **none in scope** (Q46 web only, Q67 no integrations) |
+| Sign-out | Server clears cookie; stamp change kills other sessions | Client deletes token; server cannot "un-issue" it |
+| Scaling to several app instances | Ticket is self-contained and encrypted; all instances share the Data Protection key ring (stored in the DB) → any instance validates it; per-request user check is one primary-key read (cacheable for a few seconds if ever needed) | Stateless validation — the classic JWT advantage — but FR-08 removes it because we must look up the user anyway |
+| Effort | Built into ASP.NET Core | Built in too, plus refresh/deny-list logic |
 
 ## Decision
-**A.** Passwords hashed with ASP.NET Core's `PasswordHasher` (PBKDF2). Roles `ADMIN`, `VIEWER` as authorisation policies on every controller action. Cookie: `HttpOnly`, `Secure`, `SameSite=Strict`; antiforgery token required on POST/PUT/DELETE. Sign-in endpoint rate-limited; one generic error for wrong user/password/inactive. First admin created on start-up from environment variables if no admin exists (FR-03). Rules R-05 (last active admin, no self-deactivation/role change) enforced in the server.
+**Cookie session** with ASP.NET Core cookie authentication: `HttpOnly`, `Secure`, `SameSite=Strict`, 8-hour sliding expiry (A-04), antiforgery token on POST/PUT/DELETE, per-request user + security-stamp check, rate-limited sign-in with one generic error, PBKDF2 password hashing. First admin from environment variables (FR-03). Roles enforced by policies on every endpoint (FR-02); R-05 enforced in the server.
+
+**When we would add JWT:** if a mobile app or an external system needs the API later, ASP.NET Core can accept a JWT bearer scheme **alongside** the cookie for those clients — no rewrite.
 
 ## Consequences
-+ FR-08 met without extra infrastructure. + No tokens exposed to JavaScript. − SSO later (Q48 out of scope) would be added as an extra scheme, not a rewrite.
++ FR-08 met simply and exactly. + Tokens are never exposed to JavaScript. − CSRF protection is mandatory (built in, tested in Phase 05).

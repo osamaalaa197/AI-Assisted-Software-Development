@@ -7,13 +7,13 @@ Every task is ≤ half a day (≤ 4 h, AI-assisted), references the requirement 
 | M1 | Skeleton running end to end (sign-in, empty dashboard) | T-01–T-05, T-15, T-16 | 24 h |
 | M2 | Inventory: categories, users, assets with map picker, photo, proximity | T-06–T-11, T-21–T-25 | 37 h |
 | M3 | Finding: search, list, map, details, dashboard | T-12–T-14, T-17–T-20 | 21 h |
-| M4 | Hardening & proof: security, performance, backup, E2E, responsive/a11y | T-26–T-30 | 15 h |
-| | **Total baseline** | 30 tasks | **≈ 97 h (≈ 12–13 working days)** |
+| M4 | Hardening & proof: security, performance, backup, E2E, responsive/a11y | T-26–T-30 | 16 h |
+| | **Total baseline** | 30 tasks | **≈ 98 h (≈ 12–13 working days)** |
 
 ## 2. Tasks
 | T | Task | FR / NFR | SCR / ADR | Est. | Depends |
 |---|---|---|---|---|---|
-| T-01 | Solution scaffold: API project, web project, docker-compose (app + PostGIS), multi-stage Dockerfile, GitHub Actions CI | NFR-11 | ADR-001, 011 | 4 h | — |
+| T-01 | Solution scaffold: API project, web project, docker-compose (app + PostGIS), multi-stage Dockerfile, GitHub Actions CI; Data Protection keys in DB, `IPhotoStore` interface (scalability enablers) | NFR-11, NFR-03 | ADR-001, 011, 012 | 4 h | — |
 | T-02 | EF Core model + migrations: users, categories, assets, sequence, extensions, indexes; load KSA boundary; seed 3 categories | FR-10, FR-19, FR-22 | data-model, ADR-004, 008 | 4 h | T-01 |
 | T-03 | First-admin provisioning from environment on start-up | FR-03 | ADR-007 | 2 h | T-02 |
 | T-04 | Sign-in / sign-out / me: cookie auth, password hashing, generic error, rate limit, sign-in logs | FR-01, NFR-05, NFR-06 | ADR-007 | 4 h | T-02 |
@@ -39,7 +39,7 @@ Every task is ≤ half a day (≤ 4 h, AI-assisted), references the requirement 
 | T-24 | Categories page + dialogs | FR-17, FR-18 | SCR-09 | 3 h | T-07, T-15 |
 | T-25 | Users page + dialogs (self-row rules) | FR-04–FR-07 | SCR-10, SCR-11 | 4 h | T-06, T-15 |
 | T-26 | Security hardening: antiforgery, security headers + CSP, cookie flags, log review | NFR-05, NFR-06 | ADR-007 | 3 h | T-05 |
-| T-27 | Demo seed 10,000 assets + performance test with documented conditions | NFR-03, NFR-04 | test-strategy | 3 h | T-19 |
+| T-27 | Demo seed 10,000 assets + performance test with documented conditions; stretch run at 100,000 assets to locate scaling stage 2 | NFR-03, NFR-04 | test-strategy, ADR-012 | 4 h | T-19 |
 | T-28 | Backup/restore scripts + guide, tested once | NFR-09 | ADR-010 | 2 h | T-09 |
 | T-29 | E2E tests (Playwright) for the G2 review scenarios | NFR-11 | test-strategy | 4 h | M3 |
 | T-30 | Responsive + accessibility pass (390 px, keyboard, contrast) | NFR-01, NFR-02, NFR-10 | ui-spec §8 | 3 h | M3 |
