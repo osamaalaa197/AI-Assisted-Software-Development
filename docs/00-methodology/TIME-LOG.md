@@ -13,3 +13,4 @@
 | 2026-12-11 | 02 | Redesign trial v1.3 (reverted) | 1.5h | Kept in history |
 | 2026-12-11 | 02 | Prototype v1.4: CR-04 dashboard analysis, CR-05 map layers, docs, visual QA | 1.25h | CRs await BO |
 | 2026-12-11 | 02 | Map panel redesign after participant review (overlapping controls) | 0.5h | |
+| 2026-12-11 | 02 | Legend and region-summary fixes after participant review | 0.5h | |

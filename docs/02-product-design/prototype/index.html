@@ -389,6 +389,27 @@ button.cmp-r{cursor:pointer}button.cmp-r:hover{color:var(--text)}
 .fnote button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:15px;line-height:1;padding:2px 6px;min-height:0}
 @media (max-width:820px){.mapcol{height:auto}.mapcol #map{height:62vh;flex:none}.mpanel{width:min(264px,calc(100vw - 60px))}.mstats{font-size:12px;gap:4px 12px}}
 
+/* ---- v1.4.2 legend + region pills ---- */
+.sw,.legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ramp3,.legend .ramp3{width:30px;height:8px;border-radius:2px;background:linear-gradient(90deg,#1E7B34,#C26A08,#B3261E);display:inline-block;flex:none}
+.ring,.legend .ring{width:14px;height:14px;border:2px solid #2563EB;border-radius:50%;display:inline-block;flex:none}
+.nodot,.legend .nodot{width:9px;height:9px;border-radius:50%;background:#1B2530;border:1.5px solid #fff;box-shadow:0 0 0 1px #1B2530;display:inline-block;flex:none}
+.legend{max-width:250px;max-height:calc(100% - 30px);overflow:auto;font-size:12.5px;line-height:1.7;padding:8px 12px}
+.legend div{gap:8px}
+.legend .lg-h{font-weight:600;color:var(--muted);font-size:11.5px;margin-top:2px}
+.legend .lg-sep{height:1px;background:var(--border);margin:4px 0}
+.lgm{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lgm .mk{transform:scale(.72);filter:none}
+.lgm .cl{display:flex}
+.rsum{position:absolute;transform:translate(-50%,calc(-100% - 22px));background:var(--surface);color:var(--text);border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.28);padding:6px 9px;display:grid;gap:4px;width:max-content;max-width:180px;font:12px/1.25 "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer;border:0;white-space:nowrap}
+.rsum::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:var(--surface);box-shadow:2px 2px 3px rgba(0,0,0,.12)}
+.rsum .rs-t{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.rsum .rs-t b{font-size:12.5px}.rsum .rs-t span{font-weight:700;font-size:13px}
+.rsum .bar3{width:100%;min-width:110px}
+.rsum small{color:var(--muted);font-size:11px}
+.rsum .dupn{color:#B3261E;font-weight:600}
+.rsum:hover{box-shadow:0 0 0 2px var(--primary),0 2px 6px rgba(0,0,0,.28)}
+
 .tabbar{display:none}
 .mk{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .mk span{display:block;border:2px solid #fff}
@@ -532,7 +553,7 @@ rxc:"المنطقة × التصنيف",rxcSub:"نسبة الأصول التي ت
 comp:"اكتمال البيانات",compSub:"نسبة الأصول التي لها صورة وملاحظات، حسب التصنيف",withPhoto:"لها صورة",withNotes:"لها ملاحظات",
 layers:"طبقات المعلومات",lRegions:"ملخص المناطق",lGrid:"شبكة البؤر",lDups:"التكرار المحتمل",lRecent:"المضاف آخر ٣٠ يومًا",lNoph:"بدون صورة",
 colorBy:"تلوين العلامات",cStatus:"بالحالة",cCat:"بالتصنيف",inView:"في الجزء المعروض",attShort:"تحتاج تدخل",dupBadge:"تكرار؟",
-mapPanel:"طبقات ومفتاح الخريطة",mapView:"عرض الخريطة",legend:"المفتاح",gridLg:"نسبة التدخل في المربع",dupLg:"أصلان متقاربان من نفس التصنيف",recentLg:"مضاف آخر ٣٠ يومًا",nophLg:"بدون صورة",asset:"أصل"},
+mapPanel:"طبقات ومفتاح الخريطة",mapSettings:"عرض وطبقات",mapView:"عرض الخريطة",legend:"المفتاح",gridLg:"نسبة التدخل في المربع",dupLg:"أصلان متقاربان من نفس التصنيف",recentLg:"مضاف آخر ٣٠ يومًا",nophLg:"بدون صورة",asset:"أصل"},
 en:{app:"GeoAssets",dashboard:"Dashboard",assets:"Assets",add:"Add asset",categories:"Categories",users:"Users",signout:"Sign out",
 signin:"Sign in",signinLead:"Enter your account details to continue",username:"Username",password:"Password",badlogin:"Invalid username or password",
 sideTitle:"Every field asset, in its right place",sideText:"Inventory street lights, trees, signboards and more, and track their condition on one map.",
@@ -572,7 +593,7 @@ rxc:"Region × category",rxcSub:"Share of assets needing attention. Select a cel
 comp:"Data completeness",compSub:"Share of assets with a photo and with notes, by category",withPhoto:"With photo",withNotes:"With notes",
 layers:"Information layers",lRegions:"Region summary",lGrid:"Hot-spot grid",lDups:"Possible duplicates",lRecent:"Added in last 30 days",lNoph:"No photo",
 colorBy:"Colour markers",cStatus:"By status",cCat:"By category",inView:"In view",attShort:"need attention",dupBadge:"Duplicate?",
-mapPanel:"Map layers & legend",mapView:"Map view",legend:"Legend",gridLg:"Attention rate per square",dupLg:"Two close assets of one category",recentLg:"Added in last 30 days",nophLg:"No photo",asset:"assets"}};
+mapPanel:"Map layers & legend",mapSettings:"View & layers",mapView:"Map view",legend:"Legend",gridLg:"Attention rate per square",dupLg:"Two close assets of one category",recentLg:"Added in last 30 days",nophLg:"No photo",asset:"assets"}};
 let lang=localStorage.getItem("ga_lang")||"ar";
 const t=(k,...a)=>{const v=T[lang][k];return typeof v==="function"?v(...a):(v??k)};
 
@@ -851,8 +872,10 @@ function activeChips(){const ch=[];const c=(k,label,isCr)=>ch.push(`<button type
  if(cr&&filt.rgn)c("rgn",t("region")+": "+rgName(filt.rgn),true);if(cr&&filt.noph)c("noph",t("noPhotoF"),true);
  return ch.length?`<div class="active-f">${ch.join("")}</div>`:""}
 // legend explains every symbol currently on the map (status or category colours + active CR-05 layers)
-function legendHtml(){const L1=["GOOD","MAINT","OUT"].map(s=>`<div><span class="shape ${s}"></span>${t(s)}</div>`).join("");if(!cr)return L1;
- let h=colorBy==="cat"?cats.map(c=>`<div><span class="sw" style="background:${catCol(c.id)}"></span>${esc(c[lang])}</div>`).join("")+`<div class="lg-sep"></div>`+L1:L1;
+const lgMk=(s,col)=>`<span class="lgm"><span class="mk ${s}${col?" c":""}" ${col?`style="--mc:${col}"`:""}><span></span></span></span>`; // the real marker, scaled
+function legendHtml(){const L1=["GOOD","MAINT","OUT"].map(s=>`<div>${cr?lgMk(s):`<span class="shape ${s}"></span>`}${t(s)}</div>`).join("");if(!cr)return L1;
+ let h=colorBy==="cat"?`<div class="lg-h">${t("cCat")}</div>`+cats.map(c=>`<div>${lgMk("GOOD",catCol(c.id))}${esc(c[lang])}</div>`).join("")+`<div class="lg-h">${t("status")}</div>`+["GOOD","MAINT","OUT"].map(s=>`<div>${lgMk(s,"#56626D")}${t(s)}</div>`).join(""):L1;
+ h+=`<div><span class="lgm"><span class="cl" style="background:var(--maint);width:20px;height:20px;font-size:10px;border-width:2px">${digits(3)}</span></span>${lang==="ar"?"مجموعة (اللون = أسوأ حالة)":"Group (colour = worst status)"}</div>`;
  if(mapLayers.grid)h+=`<div class="lg-sep"></div><div><span class="ramp3"></span>${t("gridLg")}</div>`;
  if(mapLayers.dups)h+=`<div><span class="dupb sm">${t("dupBadge")}</span>${t("dupLg")}</div>`;
  if(mapLayers.recent)h+=`<div><span class="ring"></span>${t("recentLg")}</div>`;
@@ -868,24 +891,24 @@ function mapInfo(m,res,cl,applyMode){
   if(mapLayers.grid){const deg=cellDeg(z);const cs=cellsOf(inV,deg);const nmax=Math.max(1,...cs.map(c=>c.n));cs.forEach(c=>{const r=c.att/c.n,bb=[[c.la,c.ln],[c.la+deg,c.ln+deg]];
    L.rectangle(bb,{color:rateHex(r),weight:1,fillColor:rateHex(r),fillOpacity:.12+.4*(c.n/nmax)}).on("click",()=>m.fitBounds(bb)).addTo(ov);
    L.marker([c.la+deg/2,c.ln+deg/2],{interactive:false,icon:L.divIcon({className:"",html:`<div class="gcell">${fmtN(c.n)}</div>`,iconSize:[30,18],iconAnchor:[15,9]})}).addTo(ov)})}
-  if(mapLayers.regions&&z<9)regions.forEach(r=>{const xs=res.filter(a=>a.rgn===r.id);if(!xs.length)return;const la=xs.reduce((s,a)=>s+a.lat,0)/xs.length,ln=xs.reduce((s,a)=>s+a.lng,0)/xs.length,k=xs.filter(a=>a.st!=="GOOD").length,o=xs.filter(a=>a.st==="OUT").length;
-   L.marker([la,ln],{zIndexOffset:2000,icon:L.divIcon({className:"",html:`<div class="rsum"><b>${esc(r[lang])}</b><span><b class="num-t">${fmtN(xs.length)}</b> ${t("asset")}</span><span class="bar3">${["GOOD","MAINT","OUT"].map(s=>{const q=xs.filter(a=>a.st===s).length;return q?`<i style="flex:${q};background:var(--${{GOOD:"good",MAINT:"maint",OUT:"out"}[s]})"></i>`:""}).join("")}</span><span><b class="num-t" style="color:${rateHex(k/xs.length)}">${pct(k,xs.length)}</b> ${t("attShort")} · ${fmtN(o)} ${t("OUT")}</span></div>`,iconSize:null,iconAnchor:[70,40]})}).on("click",()=>m.fitBounds(bnds(xs),{padding:[30,30]})).addTo(ov)});
-  if(mapLayers.dups)pairs.forEach(({a,b:c2,d})=>{L.polyline([[a.lat,a.lng],[c2.lat,c2.lng]],{color:"#B3261E",weight:3,dashArray:"4 4"}).addTo(ov);if(z>=16)L.circle([a.lat,a.lng],{radius:10,color:"#B3261E",weight:1,fillOpacity:.06}).addTo(ov);
+  const regionMode=mapLayers.regions&&z<9;
+  if(regionMode)regions.forEach(r=>{const xs=res.filter(a=>a.rgn===r.id);if(!xs.length)return;const la=xs.reduce((s,a)=>s+a.lat,0)/xs.length,ln=xs.reduce((s,a)=>s+a.lng,0)/xs.length,k=xs.filter(a=>a.st!=="GOOD").length,dn=mapLayers.dups?pairs.filter(p=>p.a.rgn===r.id).length:0;
+   L.marker([la,ln],{zIndexOffset:2000,title:r[lang],icon:L.divIcon({className:"",iconSize:[0,0],iconAnchor:[0,0],html:`<div class="rsum"><div class="rs-t"><b>${esc(r[lang])}</b><span class="num-t">${fmtN(xs.length)}</span></div><span class="bar3">${["GOOD","MAINT","OUT"].map(s=>{const q=xs.filter(a=>a.st===s).length;return q?`<i style="flex:${q};background:var(--${{GOOD:"good",MAINT:"maint",OUT:"out"}[s]})"></i>`:""}).join("")}</span><small><b class="num-t" style="color:${rateHex(k/xs.length)}">${pct(k,xs.length)}</b> ${t("attShort")}${dn?` · <span class="dupn">${fmtN(dn)} ${t("dupBadge")}</span>`:""}</small></div>`})}).on("click",()=>m.fitBounds(bnds(xs),{padding:[30,30]})).addTo(ov)});
+  if(mapLayers.dups&&!regionMode)pairs.forEach(({a,b:c2,d})=>{L.polyline([[a.lat,a.lng],[c2.lat,c2.lng]],{color:"#B3261E",weight:3,dashArray:"4 4"}).addTo(ov);if(z>=16)L.circle([a.lat,a.lng],{radius:10,color:"#B3261E",weight:1,fillOpacity:.06}).addTo(ov);
    L.marker([(a.lat+c2.lat)/2,(a.lng+c2.lng)/2],{zIndexOffset:3000,title:`${a.num} · ${c2.num} · ${d.toFixed(1)} m`,icon:L.divIcon({className:"",html:`<div class="dupb">${ic("copy")}${t("dupBadge")}</div>`,iconSize:null,iconAnchor:[34,34]})}).on("click",()=>m.fitBounds(bnds([a,c2]),{maxZoom:19,padding:[120,120]})).addTo(ov)});
  };
  m.on("moveend zoomend",draw);draw();
  return ()=>{res.forEach(a=>_mk[a.id]&&_mk[a.id].setIcon(mkIcon(a.st,false,a)));if(cl.refreshClusters)cl.refreshClusters();applyMode();draw()}}
 // One panel for everything that explains or changes the map: view (CR-03), layers (CR-05), legend. Collapsible; scrolls inside the map.
-let panelOpen=innerWidth>820;
+let panelOpen=false; // settings start folded: the map and its legend come first
 function mapPanel(m,applyMode,lgDiv,refresh){const c=L.control({position:"topright"});c.onAdd=()=>{const d=L.DomUtil.create("div","mpanel");L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
  const seg=(attr,cur,opts)=>`<div class="seg">${opts.map(([v,i,l])=>`<button type="button" data-${attr}="${v}" aria-pressed="${cur===v}">${ic(i)}<span>${t(l)}</span></button>`).join("")}</div>`;
  const ui=()=>{d.style.maxHeight=(m.getSize().y-20)+"px";d.classList.toggle("open",panelOpen);
-  d.innerHTML=`<button type="button" class="mp-h" aria-expanded="${panelOpen}">${ic("layers")}<span>${t("mapPanel")}</span>${ic(panelOpen?"x":"plus","mp-x")}</button>`+(panelOpen?`<div class="mp-b">
+  d.innerHTML=`<button type="button" class="mp-h" aria-expanded="${panelOpen}">${ic("layers")}<span>${t("mapSettings")}</span>${ic(panelOpen?"x":"plus","mp-x")}</button>`+(panelOpen?`<div class="mp-b">
    <section><div class="mp-t"><span>${t("mapView")}</span>${crTag("CR-03")}</div>${seg("b",mapBase,[["street","map","mStreet"],["sat","sat","mSat"]])}${seg("m",mapMode,[["markers","pin","mMarkers"],["heat","flame","mHeat"]])}</section>
    <section><div class="mp-t"><span>${t("layers")}</span>${crTag("CR-05")}</div>${[["regions","lRegions"],["dups","lDups"],["grid","lGrid"],["recent","lRecent"],["noph","lNoph"]].map(([k,l])=>`<label class="mp-c"><input type="checkbox" data-l="${k}" ${mapLayers[k]?"checked":""}>${t(l)}</label>`).join("")}
     <div class="mp-s">${t("colorBy")}</div>${seg("cb",colorBy,[["status","check","cStatus"],["cat","tag","cCat"]])}</section>
-   <section class="mp-lg"><div class="mp-t"><span>${t("legend")}</span></div><div class="lgslot"></div></section></div>`:"");
-  if(panelOpen)d.querySelector(".lgslot").appendChild(lgDiv);
+</div>`:"");
   d.querySelector(".mp-h").onclick=()=>{panelOpen=!panelOpen;ui()};
   d.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{setBase(m,x.dataset.b);ui()});
   d.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{mapMode=x.dataset.m;applyMode();ui()});
@@ -923,8 +946,9 @@ function scrAssets(){
   window._cl=cl;
   if(mapFocus){bigMap.fitBounds(mapFocus,{padding:[60,60],maxZoom:19});mapFocus=null}else if(res.length)bigMap.fitBounds(cl.getBounds(),{padding:[30,30],maxZoom:15});
   // legend explains whichever layer is showing: status shapes (markers) or the colour ramp (density, CR-03)
-  let lgDiv;if(cr)lgDiv=document.createElement("div");else{const lg=L.control({position:lang==="ar"?"bottomright":"bottomleft"});lg.onAdd=()=>{lgDiv=L.DomUtil.create("div","legend");return lgDiv};lg.addTo(bigMap)}
-  const lgCls=h=>(cr?"lg-in":"legend")+(h?" heat-lgd":"");
+  // legend: its own small box, always visible, in the corner away from the settings panel
+  let lgDiv;{const lg=L.control({position:cr?"bottomleft":(lang==="ar"?"bottomright":"bottomleft")});lg.onAdd=()=>{lgDiv=L.DomUtil.create("div","legend");L.DomEvent.disableClickPropagation(lgDiv);L.DomEvent.disableScrollPropagation(lgDiv);return lgDiv};lg.addTo(bigMap)}
+  const lgCls=h=>"legend"+(h?" heat-lgd":"");
   const heat=HeatLayer?new HeatLayer(res.filter(a=>a.st!=="GOOD").map(a=>[a.lat,a.lng,heatW[a.st]])):null;
   const applyMode=()=>{const h=cr&&mapMode==="heat"&&heat;
    if(h){bigMap.removeLayer(cl);bigMap.addLayer(heat);lgDiv.className=lgCls(true);lgDiv.innerHTML=`<div style="display:block"><b>${t("heatT")}</b></div><div class="ramp"></div><div class="ends"><span>${t("low")}</span><span>${t("high")}</span></div>`}
