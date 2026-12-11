@@ -1,0 +1,40 @@
+---
+name: phase-01-business-analysis
+description: Use when analysing the GeoAssets BRD and producing the SRS, user stories, acceptance criteria and open questions for Business Owner approval (Phase 01).
+---
+# Phase 01 — Business Analysis
+
+## Goal
+Turn the BRD into an unambiguous, testable, approved specification. Nothing outside the BRD enters scope without BO approval.
+
+## Inputs
+- The BRD (as provided by the BO, stored unchanged in `docs/01-business-analysis/source/`).
+
+## Steps
+1. **Read the BRD twice.** First pass: summarise the business goal, actors, and scope in ≤10 lines. Second pass: extract every statement that implies system behaviour.
+2. **Requirement extraction.** Give each a stable ID:
+   - `BR-nn` business requirement (why), `FR-nn` functional (what the system does), `NFR-nn` non-functional (quality, security, performance, localisation).
+   - Quote the BRD source line for each to keep traceability.
+3. **Gap & ambiguity analysis.** For each requirement ask: who, what data, what validation, what happens on error, what permissions, what volume. Anything unanswered becomes either:
+   - a **question** (`Q-nn`) in `docs/decisions/bo-queries.md`, marked blocking / non-blocking, or
+   - an **assumption** (`A-nn`) with a proposed default the BO can accept.
+4. **Domain model sketch.** List entities, key attributes, relationships (text or Mermaid). Geo-specific: coordinate system (default WGS84 / EPSG:4326), geometry types (point/line/polygon), map provider.
+5. **User stories.** `As a <role>, I want <capability>, so that <value>` with Gherkin acceptance criteria (Given/When/Then). Each story references its FR IDs. Prioritise with MoSCoW.
+6. **Glossary** of business terms.
+7. **Write `SRS.md`** using the template below.
+
+## Deliverables (`docs/01-business-analysis/`)
+- `BRD-analysis.md`, `SRS.md`, `user-stories.md`, `glossary.md`; queries in `docs/decisions/bo-queries.md`.
+
+## SRS template
+1. Purpose & scope (in / out) · 2. Actors & roles · 3. Business requirements · 4. Functional requirements (ID, description, priority, source, acceptance) · 5. Non-functional requirements · 6. Data/domain model · 7. Business rules & validations · 8. Assumptions · 9. Open questions · 10. Out of scope
+
+## Self-review checklist
+- [ ] Every BRD sentence with behaviour is mapped to ≥1 requirement ID.
+- [ ] Every FR has at least one testable acceptance criterion.
+- [ ] No requirement uses vague words ("fast", "easy", "etc.") without a measure.
+- [ ] Assumptions and questions are explicit, none hidden in prose.
+- [ ] Scope is the smallest that satisfies the BRD; "nice to have" is marked Could/Won't.
+
+## Gate G1
+Present a one-page summary + open questions to the BO. Record approval as a `D-nn` row; tag `phase-01-approved`.

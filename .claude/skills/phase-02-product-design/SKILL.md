@@ -1,0 +1,33 @@
+---
+name: phase-02-product-design
+description: Use when designing GeoAssets UX/UI from the approved SRS: personas, flows, sitemap, wireframes and a clickable prototype (Phase 02).
+---
+# Phase 02 — Product Design
+
+## Goal
+A usable, consistent interface where every approved FR has a home, validated by the BO before any code.
+
+## Inputs
+Approved `SRS.md`, `user-stories.md`.
+
+## Steps
+1. **Personas** (1 per actor): goal, context, frequency of use, tech comfort, language (Arabic/English → RTL needs).
+2. **User flows** per Must-have story (Mermaid flowcharts), including empty, error and permission-denied paths.
+3. **Information architecture / sitemap.**
+4. **Wireframes**: low-fidelity first, then a single HTML clickable prototype (`docs/02-product-design/prototype/`). Map-first layout for geo features: map + list/table + detail panel.
+5. **UI spec**: design tokens (colour, type, spacing), components (table, form, map marker, filter bar, dialog), states (loading/empty/error/success), validation messages, accessibility (WCAG 2.1 AA contrast, keyboard), RTL support if required.
+6. **Screen ↔ FR matrix.**
+
+## Deliverables (`docs/02-product-design/`)
+`personas.md`, `user-flows.md`, `sitemap.md`, `ui-spec.md`, `screen-fr-matrix.md`, `prototype/index.html`.
+
+## Self-review checklist
+- [ ] Every Must/Should FR appears in the screen ↔ FR matrix.
+- [ ] Every form field has type, required flag, validation and error message.
+- [ ] Every screen defines loading, empty and error states.
+- [ ] Destructive actions have confirmation.
+- [ ] Contrast and keyboard navigation considered.
+- [ ] No feature designed that is not in the SRS.
+
+## Gate G2
+BO reviews the prototype; feedback logged as `D-nn` or `CR-nn`. Tag `phase-02-approved`.

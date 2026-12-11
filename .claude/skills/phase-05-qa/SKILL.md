@@ -1,0 +1,26 @@
+---
+name: phase-05-qa
+description: Use when verifying the GeoAssets build against the SRS: test plan, test cases, execution, defects and traceability (Phase 05).
+---
+# Phase 05 — Testing & Quality Assurance
+
+## Steps
+1. **Test plan**: scope, approach (functional, negative, boundary, geo-specific, security basics, accessibility, RTL if applicable), environment, entry/exit criteria.
+2. **Test cases** `TC-nn` derived from every acceptance criterion: preconditions, steps, expected result, FR ref.
+   - Geo-specific: invalid coordinates (lat > 90, lng > 180), empty geometry, very large datasets on the map, map interaction.
+3. **Execute**: automated suite + manual/E2E runs. Record pass/fail with evidence (screenshot or log).
+4. **Defects** `DEF-nn`: severity (Critical/Major/Minor/Trivial), steps to reproduce, expected vs actual, linked TC and FR. Fix → retest → close.
+5. **Traceability matrix**: BR → FR → screen → task → test case → result.
+6. **Quality report**: coverage, pass rate, open defects, residual risk.
+
+## Deliverables (`docs/05-qa/`)
+`test-plan.md`, `test-cases.md`, `execution-report.md`, `defect-log.md`, `traceability-matrix.md`.
+
+## Self-review checklist
+- [ ] 100% of FRs have ≥1 executed test case.
+- [ ] Each acceptance criterion has a positive and a negative test where meaningful.
+- [ ] No open Critical/Major defects.
+- [ ] Every defect fix has a regression test.
+
+## Gate G5
+Exit criteria met; quality report signed off.
