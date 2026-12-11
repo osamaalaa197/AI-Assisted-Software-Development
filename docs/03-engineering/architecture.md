@@ -1,0 +1,79 @@
+# GeoAssets — Solution Architecture
+**Version 1.0 — submitted for Gate G3** · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
+
+## 1. Architecture drivers
+What actually shapes the design, taken from the approved requirements — not from preference.
+
+| Driver | Source | What it forces |
+|---|---|---|
+| Small scale: 50 accounts, ~10,000 active assets, no hard cap | NFR-03, Q50, Q51 | One server and one database are enough; no queues, caches, microservices or clustering. Design so 10× more assets still works (indexes, server-side paging). |
+| Spatial work: assets in view, same-category neighbours ≤ 10 m, point inside KSA | FR-22, FR-23, FR-26 | A database with real spatial types and indexes (distance in metres on the earth, polygon containment). |
+| Speed: pages ≤ 3 s, search/filter ≤ 2 s at 10,000 assets | NFR-04 | Indexed search, compact map payload, compression. |
+| Arabic-aware partial search | FR-27, FR-28 | A stored normalised search column + trigram index. |
+| Two roles, changes effective on the next request | FR-02, FR-07, FR-08 | Server-side authorisation on every endpoint; session re-checked against the user row on each request. |
+| Bilingual RTL/LTR, mobile + desktop | FR-32, NFR-01 | A single-page web app with i18n and logical CSS (already designed in the prototype). |
+| Free components, no paid licences | NFR-08, Q71 | Open-source stack; free map tiles; free boundary data. |
+| Runnable and testable hand-over, not enterprise production | Q52, Q70, NFR-11 | One `docker compose up` brings up everything; production hosting decisions documented, not built. |
+| Team = one participant, .NET/SQL background, limited time | Q69, Q72 | Mainstream tools the participant can own and explain; few moving parts. |
+
+## 2. The shape: one deployable application + one database
+```mermaid
+flowchart LR
+  U[Admin / Viewer<br/>desktop & mobile browser] -->|HTTPS| APP
+  subgraph APP[GeoAssets container]
+    SPA[React SPA<br/>static files] 
+    API[ASP.NET Core 10 Web API]
+  end
+  APP -->|EF Core + Npgsql| DB[(PostgreSQL 17 + PostGIS)]
+  APP -->|files| PH[(Photo volume)]
+  U -->|map tiles| TILES[OpenStreetMap tiles<br/>dev/test]
+```
+**Why this shape:** at this scale every extra service is cost without benefit. The API serves the built SPA from the same origin, so there is no CORS, the session cookie is same-site, and the hand-over is one image plus one database. (ADR-001, ADR-007)
+
+### Container view
+```mermaid
+flowchart TB
+  subgraph Browser
+    R[React 19 + TypeScript<br/>Router · TanStack Query · i18next<br/>Leaflet + markercluster]
+  end
+  subgraph Server[ASP.NET Core 10 — modular monolith]
+    direction TB
+    A1[Auth] --- A2[Users] --- A3[Categories] --- A4[Assets<br/>search · map points · proximity · photos] --- A5[Dashboard]
+    MW[Middleware: auth cookie re-validation · antiforgery · rate limit · security headers · ProblemDetails · Serilog]
+  end
+  R -->|JSON /api/*| MW
+  Server --> DB[(PostgreSQL + PostGIS<br/>users · categories · assets · ksa_boundary)]
+  Server --> V[(/data/photos)]
+```
+Code is organised **by feature** (`Features/Assets`, `Features/Users`, …), each with its controller, DTOs, validation and EF queries. No separate repository/service layers: EF Core already is the data-access layer, and an extra layer would only forward calls (ADR-003).
+
+## 3. Key flows
+**Register an asset (FR-09…FR-13, FR-21, FR-22, FR-26)**
+1. Admin taps the map → SPA calls `GET /api/assets/nearby?lat&lng&categoryId[&excludeId]` → PostGIS `ST_DWithin(location, point, 10)` on the same category, active only → warning list (never blocks).
+2. Save → `POST /api/assets` (multipart: fields + optional photo). Server validates fields, checks the point with `ST_Covers(ksa_boundary, point)`, sniffs the photo's real type and size, takes the next number from a DB sequence (`AST-000123`), stores the photo on the volume, returns the new asset.
+
+**Search / filter (FR-27…FR-30, FR-23)** — the SPA keeps filters in the URL. The list calls `GET /api/assets?q&categoryIds&statuses&from&to&page` (20 per page, newest first). The map calls `GET /api/assets/points?<same filters>` which returns only `[id, lat, lng, status, categoryId]` for every match (≈ 25 bytes/asset after compression), clustered in the browser. Same filters → same result set (Q40).
+
+**Every protected request (FR-02, FR-08)** — the auth cookie carries the user id and a *security stamp*. On each request the server reads the user row by primary key; if the user is inactive or the stamp changed (role change, deactivation, password reset) the cookie is rejected → 401, and the SPA returns to sign-in. Cost: one indexed lookup per request — trivial at 50 users.
+
+## 4. How each NFR is met
+| NFR | Design response | Verified by |
+|---|---|---|
+| NFR-01 Responsive | Layouts from the prototype (CSS logical properties, breakpoints 820/1100 px) | E2E at 390 px and 1366 px |
+| NFR-02 Browsers | Standard web platform only; no browser-specific APIs except optional camera capture | Manual pass on Chrome, Edge, Firefox, Safari (iOS) |
+| NFR-03 Capacity | Indexed tables, server-side paging, compact map payload; nothing loads "all rows with photos" | Seed 10,000 assets (T-27) |
+| NFR-04 Performance | GiST spatial index, pg_trgm GIN on search column, B-tree on filters, Brotli/Gzip compression, SPA code-splitting | Performance test T-27 with documented conditions |
+| NFR-05 Security | PBKDF2 password hashing (ASP.NET Core `PasswordHasher`), cookie `HttpOnly` + `Secure` + `SameSite=Strict`, antiforgery token on writes, role policies on every endpoint, server-side validation, EF parameterised queries, React output encoding + CSP header, file-signature sniffing + 5 MB limit + re-encoded file names, login rate limiting, generic sign-in error | Integration + security tests (TC set in Phase 05) |
+| NFR-06 Logging | Serilog structured logs: sign-in success/failure, access denied, validation of uploads, unhandled errors (no personal data beyond username) | Log assertions in integration tests |
+| NFR-07 Data protection | Only user name/username/role stored; soft-deactivation; photos behind authorised endpoint | Review + tests |
+| NFR-08 Cost | All components open source; OSM tiles for dev/test; Natural Earth boundary (public domain) | ADR-006, ADR-008 |
+| NFR-09 Backup | `scripts/backup` = `pg_dump` + copy of the photo volume; `scripts/restore` documented and tested once | T-28 |
+| NFR-10 Usability/a11y | Prototype components and states; shape + colour + text for status; labelled inputs, focus management | Accessibility checks in Phase 05 |
+| NFR-11 Maintainability | `docker compose up --build` (one command); CI runs every test on each push | README run guide; GitHub Actions |
+| NFR-12 Online only | No offline caching or sync | — |
+
+## 5. What is deliberately *not* in the architecture
+Microservices, message brokers, Redis/caching servers, a separate GIS server, server-side map clustering, SSO, background jobs, a CDN. Each was considered and rejected because no approved requirement needs it at this scale (see ADR "Options" sections). They remain possible later because the app is a standard ASP.NET Core + PostGIS system.
+
+## 6. Proposals (CR-01…05) — fit, not built
+None of the proposals changes this architecture. If approved they add endpoints (dashboard aggregates, viewport stats), one boundary table for regions, and front-end components. Estimates are in the [implementation plan §5](implementation-plan.md#5-optional-work-packages-for-proposals).

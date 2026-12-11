@@ -14,3 +14,4 @@
 | 2026-12-11 | 02 | Prototype v1.4: CR-04 dashboard analysis, CR-05 map layers, docs, visual QA | 1.25h | CRs await BO |
 | 2026-12-11 | 02 | Map panel redesign after participant review (overlapping controls) | 0.5h | |
 | 2026-12-11 | 02 | Legend and region-summary fixes after participant review | 0.5h | |
+| 2026-12-11 | 03 | Architecture, 11 ADRs, data model, API contract, implementation plan (30 tasks), test strategy, traceability T column, G3 pack | 2.0h | Submitted for G3 |
