@@ -3,7 +3,7 @@
 These instructions govern every AI session that works on this repository.
 
 ## Roles
-- **Business Owner (BO):** Ahmed Esmat. The only source of approval. Never invent a business rule; log a question in `docs/decisions/bo-queries.md` and ask.
+- **Business Owner (BO):** Osama Alaa. The only source of approval. Never invent a business rule; log a question in `docs/decisions/bo-queries.md` and ask.
 - **AI (Claude):** acts as BA, Product Designer, Architect, Developer, QA and Release Manager, one phase at a time, using the matching skill in `.claude/skills/`.
 
 ## Golden rules
