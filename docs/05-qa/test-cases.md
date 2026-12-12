@@ -135,7 +135,8 @@
 | TC-078 | Session lifetime (controlled clock): idle 8 h → 401; active use beyond 12 h after sign-in → 401 | NFR-05, A-04 | I | M |
 | TC-079 | CI supply-chain gates: secret scan clean, no High/Critical vulnerability in NuGet/npm/images, licence inventory contains only allowed licences (no ImageSharp-style paid licence without BO approval) | NFR-05, NFR-08, Q71 | A | H |
 | TC-080 | Online only: no service worker or offline cache is registered; when the network drops, screens show the error state with Retry | NFR-12 | E | M |
+| TC-081 | **Visual conformance:** every screen (AR and EN, 1366 px and 390 px, light) is captured and compared with the approved prototype screen; differences above the threshold are listed and either fixed or accepted by the design approver with a reason | NFR-10, ADR-014, DD-01…DD-18 | E | H |
 
 ## Coverage
 - 15/15 user stories and 33/33 FRs have ≥ 1 TC (see traceability matrix).
-- 80 test cases: **77 for system acceptance** (73 High, 4 Medium) and **3 optional** (TC-035, TC-037, TC-062 for OE-02, OE-01, OE-03; they never block acceptance). 75 automated (U/I/E/P/A), 5 manual-only (TC-035, TC-069, TC-071, TC-072, TC-073). TC-075…TC-080 added after the independent reviews (D-23). Every TC is closed by at least one task in the [implementation plan v2.1](../03-engineering/implementation-plan.md).
+- 81 test cases: **78 for system acceptance** (74 High, 4 Medium) and **3 optional** (TC-035, TC-037, TC-062 for OE-02, OE-01, OE-03; they never block acceptance). 76 automated (U/I/E/P/A), 5 manual-only (TC-035, TC-069, TC-071, TC-072, TC-073). TC-075…TC-080 added after the independent reviews (D-23). Every TC is closed by at least one task in the [implementation plan v2.1](../03-engineering/implementation-plan.md).

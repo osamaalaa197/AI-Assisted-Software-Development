@@ -17,9 +17,28 @@ for c in rows:
 T=sum(v[0] for v in tot.values());H=sum(v[1] for v in tot.values())
 n_oe=len(re.findall(r'^\| OE-\d\d \|',s,re.M))
 oe=sum(int(m) for m in re.findall(r'\| OE-\d\d \|[^\n]*\| (\d+) h \|',s))
-tab='| Slice | Tasks | Hours |\n|---|---|---|\n'+'\n'.join(f'| {k} | {v[0]} | {v[1]} h |' for k,v in sorted(tot.items(),key=lambda x:int(x[0][1:])))+f'\n| **Total (required)** | **{T}** | **{H} h ≈ {H/8:g} working days** |'+(f'\n| Optional enhancements (§6.1) | {n_oe} | {oe} h |' if oe else '')
-a=s.index('| Slice | Tasks | Hours |');b=s.index('\n\n',a)
-s=s[:a]+tab+s[b:]
+import math
+REV,FIX=0.15,0.15   # allowances, see §0 — calibrated after S1 and S4
+rowsS=[]
+for k,v in sorted(tot.items(),key=lambda x:int(x[0][1:])):
+    r=math.ceil(v[1]*REV); f=math.ceil(v[1]*FIX); rowsS.append((k,v[0],v[1],r,f,v[1]+r+f))
+tab='| Slice | Tasks | Build + own tests | Code review (15 %) | Fix & re-test (15 %) | Slice total |\n|---|---|---|---|---|---|\n'+'\n'.join(f'| {k} | {n} | {h} h | {r} h | {f} h | {t} h |' for k,n,h,r,f,t in rowsS)
+GT=sum(x[5] for x in rowsS)
+tab+=f'\n| **Total (required)** | **{T}** | **{H} h** | **{sum(x[3] for x in rowsS)} h** | **{sum(x[4] for x in rowsS)} h** | **{GT} h ≈ {GT/8:g} working days** |'+(f'\n| Optional enhancements (§6.1) | {n_oe} | {oe} h | | | {oe} h |' if oe else '')
+# critical path (longest chain of build hours through 'Depends on')
+dur={c[0]:int(c[6].split()[0]) for c in rows}; dep={c[0]:re.findall(r'T-\d\d',c[7]) if len(c)>7 else [] for c in rows}
+memo={}
+def lp(t):
+    if t not in memo:
+        best=max(((lp(d)[0],lp(d)[1]) for d in dep[t]),default=(0,[]))
+        memo[t]=(best[0]+dur[t],best[1]+[t])
+    return memo[t]
+cp=max((lp(t) for t in dur),key=lambda x:x[0])
+cpt=f'\n\n### 4.1 Critical path (generated)\nLongest chain of dependent tasks by build hours: **{" → ".join(cp[1])}** = **{cp[0]} h** of {H} h. Tasks off this chain can move without delaying v1.0; a delay on it delays the release one-for-one. With one developer the work is sequential anyway, so the critical path matters most for **ordering** (do these first in each slice) and for a second developer, who could take the off-path tasks.'
+a=s.index('| Slice | Tasks |');b=s.index('\n\n',a)
+if '### 4.1 Critical path' in s:
+    b=s.index('\n\n',s.index('### 4.1 Critical path')+30)
+s=s[:a]+tab+cpt+s[b:]
 fr={};nfr={};tcs=set()
 for c in rows:
     for n in ids(c[4],'FR'):fr.setdefault(n,[]).append(c[0])

@@ -2,16 +2,17 @@
 **Requirements:** — (NFR-01…NFR-12) ([SRS](https://github.com/osamaalaa197/AI-Assisted-Software-Development/blob/main/docs/01-business-analysis/SRS.md)) · **User stories:** —
 **Why it exists:** Gives every cross-cutting task (solution set-up, CI, security hardening, backup, performance, accessibility, release) a parent so it traces to requirements. Adds no new function.
 **Screens:** (global) ([screen specs](https://github.com/osamaalaa197/AI-Assisted-Software-Development/blob/main/docs/02-product-design/screen-specs.md))
-**Test cases:** TC-065, TC-067, TC-069, TC-070, TC-071, TC-072, TC-073, TC-074, TC-079, TC-080 ([test cases](https://github.com/osamaalaa197/AI-Assisted-Software-Development/blob/main/docs/05-qa/test-cases.md))
+**Test cases:** TC-065, TC-067, TC-069, TC-070, TC-071, TC-072, TC-073, TC-074, TC-079, TC-080, TC-081 ([test cases](https://github.com/osamaalaa197/AI-Assisted-Software-Development/blob/main/docs/05-qa/test-cases.md))
 
 ## Tasks
-- [ ] T-01: Solution with Clean Architecture projects (Domain, Application, Infrastructure, Persistence.PostgreSql, Api) and test projects; architecture test (search: `T-01:` in issues)
+- [ ] T-01: Solution with 3 projects (Core, Infrastructure, Api) and test projects (Core.Tests, Infrastructure.Tests, Api.Tests); architecture test (search: `T-01:` in issues)
 - [ ] T-02: Docker Compose (app + PostGIS), multi-stage Dockerfile, configuration, health check; GitHub Actions CI (search: `T-02:` in issues)
 - [ ] T-35: Security CI & supply chain: `.env` never committed (`.gitignore` + secret scan with gitleaks), dependency and container-image vulnerability scan, Dependabot, licence inventory of all packages and tile/data sources (no paid item without BO approval) (search: `T-35:` in issues)
 - [ ] T-36: HTTPS run profile (Kestrel + local certificate on https://localhost:8443), secure-cookie check, short guide for opening it from a phone on the same network (search: `T-36:` in issues)
+- [ ] T-37: Front-end guardrails (ADR-014): ESLint feature boundaries and "no raw colours outside tokens", OpenAPI type generation, visual-baseline harness (Playwright screenshots of the approved prototype screens) (search: `T-37:` in issues)
 - [ ] T-29: Security hardening: headers + CSP, cookie flags, log review (search: `T-29:` in issues)
 - [ ] T-31: Backup/restore scripts and guide, tested once (search: `T-31:` in issues)
-- [ ] T-32: Full E2E regression (all G2 review scenarios), mobile 390 px (search: `T-32:` in issues)
+- [ ] T-32: Full E2E regression (all G2 review scenarios), mobile 390 px, visual comparison with the approved screens (search: `T-32:` in issues)
 - [ ] T-33: Accessibility + browser pass (search: `T-33:` in issues)
 - [ ] T-34: Release v1.0: run guide, release notes listing features, tag, GitHub Release (search: `T-34:` in issues)
 

@@ -5,8 +5,8 @@
 **Test cases:** TC-026, TC-027, TC-028, TC-029, TC-030, TC-031, TC-032, TC-034, TC-038, TC-066, TC-075, TC-077 ([test cases](https://github.com/osamaalaa197/AI-Assisted-Software-Development/blob/main/docs/05-qa/test-cases.md))
 
 ## Tasks
-- [ ] T-13: Domain: Asset, AssetNumber, AssetStatus, GeoPoint, text limits; Create/Edit use cases; ports `ISpatialService`, `IAssetNumberGenerator` (search: `T-13:` in issues)
-- [ ] T-14: Persistence: asset repository, number sequence, `IsInsideKsa` (PostGIS), search_text maintenance (search: `T-14:` in issues)
+- [ ] T-13: Core: Asset, AssetNumber, AssetStatus, GeoPoint, text limits; Create/Edit use cases; ports `ISpatialService`, `IAssetNumberGenerator` (search: `T-13:` in issues)
+- [ ] T-14: Infrastructure: asset mapping, number sequence, `IsInsideKsa` (PostGIS), search_text maintenance (search: `T-14:` in issues)
 - [ ] T-15: Photos: `IPhotoStore` (file system), signature + size check, thumbnail, authorised download (search: `T-15:` in issues)
 - [ ] T-16: Assets API: create, edit (number/date ignored), photo replace/remove (search: `T-16:` in issues)
 - [ ] T-17: Asset form UI: fields, counters, status tiles, photo picker, validation messages (search: `T-17:` in issues)

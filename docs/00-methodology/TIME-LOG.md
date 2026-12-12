@@ -18,3 +18,11 @@
 | 2026-12-11 | 03 | Scalability ADR-012; expanded ADR-004/005/007 comparisons | 0.75h | |
 | 2026-12-11 | 03 | Clean Architecture + DB independence ADRs, 74 test cases (test-first), plan v2.0 by feature slices, technical plan for BO, workflow/traceability chain update | 2.0h | Submitted for G3 |
 | 2026-12-11 | 00 | Six reviewer skills, review standard, workflow integration | 1.0h | |
+| 2026-12-11 | 00–03 | Independent reviews (4 reviewer agents, fresh context) on phases 01–03; fixes D-22…D-24 (ADR v1.1 set, 80 TCs, plan v2.1, prototype v1.4.3); GitHub templates, backlog generator | 1.5h | From commit times 21:35–22:58 UTC; agent run time not included |
+| 2026-12-11 | 03 | Gate review G3 (review-01) | 0.1h | Agent: ≈ 215 k tokens, 7 min; verdict FAIL (3 Blockers) |
+| 2026-12-12 | 00–01 | BO feedback analysis and response plan; roles and approvals corrected; requirement source types, optional enhancements, AC IDs, coverage and impact scripts | 0.5h | D-25…D-27 |
+| 2026-12-12 | 03 | Technology research with official sources (DB, map, .NET); ADR-002/003/004/006/008/011/012/013 revised, ADR-014/015 new | 0.5h | D-28 |
+| 2026-12-12 | 03 | Implementation plan v3.0: dependencies, critical path, review/fix allowances, estimation basis, tracking, AI cost | 0.25h | D-29 |
+
+## Note on these figures
+Durations are AI-assisted session time of the AI Lead (estimated from commit times where available). They do **not** include the participant's own reading and decision time outside the session. From Phase 04 each row carries the task id (`T-nn`) so plan vs actual can be computed per slice (implementation plan §7).

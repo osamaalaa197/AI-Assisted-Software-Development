@@ -29,7 +29,7 @@ GeoAssets needs two spatial rules (inside KSA, same-category assets within 10 m)
 
 ## Consequences
 + No licence decision when data or users grow. + Search and map stay indexed at 10–100× today's size.
-− **New technology for the team.** Mitigation, planned as tasks (implementation plan v3): a short PostgreSQL operations guide (connect, backup/restore with `pg_dump`, read a query plan), Docker so nobody installs PostgreSQL by hand, EF Core so most code is the same as with SQL Server. Learning time is budgeted, not hidden.
+− **New technology for the team.** Mitigation: Docker so nobody installs PostgreSQL by hand; EF Core so most code is the same as with SQL Server; the backup/restore guide (T-31) doubles as the team's operations guide. **No separate learning time is planned** — the AI Lead's decision (2026-12-12): the team's SQL experience is expected to transfer. Risk: first PostgreSQL tasks (T-03, T-14) may run over; this shows up in the S1/S4 calibration (plan §7).
 − Company DBAs may not support PostgreSQL in production → **asked as an open point at G3** (hosting is outside the current task, Q53).
 
 ## Verification
