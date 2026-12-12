@@ -1,0 +1,28 @@
+# Fails a PR when requirements lose test coverage or when generated files are stale
+# (LIFECYCLE.md §6). Uses only Python from the runner image; no secrets.
+name: traceability
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  traceability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Requirement coverage (AC, FR, rules, NFR)
+        run: python3 scripts/trace/check-coverage.py
+      - name: Regenerate plan coverage, backlog and matrix
+        run: |
+          python3 scripts/github/gen-plan-coverage.py
+          python3 scripts/github/gen-backlog.py
+          python3 scripts/github/gen-matrix.py > /dev/null
+      - name: Generated files must be committed
+        run: |
+          if ! git diff --quiet; then
+            echo "::error::Generated files are out of date. Run the generators (scripts/github/README.md) and commit."
+            git --no-pager diff --stat
+            exit 1
+          fi

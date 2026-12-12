@@ -45,6 +45,9 @@ Seven reviewer skills (six proposed by the participant + review-07 added after a
 **Rule:** a gate is not presented to the BO while any required review is missing or has an open Blocker.
 **Phases 01–03 were completed before these skills existed;** they are reviewed retroactively before G3 is presented (see DECISION-LOG D-21).
 
+## Work item lifecycle
+Statuses, Definition of Done, feature acceptance, bugs and reopening, test results and the single source of truth for each fact: **[LIFECYCLE.md](LIFECYCLE.md)**.
+
 ## Working loop inside each phase
 1. **Load** the phase skill and its inputs.
 2. **Plan** the deliverables (short checklist).

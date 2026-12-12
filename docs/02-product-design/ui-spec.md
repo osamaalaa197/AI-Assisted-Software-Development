@@ -2,7 +2,7 @@
 | Version | Date | Status |
 |---|---|---|
 | 1.4.3 | 2026-12-12 | 1.4.2 approved at G2 (D-16). **1.4.3 pending acceptance** — corrects tokens, contrast figures and plural rules after the Arabic UX review (D-24) |
-Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choice lists **why**.
+Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choice lists **why**. The reusable parts (tokens, components, patterns, rules for the AI) are in the **[design system](design-system/README.md)**; this document explains the screens and the decisions.
 
 ## 1. Design principles
 | # | Principle | Why |
