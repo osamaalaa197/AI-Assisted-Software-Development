@@ -1,5 +1,5 @@
 # GeoAssets — Solution Architecture
-**Version 2.0 · 2026-12-11 — submitted for Gate G3** (v2.0: Clean Architecture back-end, database independence, feature-by-feature delivery; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
+**Version 3.0 · 2026-12-12 — submitted for Gate G3** (v3.0: simplified Clean Architecture, sourced database and map comparison incl. Oracle and ArcGIS, front-end and repository/deployment ADRs; v2.0: Clean Architecture, feature-by-feature; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
 
 ## 1. Architecture drivers
 What actually shapes the design, taken from the approved requirements — not from preference.
@@ -34,26 +34,22 @@ flowchart LR
 ```mermaid
 flowchart TB
   subgraph Browser
-    R[React 19 + TypeScript<br/>Router · TanStack Query · i18next<br/>Leaflet + markercluster]
+    R[React 19 + TypeScript — feature folders + shared design system ADR-014<br/>Router · TanStack Query · i18next · Leaflet + markercluster]
   end
-  subgraph Server[ASP.NET Core 10 — Clean Architecture]
+  subgraph Server[ASP.NET Core 10 — simplified Clean Architecture ADR-003 v3.0]
     direction TB
-    API[GeoAssets.Api<br/>controllers · cookie auth · middleware · composition root]
-    APP[GeoAssets.Application<br/>use cases · validation · ports]
-    DOM[GeoAssets.Domain<br/>entities · value objects · rules]
-    INF[GeoAssets.Infrastructure<br/>photo store · hasher · clock]
-    PER[GeoAssets.Persistence.PostgreSql<br/>EF Core · PostGIS · pg_trgm · migrations]
-    API --> APP --> DOM
-    INF -.implements ports.-> APP
-    PER -.implements ports.-> APP
+    API[GeoAssets.Api<br/>endpoints per feature · cookie auth · middleware · serves the SPA]
+    CORE[GeoAssets.Core<br/>entities · rules · use cases · ports]
+    INF[GeoAssets.Infrastructure<br/>EF Core · PostGIS · pg_trgm · migrations · photo store · hasher · sessions]
+    API --> CORE
+    INF -.implements ports.-> CORE
     API --> INF
-    API --> PER
   end
   R -->|JSON /api/*| API
-  PER --> DB[(PostgreSQL + PostGIS)]
+  INF --> DB[(PostgreSQL + PostGIS)]
   INF --> V[(Photo volume)]
 ```
-**Clean Architecture (ADR-003 v2.0):** business rules live in Domain and Application and know nothing about the database, the web or the UI. Everything database-specific (spatial queries, Arabic search index, number sequence) sits in one project, `Persistence.PostgreSql`, behind interfaces — so the database can be replaced by adding another persistence project that passes the same contract tests (ADR-013). Inside Application, each use case has its own folder (vertical slice), which keeps features easy to find and lets us deliver them one by one.
+**Simplified Clean Architecture (ADR-003 v3.0):** business rules live in Core and know nothing about the database, the web or the UI. The few database-specific operations (inside-KSA and 10 m checks, Arabic search index, number sequence, admin-change lock) sit in Infrastructure behind named ports; what a database change would cost is listed area by area in ADR-013 v2.0. Repository and deployment topology: ADR-015.
 
 ## 3. Key flows
 **Register an asset (FR-09…FR-13, FR-21, FR-22, FR-26)**
@@ -74,7 +70,7 @@ flowchart TB
 | NFR-05 Security | PBKDF2 password hashing; server-side session table with revocation; cookie `HttpOnly` + `Secure` + `SameSite=Strict` over HTTPS; antiforgery token on writes; deny-by-default authorisation + role policies; validation table for every input; parameterised queries; no `dangerouslySetInnerHTML`/HTML-string popups + CSP from S0; photos decoded and re-encoded (metadata stripped, size and dimension limits); rate limiting per user and IP; generic sign-in error; supply-chain gates in CI (ADR-007/010/011 v1.1) | Integration + security tests (TC set in Phase 05) |
 | NFR-06 Logging | Serilog structured logs: sign-in success/failure, access denied, validation of uploads, unhandled errors (no personal data beyond username) | Log assertions in integration tests |
 | NFR-07 Data protection | Only user name/username/role stored; soft-deactivation; photos behind authorised endpoint | Review + tests |
-| NFR-08 Cost | All components open source; OSM tiles for dev/test; Natural Earth boundary (public domain) | ADR-006, ADR-008 |
+| NFR-08 Cost | All components open source; OSM tiles for dev/test; boundary dataset per Q73 (ADR-008 v1.1); production tile source per Q75 (ADR-006 v2.0) | ADR-006, ADR-008 |
 | NFR-09 Backup | `scripts/backup` = `pg_dump` + copy of the photo volume; `scripts/restore` documented and tested once | T-31, TC-069 |
 | NFR-10 Usability/a11y | Prototype components and states; shape + colour + text for status; labelled inputs, focus management | Accessibility checks in Phase 05 |
 | NFR-11 Maintainability | `docker compose up --build` (one command); CI runs every test on each push | README run guide; GitHub Actions |

@@ -1,5 +1,5 @@
 # ADR-006 — Map library, tiles and clustering
-**Status:** Proposed for G3 · **Drivers:** FR-21, FR-23–FR-25, NFR-04, NFR-08, Q20, Q22, Q25 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **v2.0 (2026-12-12)**: ArcGIS compared, map library vs GIS platform explained, tile costs and terms sourced (BO feedback 4.4) · **Evidence:** [technology research §2](../research/2026-12-12-technology-research.md) · **Drivers:** FR-21, FR-23–FR-25, NFR-04, NFR-08, Q20, Q22, Q25 · **Date:** 2026-12-11
 
 ## Context
 The map is the core of the product (FR-21–FR-25). Tiles must be free with good Saudi coverage (Q20, Q71); ~10,000 points must stay fast (NFR-03, NFR-04); clustering is left to the engineering choice (Q25).
@@ -10,6 +10,7 @@ The map is the core of the product (FR-21–FR-25). Tiles must be free with good
 | **A. Leaflet + leaflet.markercluster** | Proven in the approved prototype; light; clusters 10,000 points in the browser with chunked loading | Raster tiles only (fine here) |
 | B. MapLibre GL | Vector tiles, smooth zoom | Heavier; style authoring; more than we need |
 | C. Google Maps / Mapbox | Polished | Paid beyond free tiers, API keys, terms — conflicts with Q71 |
+| D. ArcGIS Maps SDK for JavaScript | Rich 2D/3D, analysis widgets, direct use of Esri layers; strong if the company runs ArcGIS Online/Enterprise | Proprietary terms; needs an ArcGIS Location Platform account + API key; basemaps free up to 2 M tiles/month then $0.15 per 1,000; larger bundle; capabilities GeoAssets does not need (Q19: no GIS integration required) |
 
 ## Options — clustering
 | Option | For | Against |
@@ -37,3 +38,19 @@ How this decision is proven in practice: TC-050–TC-053 (map behaviour and load
 - **Referrer-Policy `strict-origin-when-cross-origin`** and CSP `img-src 'self' https://tile.openstreetmap.org` so OSM receives the Referer it requires (BUG-P01 must not return) (RV-GIS-11, RV-SEC-15).
 - **CI and performance tests never call OSM:** E2E and T-30 use a local stub tile server (blank tiles), complying with the OSM tile usage policy (RV-GIS-11).
 - Leaflet, markercluster and fonts are **bundled/self-hosted** by Vite — no third-party CDN at runtime (RV-SEC-15).
+
+## v2.0 additions (2026-12-12)
+### Map library vs GIS platform
+A **GIS platform** (ArcGIS Online / Enterprise, GeoServer) stores, edits, analyses and publishes geographic data and services for many applications. A **map library** (Leaflet, MapLibre, or the ArcGIS SDK used only for display) draws a map inside one application. GeoAssets' GIS work is two rules (inside KSA, within 10 m) and both run in our database (ADR-004, ADR-008). Q19 says no existing GIS must be integrated, so no platform is needed now. If the company later wants GeoAssets data in ArcGIS, PostGIS tables can be added as a layer in ArcGIS Pro/Enterprise without changing the app.
+
+### Why Leaflet and not the ArcGIS Maps SDK
+The SDK's strengths (3D, analysis, Esri content) are not requirements; its costs are an account, key management, vendor terms and a larger bundle. Leaflet can still **display Esri basemaps** (through the free tier) if the company wants an SLA-backed basemap, so the choice does not lock ArcGIS content out.
+
+### Tiles: terms and real operating cost
+| Source | Cost | Terms that matter | Use |
+|---|---|---|---|
+| OpenStreetMap tile server | $0 | Attribution, valid Referer, stable User-Agent, no bulk/prefetch; **no SLA, access can be withdrawn** | Development, demo, tests use a local stub |
+| Esri basemaps (Location Platform) via Leaflet | $0 up to 2 M tiles/month, then $0.15 / 1,000 | Account + API key, Esri attribution | Production option (a) |
+| Commercial OSM-based provider | Plan-dependent | Provider terms | Production option (b) |
+| Self-hosted Saudi extract (PMTiles) | Server/storage only | ODbL attribution | Production option (c) |
+**Usage estimate:** 50 users × 20 map views/day × ~40 tiles × 22 days ≈ 0.9 M tiles/month → inside the Esri free tier. Estimate only; measured during the pilot. The production source is a **BO decision (Q75)** because any paid option needs approval (Q71).

@@ -1,5 +1,5 @@
 # ADR-011 — Run, build and CI
-**Status:** Proposed for G3 · **Drivers:** NFR-11, Q70, GitHub requirement of the assignment · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **Current version: v1.1** (body updated to match) · **Drivers:** NFR-11, Q70, GitHub requirement of the assignment · **Date:** 2026-12-11
 
 ## Context
 The hand-over must be runnable and testable by a reviewer with a few commands (Q70, NFR-11), and the assignment requires GitHub for project management and history.
@@ -11,7 +11,7 @@ The hand-over must be runnable and testable by a reviewer with a few commands (Q
 | B. Manual install of .NET, Node, PostgreSQL | No Docker | Many steps, version drift — fails "a few commands" |
 
 ## Decision
-**A.** `docker compose up --build` → app on `http://localhost:8080`. Developer mode: `docker compose up db` + `dotnet watch` + `npm run dev`. CI on every push: build, unit + integration tests (Testcontainers starts PostGIS), front-end tests, Docker image build; E2E on demand.
+**A.** `cp .env.example .env` → `docker compose up --build` → app on **`https://localhost:8443`** (HTTPS profile, v1.1; plain HTTP is not exposed). Developer mode: `docker compose up db` + `dotnet watch` + `npm run dev`. CI on every push: build, unit + integration tests (Testcontainers starts PostGIS), front-end tests, Docker image build; E2E on demand.
 
 ## Consequences
 + Hand-over and grading are reproducible. − First image build downloads dependencies (a few minutes).

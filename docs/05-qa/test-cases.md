@@ -128,7 +128,7 @@
 | TC-071 | Register an asset using keyboard only; contrast ≥ 4.5:1 on text | NFR-10 | M | M |
 | TC-072 | Smoke test on latest Chrome, Edge, Firefox, Safari (iOS) | NFR-02 | M | H |
 | TC-073 | Fresh machine: README run guide works with `docker compose up --build` | NFR-11 | M | H |
-| TC-074 | Dependency rule: Domain → nothing; Application → Domain; adapters → Application; only Api references all | ADR-003 | A | H |
+| TC-074 | Dependency rule: Core references no EF Core, Npgsql or ASP.NET assembly; Infrastructure does not reference Api; only Api references both | ADR-003 v3.0 | A | H |
 | TC-075 | Upload a JPEG with EXIF GPS, device make/model and timestamps → stored original and thumbnail contain **no** metadata; orientation preserved | NFR-07, ADR-010 | I | H |
 | TC-076 | No response (any endpoint, any role) contains password hash, security stamp, session ids, file paths or exception details; production errors are ProblemDetails with a code only | NFR-05, NFR-07 | I | H |
 | TC-077 | Input validation table (api-contract v1.1): invalid lat/lng (NaN, 91, -181, missing) → `INVALID_COORDINATE`; username with spaces/bidi characters, `q` > 100 chars, page 0, `from > to`, 51 category ids → `INVALID_VALUE`; `q` = `%`, `_`, `' OR 1=1 --` matched literally (no error, no extra rows) | NFR-05 | U, I | H |

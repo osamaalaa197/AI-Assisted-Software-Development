@@ -1,32 +1,43 @@
-# ADR-013 — Database independence
-**Status:** Proposed for G3 · **Requested by:** participant (2026-12-11) · **Drivers:** ADR-003 v2.0, ADR-004, ADR-012 · **Date:** 2026-12-11
+# ADR-013 — Database independence: what is portable and what is not
+**Status:** Proposed for G3 · **v2.0 (2026-12-12)** supersedes v1.x (separate persistence project per database + provider contract-test suite) · **Drivers:** ADR-003 v3.0, ADR-004 v2.0 · **Decided by:** Osama Alaa (AI Lead)
 
 ## Context
-PostgreSQL + PostGIS is the chosen database (ADR-004). The participant requires that it can be replaced (most likely by SQL Server) without rewriting the system. Plain CRUD is portable through EF Core; three things are **not** portable by nature: spatial queries (inside KSA, ≤ 10 m), Arabic partial search (trigram index), and the asset-number sequence.
-
-## Options
-| Option | For | Against |
-|---|---|---|
-| A. Use EF Core directly everywhere | Simple | Provider-specific SQL scattered; swap = hunt through the code |
-| **B. Ports in Application, one persistence project per database** | Everything DB-specific lives in one project; swap = add `Persistence.SqlServer`, change one config value | Two implementations to maintain *if* a second DB is ever added |
-| C. Lowest common denominator (no spatial/trigram features) | Portable | Loses the reasons we chose PostGIS; fails NFR-04 at scale |
+The company also runs SQL Server and Oracle, so a later move must stay possible. v1.x prepared for it with a second-provider structure and a contract suite **before any second database existed** — cost now for a benefit that may never come. The BO asked how independence is guaranteed *in practice* and what the "2–3 days" estimate was based on. Honest answer: it had no written basis. This version replaces it with a per-area analysis.
 
 ## Decision
-**B.**
-- Ports in `GeoAssets.Application/Abstractions`: repositories + `ISpatialService`, `IAssetSearch`, `IAssetNumberGenerator`, `IUnitOfWork`.
-- `GeoAssets.Persistence.PostgreSql` implements them (EF Core, PostGIS, pg_trgm, sequence). Its EF migrations live inside it.
-- The API selects the provider by configuration: `Database:Provider = PostgreSql` (only value implemented now).
-- **Provider contract tests:** one shared test suite (TC-036…TC-047, TC-054…TC-061) runs against the persistence project through Testcontainers. A future `Persistence.SqlServer` must pass the **same** suite before it can be used — this is what makes the swap safe, not just possible.
-- Domain types never expose EF or NetTopologySuite types; locations are a `GeoPoint(lat, lng)` value object.
+1. Plain CRUD goes through EF Core (portable by the provider).
+2. Everything that is **not** portable is isolated behind a small number of named points, listed below, all inside `GeoAssets.Infrastructure`.
+3. No second provider and no separate contract suite now. The **existing integration tests** (Infrastructure.Tests, Testcontainers) are the acceptance test for any future provider: a new provider is done when they pass unchanged.
 
-## What a swap to SQL Server would cost (estimate, not planned)
-New project with DbContext mapping, `geography` spatial queries, search via full-text or normalised LIKE, a SEQUENCE for numbers, its own migrations — ≈ 2–3 days, plus running the contract suite. Domain, Application, API and UI unchanged.
+## Area by area
+| Area | Today (PostgreSQL) | Isolated in | Portable? | What a move to SQL Server / Oracle needs |
+|---|---|---|---|---|
+| **Spatial queries** (inside KSA, within 10 m) | `ST_Covers` on subdivided boundary, `ST_DWithin` on `geography` | `ISpatialService` implementation (2 methods) | ❌ SQL differs | Rewrite 2 methods with `STIntersects`/`STDistance` (SQL Server) or `SDO_RELATE`/`SDO_WITHIN_DISTANCE` (Oracle); re-load the boundary in the new format; re-validate the 0 / 9.9 / 10.0 / 10.1 m fixtures |
+| **Arabic search** | Normalised `search_text` column filled by Core (`ArabicText`), `pg_trgm` index | `IAssetSearch` implementation | ✅ rules · ❌ index | Rules move unchanged (they are in Core). Replace the trigram index by a plain `LIKE` scan (or full-text); **measure** TC-060 again |
+| **Asset number** | Database `SEQUENCE` | EF mapping + 1 method | ✅ mostly | Both SQL Server and Oracle have sequences; change the mapping |
+| **Transactions & concurrency** | EF transactions; `pg_advisory_xact_lock` for "last active admin" (ADR-007) | `IAdminChangeLock` (1 method) | ⚠️ lock is DB-specific | `sp_getapplock` (SQL Server) / `DBMS_LOCK` (Oracle); re-run TC-017 concurrency test |
+| **Sessions table, Data Protection keys** | Ordinary tables | EF | ✅ | — |
+| **Migrations** | EF Core migrations for Npgsql | Infrastructure | ❌ per provider | Generate a new migration set for the new provider |
+| **Data migration** (existing data) | — | — | ❌ | Export/import script incl. geometry conversion (WKB/WKT) and sequence restart above the highest number (R-01) |
+| **Indexes & performance** | GiST (spatial), GIN (trigram), B-tree | Migrations | ❌ | Spatial index on the new type; re-run TC-053/TC-060 and tune |
+
+## Estimate for a move to SQL Server — basis
+| Work item | Hours |
+|---|---|
+| Provider switch, mapping review, new migration set | 3 |
+| `ISpatialService` rewrite + boundary re-load | 4 |
+| `IAssetSearch` without trigram + performance check | 2 |
+| Sequence and admin lock | 2 |
+| Run and fix Infrastructure.Tests + E2E | 4 |
+| Data migration script with geometry conversion, tested once | 6 |
+| Performance re-run (TC-053/060) and index tuning | 3 |
+| Run/backup scripts and guide for the new DB | 3 |
+| **Total** | **≈ 27 h ≈ 3.5 working days** |
+**Includes:** code, tests, one rehearsed data migration. **Excludes:** licences, provisioning the production server, DBA hardening, the production cut-over window, re-approval. Oracle: add ≈ 1 day because its EF Core spatial mapping is in preview (raw SQL likely). The estimate is a reasoned list, not experience-based; its accuracy is checked if a move ever happens.
 
 ## Consequences
-+ Swap is bounded, estimated and testable. − Slightly more abstraction code now.
++ The places that would change are named and counted (≈ 6 methods, migrations, one script). + No code written now for a database we don't use.
+− A move is **not** free; ≈ 3.5 days plus operations work, as listed.
 
 ## Verification
-How this decision is proven in practice: TC-074 (Domain/Application never reference EF Core or Npgsql); provider contract tests TC-036…TC-047 and TC-054…TC-061 run against `Persistence.PostgreSql` in CI.
-
-## Changes after independent review (v1.1 · 2026-12-12)
-The provider contract suite contains **only persistence-level tests** (integration tests of TC-038, TC-040–TC-048, TC-054–TC-061), not E2E/UI tests (TC-036, TC-037, TC-039 removed from it) (RV-GIS-14). It pins the semantics a second provider must reproduce: points on the boundary are inside; boundary edges are straight lines in lon/lat; distances on the ellipsoid; 10.0 m is inside the rule; the admin lock of ADR-007 v1.1; Arabic search equivalences of FR-28.
+Architecture test TC-074 (no provider types in Core); Infrastructure.Tests cover every row of the table above.

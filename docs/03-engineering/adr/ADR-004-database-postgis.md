@@ -1,28 +1,36 @@
-# ADR-004 — Database: PostgreSQL 17 + PostGIS (not SQL Server)
-**Status:** Proposed for G3 (v1.1 — comparison expanded at participant's request) · **Drivers:** FR-22, FR-23, FR-26, FR-27/28, NFR-04, NFR-08, Q19, Q71, ADR-012 (scalability) · **Date:** 2026-12-11
+# ADR-004 — Database: PostgreSQL 17 + PostGIS
+**Status:** Proposed for G3 · **v2.0 (2026-12-12)** — comparison now includes **Oracle** and the team's experience, every fact sourced · **Decided by:** Osama Alaa (AI Lead), 2026-12-12 · **AI recommendation was different** (SQL Server 2025) — both recorded below · **Drivers:** FR-22, FR-26, FR-27/28, NFR-03, NFR-04, NFR-08, Q19, Q71, ADR-012 · **Evidence:** [technology research](../research/2026-12-12-technology-research.md)
 
 ## Context
-The data is small today (10,000 assets) but must grow without a rewrite (ADR-012). The hard parts are spatial (≤ 10 m, inside KSA, assets in view) and **partial** Arabic search. No paid licence without BO approval (Q71). The participant knows SQL Server best.
+GeoAssets needs two spatial rules (inside KSA, same-category assets within 10 m), partial Arabic search, and room to grow (NFR-03: no hard upper limit). No paid item without BO approval (Q71). **The team works with .NET, React, Oracle and SQL Server; it has no PostgreSQL experience.** Estimated data: ≈ 10 MB at 10,000 assets, ≈ 100 MB at 100,000 (photos are files, ADR-010).
 
-## Options (comparison)
-| Criterion | PostgreSQL + PostGIS | SQL Server |
-|---|---|---|
-| Licence as the system grows | Free, **no edition limits** at any size | Express (free) in SQL Server 2025: 50 GB per database **but** max 1 socket / 4 cores and ≈ 1.4 GB buffer-pool memory per instance; beyond that → **Standard (paid per core)**. Developer edition is not allowed in production |
-| 10 m proximity & inside-KSA | `geography` + `ST_DWithin` for distance; boundary as planar `geometry` + `ST_Covers` (ADR-008 v1.1); GiST index | `geography` + `STDistance` / `STIntersects`, spatial index — **equivalent** |
-| Partial search `…name contains "اشار"…` (FR-27) | `pg_trgm` GIN index serves `%term%` | A B-tree index cannot serve a leading `%`; full-text search is word-based, not substring → scans as data grows |
-| Scaling the map past ~100k points | PostGIS builds vector tiles in SQL (`ST_AsMVT`) and clusters in SQL (`ST_ClusterDBSCAN`) | No built-in vector tiles; would need an extra tile server |
-| Future GIS integration (Q19) | Native data source for QGIS, GeoServer, ArcGIS | Supported by ArcGIS; fewer open-source GIS tools |
-| Read scaling | Streaming read replicas (free) | Readable secondaries need Enterprise (Always On) |
-| Team familiarity | Medium (SQL is standard; EF Core hides most differences) | **High** (SSMS installed) |
-| Container | `postgis/postgis` ~ 0.5 GB, small RAM | ~1.5 GB image, ≥ 2 GB RAM recommended |
+## Options
+| Criterion | PostgreSQL 17 + PostGIS | SQL Server 2025 | Oracle AI Database 26ai |
+|---|---|---|---|
+| Spatial rules FR-22 / FR-26 | ✅ `ST_Covers`, `ST_DWithin` on `geography`, GiST index; extra tools (`ST_Subdivide`, `ST_Project`, `ST_AsMVT`) | ✅ `geography`, spatial index used by `STDistance`/`STIntersects` | ✅ Oracle Spatial, included in all editions at no extra cost |
+| EF Core spatial mapping | ✅ Npgsql + NetTopologySuite (mature) | ✅ Microsoft, first-party | ⚠️ **preview** in Oracle EF Core 10 |
+| Partial search `%term%` | ✅ indexed by `pg_trgm` | Scan (no index for a leading `%`) — fine at 10k, grows linearly | Scan or Oracle Text |
+| Arabic rules of FR-28 | Application normaliser (no DB does them all) | same | same |
+| Free production option | ✅ no edition caps | ✅ Express 2025: 50 GB/database, ~1.4 GB buffer pool, 4 cores | ❌ Free edition: no support, **no security patches**; 2 GB RAM, 12 GB data |
+| Paid step when outgrown | none | Standard ≈ $1,973 per core (list) | SE2 $17,500 per socket (list) |
+| Team experience | ❌ none | ✅ | ✅ |
+| Operations tooling the team knows | psql / pgAdmin / pg_dump — **to learn** | SSMS, existing backups | Existing DBA practice |
 
 ## Decision
-**PostgreSQL 17 + PostGIS 3.5**, through EF Core + Npgsql + NetTopologySuite.
-The decisive reasons are the three that grow with the system: **no licence ceiling**, **indexed substring search** for Arabic, and **map scaling inside the database** (`ST_AsMVT`). For spatial rules alone, SQL Server would be equally good.
+**PostgreSQL 17 + PostGIS 3.5** through EF Core + Npgsql + NetTopologySuite.
+
+**Why (decision owner's reasons — Osama Alaa to confirm in his own words before G3):**
+1. **No licence ceiling at any size** — NFR-03 says there is no upper limit; Express's memory/CPU caps would force a paid edition at growth stage 2 (ADR-012), which needs BO approval (Q71).
+2. **Indexed substring search** (`pg_trgm`) keeps FR-27 fast as data grows, where SQL Server and Oracle scan.
+3. **GIS growth inside the database** (vector tiles `ST_AsMVT`, clustering) for stage 3 of ADR-012 without a separate tile server.
+4. The database-specific code is kept small and behind three ports (ADR-013 v2.0), so the choice can be reversed if the company later requires SQL Server or Oracle.
+
+**Why the AI recommended SQL Server instead:** team experience and first-party EF Core spatial support, with Express fitting today's data. That argument is valid; the decision accepts a **learning cost** in return for the four points above.
 
 ## Consequences
-+ No licence decision when the data or users grow (Q71). + Search and map stay fast at 10–100× today's size.
-− The participant learns psql/pgAdmin basics. A later move to SQL Server is designed in: everything database-specific sits in one persistence project behind interfaces, guarded by shared contract tests (ADR-003 v2.0, ADR-013).
++ No licence decision when data or users grow. + Search and map stay indexed at 10–100× today's size.
+− **New technology for the team.** Mitigation, planned as tasks (implementation plan v3): a short PostgreSQL operations guide (connect, backup/restore with `pg_dump`, read a query plan), Docker so nobody installs PostgreSQL by hand, EF Core so most code is the same as with SQL Server. Learning time is budgeted, not hidden.
+− Company DBAs may not support PostgreSQL in production → **asked as an open point at G3** (hosting is outside the current task, Q53).
 
 ## Verification
-How this decision is proven in practice: TC-038, TC-040–TC-045 (spatial rules on real PostGIS), TC-055/TC-056 (trigram search), TC-053/TC-060 (performance at 10,000, stretch 100,000 — T-30).
+TC-038, TC-040–TC-045 (spatial rules on real PostGIS), TC-055/TC-056 (search), TC-053/TC-060 (performance at 10,000 and 100,000 assets).
