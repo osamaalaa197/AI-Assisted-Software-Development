@@ -24,7 +24,7 @@ def tcs(txt):
 fe_tasks={f:[] for f in feats}
 for t in tasks:
     for f in re.findall(r'FEAT-\d\d',t[3]): fe_tasks[f].append(t)
-for f in glob.glob(OUT+'/*.md'): os.remove(f)
+before=set(glob.glob(OUT+'/*.md'))
 idx=[]
 for f,c in feats.items():
     ts=fe_tasks[f]; rel=max((REL[t[1]] for t in ts),key=ORDER.index) if ts else 'v1.0'
@@ -49,5 +49,7 @@ for t in tasks:
     open(f'{OUT}/{t[0]}.md','w',encoding='utf-8').write(body)
     idx.append(['task',t[0],f'{t[0]}: {t[2]}',rel,f'{t[0]}.md',t[1],' '.join(parents)])
 open(f'{OUT}/index.tsv','w',encoding='utf-8').write(''.join('\t'.join(r)+'\n' for r in idx))
+stale=sorted(before-{f'{OUT}/{r[4]}' for r in idx})
+if stale: print('Stale files (no longer in the plan, delete them):',stale)
 orph=[t[0] for t in tasks if not re.findall(r'FEAT-\d\d',t[3])]
 print(f"{len(feats)} features, {len(tasks)} tasks, {sum(int(t[6].split()[0]) for t in tasks)} h; tasks without parent: {orph or 'none'}")

@@ -19,3 +19,10 @@ python3 scripts/github/gen-matrix.py    # docs/05-qa/traceability-matrix.md tabl
 python3 scripts/github/link-matrix.py   # after create-backlog.sh: direct issue links from issue-map.tsv
 ```
 Coverage numbers in the plan and the matrix come from these scripts, never typed by hand (lesson from review finding RV-TR-02).
+
+## Checking coverage and change impact
+```
+python3 scripts/trace/check-coverage.py   # fails if an acceptance criterion, FR, business rule or NFR has no required test
+python3 scripts/trace/impact.py FR-26     # everything a change to FR-26 (or Qnn, C-nn, A-nn, R-nn, US-nn …) touches
+python3 scripts/github/gen-plan-coverage.py  # plan §4 totals and §5 coverage
+```

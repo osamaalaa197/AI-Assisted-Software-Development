@@ -1,7 +1,7 @@
 # Glossary
 | Version | Date | Status |
 |---|---|---|
-| 1.0 | 2026-12-11 | Approved at G1 (D-06) |
+| 1.0 | 2026-12-11 | Approved at G1 (D-06); content unchanged since approval; version header added 2026-12-12 |
 
 | Term (EN) | المصطلح | Definition |
 |---|---|---|

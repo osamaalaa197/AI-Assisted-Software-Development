@@ -83,6 +83,7 @@ while IFS=$'\t' read -r kind id title ms file slice parents; do
 done < "$DIR/index.tsv"
 
 echo "== Writing scripts/github/issue-map.tsv (ID -> issue number) for the traceability matrix"
+[ "${DRY_RUN:-0}" = 1 ] && { echo "DRY: issue-map.tsv not written"; exit 0; }
 : > "$(dirname "$DIR")/issue-map.tsv"
 for k in $(printf '%s\n' "${!NUM[@]}" | sort); do printf '%s\t%s\n' "$k" "${NUM[$k]}" >> "$(dirname "$DIR")/issue-map.tsv"; done
 echo "Done: $(wc -l < "$(dirname "$DIR")/issue-map.tsv") issues mapped. Commit scripts/github/issue-map.tsv."

@@ -1,11 +1,12 @@
 # GeoAssets — Software Requirements Specification (SRS)
 | Version | Status | Date | Approved by | Decision | Tag |
 |---|---|---|---|---|---|
-| 1.0 | **Approved (Gate G1)** | 2026-12-11 | Business Owner (verbal, reported by the participant; written confirmation requested with G3) | [D-06](../decisions/DECISION-LOG.md) (submission: D-04) | `phase-01-approved` |
+| 1.0 | **Approved (Gate G1)** | 2026-12-11 | Business Owner (verbal, reported by the AI Lead; written confirmation requested with G3) | [D-06](../decisions/DECISION-LOG.md) (submission: D-04) | `phase-01-approved` |
+| 1.0.1 | **Pending BO acceptance** | 2026-12-12 | — | D-23 (editorial changes listed in [approvals.md § G1](../decisions/approvals.md#g1)) | — |
 
 Approval evidence: [approvals.md § G1](../decisions/approvals.md#g1). Origin of every requirement: [§ 11 BRD → BR → FR/NFR → FEAT](#11-requirement-origin-brd--br--frnfr--feat).
 Sources: [BRD](source/BRD.md) · [BO answers Q1–Q72 & clarifications C-01–C-11](../decisions/bo-queries.md)
-**v1.0.1 (2026-12-12, editorial, D-23):** BR-07 and FEAT-00 added for traceability only (independent review RV-TR-04/06); no FR, NFR, priority or rule changed, so the G1 approval stands.
+**v1.0.1 (2026-12-12, editorial, D-23):** BR-07 and FEAT-00 added for traceability only (independent review RV-TR-04/06); no FR, NFR, priority or rule changed. The G1 approval covers v1.0; **v1.0.1 is pending the BO's acceptance** of these editorial changes.
 
 Change from v0.1: rewritten against the BO's answers (radius 10 m, dashboard for both roles, soft delete, username login, date-range filter, Arabic-insensitive search, JPG/PNG only, no manual coordinates).
 
@@ -62,7 +63,7 @@ Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archiv
 | FR-13 | Photo: at most one per asset, JPG or PNG, ≤ 5 MB; may be added, replaced or removed. | M | Q4, Q5 |
 | FR-14 | Admin can delete an asset after confirmation. Deletion is a **soft delete (archive)**: the asset disappears from lists, map, search and dashboard; no restore UI. | M | Q8, C-09 |
 | FR-15 | All users can open an asset's details: all fields, photo, location on a small map. | M | BRD |
-| FR-16 | On mobile, the photo picker may offer the device camera directly. | C | C-10 |
+| FR-16 | On mobile, the photo picker may offer the device camera directly. **Optional enhancement OE-02** (not part of system acceptance). | C | C-10 |
 
 ### 4.3 Categories
 | ID | Requirement | Pri | Source |
@@ -79,7 +80,7 @@ Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archiv
 ### 4.5 Interactive map
 | ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-21 | When adding or editing an asset, the admin sets the location **on the map** (click/tap, marker can be moved). A "use my location" (GPS) button is optional. Manual coordinate entry is not required. | M | Q21 |
+| FR-21 | When adding or editing an asset, the admin sets the location **on the map** (click/tap, marker can be moved). Manual coordinate entry is not required. A "use my location" (GPS) button is **optional enhancement OE-01** and is not part of this requirement's acceptance. | M | Q21 |
 | FR-22 | The location must lie inside the geographic boundaries of Saudi Arabia; otherwise saving is refused with a clear message. Validated on the server. | M | C-08 |
 | FR-23 | The map page shows all **active** assets matching the current search/filters; the map is centred on Saudi Arabia by default. | M | Q22 |
 | FR-24 | The three statuses are visually distinguishable on the map, with a legend; distinction must not rely on colour alone. | M | Q23, NFR-10 |
@@ -97,7 +98,7 @@ Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archiv
 ### 4.7 Dashboard
 | ID | Requirement | Pri | Source |
 |---|---|---|---|
-| FR-31 | Dashboard (all users) shows: total active assets, active assets per category, active assets per status. Data is current when the page is opened; no live refresh, no dashboard filters, no export. | M | Q32–Q37 |
+| FR-31 | Dashboard (all users) shows: total active assets, active assets per category, active assets per status. Data is current when the page is opened; no live refresh, no dashboard filters, no export. Opening the filtered asset list from a count (drill-down) is **optional enhancement OE-03**, not required. | M | Q32–Q37 |
 
 ### 4.8 Language & formatting
 | ID | Requirement | Pri | Source |
@@ -145,8 +146,9 @@ Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archiv
 | A-01 | Asset number format `AST-` + 6-digit sequence (e.g. `AST-000123`), as recommended in the BA question set. |
 | A-02 | "Inside Saudi Arabia" is checked against the official country boundary polygon (not just a rectangle), so points in neighbouring countries or the sea are rejected. |
 | A-03 | Default status on a new asset is pre-selected as "Good" but can be changed before saving. |
-| A-04 | Minimum password length 8 characters. Sessions expire after 8 hours of inactivity. |
+| A-04 | Minimum password length 8 characters. Sessions expire after 8 hours of inactivity (a 12-hour absolute limit is proposed in ADR-007 and asked as Q74). |
 | A-05 | Page size 20 items in the list. |
+| A-06 | Username: 3–50 characters; letters (any language), digits, `.`, `_`, `-`; no spaces. *(Added 2026-12-12: the rule appeared in the API contract without being listed as an assumption — gate review RV-GT-14. Pending BO.)* |
 
 ## 9. Out of scope (v1)
 Maintenance work orders (Q63) · notifications (Q64) · Excel import (Q65) · bulk operations (Q66) · external integrations / GIS (Q19, Q67) · SSO / Entra ID (Q48) · business audit log & change history (Q9, Q17, Q49) · restore UI for archived assets (Q8) · drawn-area search (Q26) · distance measuring tools (Q27) · dashboard filters & Excel/PDF export (Q35, Q36) · offline mode (Q54) · production hosting (Q52, Q53) · multiple photos (Q5) · manual coordinate entry (Q21).
@@ -192,3 +194,39 @@ Every requirement comes from a BRD statement or a BO answer. Nothing here was ad
 | 23 | — (BO answer only) | — | NFR-12 online only | FEAT-00 | Q54 |
 
 **Check:** FR-01…FR-33 each appear once in this table (FR-15 and FR-25 share row 6 by design); NFR-01…NFR-12 each appear; every FEAT-00…FEAT-12 appears; every BR-01…BR-07 appears. NFR rows marked "—" in the BR column are quality constraints set by BO answers, not business needs.
+
+## 12. Where each requirement comes from (source types)
+Added 2026-12-12 at the BO's request, to separate what the customer asked for from what the team assumed or decided.
+
+| Source type | Meaning | Who decides | Marked by | Changes need |
+|---|---|---|---|---|
+| **Customer requirement** | Stated in the BRD or in a BO answer | BO | BRD, `Qnn`, `C-nn` in the Source column | BO approval (change request) |
+| **Assumption** | The BRD and the answers are silent; the team proposed a value so work can continue | BO confirms or rejects | `A-nn` (§8) | BO answer |
+| **Design decision** | How the screen looks or behaves, inside what the customer asked for | AI Lead (delegated, G2) | `DD-nn` in the UI spec | Design review |
+| **Engineering decision** | How the system is built | AI Lead, shown to the BO at G3 | `ADR-nnn` | New ADR or ADR revision |
+| **Optional enhancement** | Something the BO called optional, or a proposal that is not required | BO decides if and when | `OE-nn` | Built only after all required work; **never part of system acceptance** |
+| **Future proposal** | New capability outside the current scope | BO | `CR-nn` (change-requests.md) | Separate approval; not in the current plan |
+
+### 12.1 Values that are *not* customer requirements
+| Item | Value used | Source type | Reference | Status |
+|---|---|---|---|---|
+| Asset number format | `AST-000001` | Assumption (the customer asked only for automatic, unique, not editable: Q1, Q2) | A-01 | Accepted at G1 unless the BO objects |
+| Session inactivity limit | 8 h | Assumption | A-04 | Accepted at G1 |
+| Session absolute limit | 12 h | Engineering decision | ADR-007, Q74 | **Asked** |
+| Password minimum | 8 characters | Assumption | A-04 | Accepted at G1 |
+| Username rule | 3–50 chars, letters/digits/`.` `_` `-` | Assumption | A-06 | **Pending BO** |
+| Page size | 20 per page | Assumption + design decision (Q41: "design and technical decision") | A-05 | Accepted at G1 |
+| Default status on a new asset | Good, pre-selected | Assumption | A-03 | Accepted at G1 |
+| Boundary dataset and sea tolerance | OSM boundary + 500 m | Engineering decision | ADR-008, Q73 | **Asked** |
+| Pagination vs infinite scroll, charts on the dashboard | Pagination; bars | Design decision (Q34, Q41) | ui-spec | — |
+| Photo size and types | 5 MB, JPG/PNG | **Customer** | Q4, Q5 | — |
+| Proximity radius | 10 m, fixed | **Customer** | Q28–Q31, C-01 | — |
+
+### 12.2 Optional enhancements (outside system acceptance)
+| ID | Enhancement | Why optional | In the plan | Tests |
+|---|---|---|---|---|
+| OE-01 | "Use my location" (GPS) button with accuracy display | Q21: GPS is optional | Optional package OE (plan §6) | TC-037 (optional) |
+| OE-02 | Take the photo with the phone camera | C-10: optional improvement; FR-16 is Could | Optional package OE | TC-035 (optional) |
+| OE-03 | Dashboard drill-down: a count opens the filtered asset list | Not asked (Q33–Q35); proposed as a design improvement | Optional package OE | TC-062 (optional) |
+
+Rule: an OE is built only after every required task of its release is done, and a failing or missing OE **never blocks** a feature or the system from being accepted. Earlier versions of the plan had OE-01…03 inside required tasks; corrected on 2026-12-12 (BO feedback, D-26).

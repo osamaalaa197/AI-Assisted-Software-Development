@@ -1,4 +1,4 @@
-# Screen Specifications (v1.0 — part of the G2 baseline · 2026-12-11 · Approved at G2, D-16)
+# Screen Specifications (v1.0 · 2026-12-11 · **written after G2 — not yet approved**, see [approvals.md](../decisions/approvals.md#g2))
 One section per screen: purpose, requirements, design rationale **with the alternatives considered**, and the five states every screen must handle. Visual tokens and components: [ui-spec.md](ui-spec.md). Requirement mapping: [screen-fr-matrix.md](screen-fr-matrix.md). Approved prototype: [approvals.md § G2](../decisions/approvals.md#g2).
 States: **Empty** (no data) · **Loading** · **Error** (server/network) · **Validation** (user input invalid) · **Success** (action completed).
 

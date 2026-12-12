@@ -37,7 +37,7 @@
 | TC-020 | Add with both names → saved; missing either → `REQUIRED` | US-10, FR-17 | I, E | H |
 | TC-021 | Duplicate name in the same language (EN any case; AR after normalisation) → `CATEGORY_NAME_TAKEN` | US-10, FR-17 | U, I | H |
 | TC-022 | Rename → its assets show the new name | US-10, FR-17 | I | H |
-| TC-023 | Delete category used by an active or an archived asset → `CATEGORY_IN_USE` with count | US-10, FR-18 | I | H |
+| TC-023 | Delete category used by an active or an archived asset → `CATEGORY_IN_USE` with count | US-10, FR-18, R-04 | I | H |
 | TC-024 | Delete unused category → removed | US-10, FR-18 | I | H |
 | TC-025 | Fresh installation → Street lights, Trees, Signboards exist (AR + EN) | US-10, FR-19 | I | H |
 
@@ -53,14 +53,14 @@
 | TC-032 | Edit name, category, status, location, notes → saved; number and registration date sent by client are ignored | US-06, FR-12 | I | H |
 | TC-033 | Status change → new status in list, map points and dashboard | US-06, FR-20 | I, E | H |
 | TC-034 | Replace photo; remove photo → details show new photo / "no photo" | US-06, FR-13 | I, E | H |
-| TC-035 | On a phone, photo field offers the camera | US-09, FR-16 | M | M |
+| TC-035 | **[Optional OE-02]** On a phone, photo field offers the camera | US-09, FR-16 | M | Optional |
 
 ## FEAT-07 Location & Saudi boundary
 | TC | Case | Trace | Lvl | Pri |
 |---|---|---|---|---|
 | TC-036 | Tap map → marker moves; drag marker → coordinates update | US-04, FR-21 | E | H |
-| TC-037 | "Use my location" (mocked geolocation): requests high accuracy, moves marker, shows accuracy ±N m; accuracy worse than 10 m → advice to drag the marker; permission denied → message | US-04, FR-21, ADR-008 | E | M |
-| TC-038 | **Boundary on the server**, sent directly to `POST` **and** `PUT /api/assets` (and `/nearby`), bypassing the UI. Accept: Riyadh 24.7136, 46.6753 · Jeddah 21.4858, 39.1925 · Dammam 26.4207, 50.0888 · Farasan island 16.7031, 42.1167 · dataset-derived points 50 m inside the border and a point **exactly on** a boundary vertex. Refuse `OUTSIDE_KSA`: Red Sea 21.0000, 38.5000 · Amman 31.9539, 35.9106 · Manama 26.2285, 50.5860 · Kuwait City 29.3759, 47.9774 · Dubai 25.2048, 55.2708 · dataset-derived point 50 m outside a land border · Riyadh with lat/lng **swapped** (46.6753, 24.7136). Coastal fixtures per the Q73 decision. | US-04, FR-22, A-02, ADR-008 | I | H |
+| TC-037 | **[Optional OE-01]** "Use my location" (mocked geolocation): requests high accuracy, moves marker, shows accuracy ±N m; accuracy worse than 10 m → advice to drag the marker; permission denied → message | US-04, FR-21, ADR-008 | E | Optional |
+| TC-038 | **Boundary on the server**, sent directly to `POST` **and** `PUT /api/assets` (and `/nearby`), bypassing the UI. Accept: Riyadh 24.7136, 46.6753 · Jeddah 21.4858, 39.1925 · Dammam 26.4207, 50.0888 · Farasan island 16.7031, 42.1167 · dataset-derived points 50 m inside the border and a point **exactly on** a boundary vertex. Refuse `OUTSIDE_KSA`: Red Sea 21.0000, 38.5000 · Amman 31.9539, 35.9106 · Manama 26.2285, 50.5860 · Kuwait City 29.3759, 47.9774 · Dubai 25.2048, 55.2708 · dataset-derived point 50 m outside a land border · Riyadh with lat/lng **swapped** (46.6753, 24.7136). Coastal fixtures per the Q73 decision. | US-04, FR-22, R-06, A-02, ADR-008 | I | H |
 | TC-039 | No location chosen → blocked with "select the location on the map" | US-04, FR-09 | E | H |
 
 ## FEAT-08 Proximity warning
@@ -108,7 +108,7 @@
 | TC | Case | Trace | Lvl | Pri |
 |---|---|---|---|---|
 | TC-061 | Total, per category and per status equal DB counts at load; archived excluded | US-14, FR-31 | I | H |
-| TC-062 | Selecting a count opens the assets list/map filtered accordingly | US-14, FR-31, DD-01 | E | M |
+| TC-062 | **[Optional OE-03]** Selecting a count opens the assets list/map filtered accordingly | US-14, FR-31, DD-01 | E | Optional |
 
 ## FEAT-12 Language & formatting
 | TC | Case | Trace | Lvl | Pri |
@@ -138,4 +138,4 @@
 
 ## Coverage
 - 15/15 user stories and 33/33 FRs have ≥ 1 TC (see traceability matrix).
-- 80 test cases: 73 High, 7 Medium. 75 automated (U/I/E/P/A), 5 manual-only (TC-035, TC-069, TC-071, TC-072, TC-073). TC-075…TC-080 added after the independent reviews (D-23). Every TC is closed by at least one task in the [implementation plan v2.1](../03-engineering/implementation-plan.md).
+- 80 test cases: **77 for system acceptance** (73 High, 4 Medium) and **3 optional** (TC-035, TC-037, TC-062 for OE-02, OE-01, OE-03; they never block acceptance). 75 automated (U/I/E/P/A), 5 manual-only (TC-035, TC-069, TC-071, TC-072, TC-073). TC-075…TC-080 added after the independent reviews (D-23). Every TC is closed by at least one task in the [implementation plan v2.1](../03-engineering/implementation-plan.md).

@@ -2,7 +2,7 @@
 | Version | Date | Status |
 |---|---|---|
 | 1.0 | 2026-12-11 | Approved at G1 (D-06) |
-| 1.0.1 | 2026-12-12 | Editorial: FEAT-00 added as the home of cross-cutting work (no scope change, D-23) |
+| 1.0.1 | 2026-12-12 | **Pending BO acceptance** — editorial: FEAT-00 added as the home of cross-cutting work (no scope change, D-23) |
 
 Features group requirements into deliverable units. Each feature becomes a GitHub issue, is designed in Phase 02, broken into tasks in Phase 03, verified by test cases in Phase 05 and listed in the release that ships it.
 

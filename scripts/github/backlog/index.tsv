@@ -29,8 +29,8 @@ task	T-13	T-13: Domain: Asset, AssetNumber, AssetStatus, GeoPoint, text limits; 
 task	T-14	T-14: Persistence: asset repository, number sequence, `IsInsideKsa` (PostGIS), search_text maintenance	v0.3	T-14.md	S4	FEAT-03 FEAT-07
 task	T-15	T-15: Photos: `IPhotoStore` (file system), signature + size check, thumbnail, authorised download	v0.3	T-15.md	S4	FEAT-03
 task	T-16	T-16: Assets API: create, edit (number/date ignored), photo replace/remove	v0.3	T-16.md	S4	FEAT-03
-task	T-17	T-17: Asset form UI: fields, counters, status tiles, photo picker + camera, validation messages	v0.3	T-17.md	S4	FEAT-03
-task	T-18	T-18: Map picker: tap/drag marker, GPS button, KSA feedback; E2E registration	v0.3	T-18.md	S4	FEAT-07
+task	T-17	T-17: Asset form UI: fields, counters, status tiles, photo picker, validation messages	v0.3	T-17.md	S4	FEAT-03
+task	T-18	T-18: Map picker: tap/drag marker, keyboard placement, KSA feedback; E2E registration	v0.3	T-18.md	S4	FEAT-07
 task	T-19	T-19: `FindNearby` (PostGIS `ST_DWithin`, same category, active, exclude self) + API	v0.3	T-19.md	S5	FEAT-08
 task	T-20	T-20: Proximity panel UI (list, highlight, warn-only) + E2E	v0.3	T-20.md	S5	FEAT-08
 task	T-21	T-21: Get-details and Archive use cases + API; number never reused	v0.3	T-21.md	S6	FEAT-05 FEAT-04
@@ -40,7 +40,7 @@ task	T-24	T-24: List UI: toolbar, status chips, date range, mobile filter sheet,
 task	T-25	T-25: Map points query (same filters, compact, compressed) + API	v0.4	T-25.md	S8	FEAT-09
 task	T-26	T-26: Map UI: Leaflet, clusters (worst status), status markers, legend, popup, list ↔ map sync + E2E	v0.4	T-26.md	S8	FEAT-09
 task	T-27	T-27: Dashboard query + API	v0.4	T-27.md	S9	FEAT-11
-task	T-28	T-28: Dashboard UI with drill-down + E2E; status change visible everywhere	v0.4	T-28.md	S9	FEAT-11
+task	T-28	T-28: Dashboard UI + E2E; status change visible everywhere	v0.4	T-28.md	S9	FEAT-11
 task	T-29	T-29: Security hardening: headers + CSP, cookie flags, log review	v1.0	T-29.md	S10	FEAT-00
 task	T-30	T-30: Seed 10,000 assets; performance test (+100,000 stretch); record conditions	v1.0	T-30.md	S10	FEAT-09 FEAT-10
 task	T-31	T-31: Backup/restore scripts and guide, tested once	v1.0	T-31.md	S10	FEAT-00

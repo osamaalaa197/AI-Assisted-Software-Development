@@ -1,7 +1,7 @@
 # User Flows
 | Version | Date | Status |
 |---|---|---|
-| 1.0 | 2026-12-11 | Approved at G2 (D-16) |
+| 1.0 | 2026-12-11 | Approved at G2 (D-16); content unchanged since approval; version header added 2026-12-12 |
 One flow per Must feature that involves more than a single screen. Alternate and error paths included.
 
 ## UF-01 Sign in (FEAT-01)
@@ -20,7 +20,7 @@ Why a generic error: does not reveal whether a username exists (NFR-05).
 ```mermaid
 flowchart TD
   A[Admin taps + Add asset] --> B[Form: name, category, status=Good, notes, photo]
-  B --> C[Tap map or 'Use my location']
+  B --> C[Tap map · optional OE-01: 'Use my location']
   C --> D{Inside KSA?}
   D -- no --> E[Inline error under map; marker red outline] --> C
   D -- yes --> F[Proximity check: same category, active, ≤10 m]

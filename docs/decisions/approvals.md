@@ -3,42 +3,54 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 
 **Evidence levels:** `Written` — BO message/e-mail/signed document stored in `docs/decisions/evidence/` · `Verbal` — given verbally, reported by the participant, written confirmation pending · `None`.
 
+## Who may approve
+| Gate | Approver | Delegation |
+|---|---|---|
+| G1 Business Analysis | Business Owner (the manager) | — |
+| G2 Product Design | Business Owner | **The BO delegated the approval of the prototype to the AI Lead (Osama Alaa).** Delegation given verbally; written confirmation requested |
+| G3 Engineering Plan | Business Owner | — |
+| G6 Release | Business Owner | — |
+
 ## G1
 | Item | Value |
 |---|---|
 | Gate | G1 — Business Analysis |
-| Approved artifact | [SRS v1.0](../01-business-analysis/SRS.md), user stories v1.0, feature catalogue v1.0, assumptions A-01…A-05 |
-| Commit / tag | `dceb21f` / `phase-01-approved` |
-| SRS file SHA-256 at tag | `7ec6e9f33f124de02c2a32798d2c20d1ce8434cf238b337bfcaa950c1c08a72b` |
-| Approved by | Business Owner |
-| Date | 2026-12-11 |
+| Approved artifacts | SRS v1.0, feature catalogue v1.0, user stories v1.0, glossary v1.0, assumptions A-01…A-05 |
+| Commit / tag | `dceb21f` / `phase-01-approved` (2026-12-11 14:56 UTC) |
+| Approved by | Business Owner — **verbal**, reported by the AI Lead. **Written confirmation of the approver and the date is requested** (see G3-review §7) |
 | Decision | D-06 (submission D-04) |
-| Evidence level | **Verbal** — reported by the participant (Osama Alaa) on 2026-12-11 |
-| Written evidence that does exist for this phase | The BO's written answers Q1–Q72 and C-01…C-11, reproduced verbatim in [bo-queries.md](bo-queries.md); the BO's note that answering the questions does **not** by itself approve the phase (C-11) |
-| Action | Written confirmation of G1 requested together with the G3 submission (see [G3-review.md §7](../03-engineering/G3-review.md)) |
+| Written evidence that exists for this phase | The BO's written answers Q1–Q72 and C-01…C-11 ([bo-queries.md](bo-queries.md)); C-11 says answering the questions is **not** an approval of the phase |
+
+**Changes after approval** (the current files are **not** identical to the approved ones):
+
+| File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
+|---|---|---|---|---|---|---|
+| SRS.md | `7ec6e9f33f12` | `4c0a7201af93` | Approval table at the top; §11 origin table BRD → BR → FR/NFR → FEAT; BR-07 added for the bilingual/multi-device requirements | Editorial (traceability). No FR, NFR, priority or rule changed | None on scope, design or plan | **Pending BO acceptance** |
+| features.md | `b12e6000dd20` | `3f9ea5e2fffe` | FEAT-00 "Platform foundation & non-functional quality" added as the parent of cross-cutting tasks; version header | Editorial (no new function) | Backlog gains one parent issue | **Pending BO acceptance** |
+| SRS.md (same file, 2026-12-12 evening) | | | §12 source types; GPS button, camera and drill-down marked **optional enhancements OE-01…03**; FR-16/21/31 wording notes; new assumption **A-06** (username rule) | **Classification correction** + new assumption (D-26) | Required plan −2 h (OE moved to §6.1); 3 TCs no longer part of acceptance | **Pending BO decision** |
+| user-stories.md | `309c5488c34b` | changed | Criteria numbered `AC-nn.k` and linked to TCs; OE-01/OE-02 marked optional | Editorial + classification (D-26, D-27) | None on scope | Pending BO acceptance |
+| glossary.md | `58403e8f7603` | changed | Version header only | Editorial | None | Pending BO acceptance |
 
 ## G2
 | Item | Value |
 |---|---|
 | Gate | G2 — Product Design |
-| Approved artifact | Personas, sitemap, user flows, UI spec, screen ↔ FR matrix, [screen specs](../02-product-design/screen-specs.md) and the **clickable prototype v1.4** (`docs/02-product-design/prototype/index.html`) |
-| Commit / tag | `ba710cc` / `phase-02-approved` |
-| Prototype SHA-256 at tag | `b963b5b0c24162ec41bf426ef73f82bb005b713fe325d92d0744071b1d9612f7` — **identical to the file in the repository today** (no prototype commits after the tag) |
-| Scope note | The approval covers the **baseline design**. Proposals CR-01…CR-05 shown in the prototype behind "Show proposals" are **not approved** (status Pending → treated as Deferred, see [change-requests.md](change-requests.md)) |
-| Approved by | Business Owner |
-| Date | 2026-12-11 |
+| Approved artifacts | Personas, sitemap, user flows, UI spec (DD-01…DD-18), screen ↔ FR matrix and the **clickable prototype v1.4.2**. `screen-specs.md` was **not** part of it: it was written after the approval (commit `a14e354`) |
+| Commit / tag | `ba710cc` / `phase-02-approved` (2026-12-11 19:31 UTC) |
+| Prototype SHA-256 approved | `b963b5b0c24162ec41bf426ef73f82bb005b713fe325d92d0744071b1d9612f7` |
+| Scope note | Covers the **baseline design only**. CR-01…CR-05, shown behind "Show proposals", are **not approved**: kept as future proposals, outside the current scope unless approved separately (BO direction, 2026-12-12) |
+| Approved by | **Osama Alaa (AI Lead), under delegation from the BO** — verbal delegation; written confirmation requested |
 | Decision | D-16 |
-| Evidence level | **Verbal** — reported by the participant on 2026-12-11 |
-| Action | Written confirmation of G2 requested together with the G3 submission |
 
-### G2 — post-approval correction (2026-12-12)
-| Item | Value |
-|---|---|
-| What changed | Prototype **v1.4.3**: defect fixes from the independent Arabic UX & accessibility review ([report](../reviews/phase-02/05-arabic-ux-2026-12-12.md)) — bidi isolation, focus kept on re-render, keyboard marker placement, border contrast, sheet focus trap, Arabic plurals, Arabic-Indic digits in search, Enter in dialogs, DD/MM/YYYY date fields, 44 px touch targets, labels, field errors, Riyadh time |
-| What did **not** change | Screens, flows, fields, rules, scope, CR status. No new feature |
-| New prototype SHA-256 | `c69343f5f8026ab2f5361fb68bae677b8e8a4048f73c38f9fbfcee3d16646dd8` |
-| Approved hash (G2) | `b963b5b0…12f7` stays recorded above as what the BO approved |
-| Decision | D-24 — classified as a defect correction; the BO is **informed** at G3 and may ask to review it |
+**Changes after approval:**
+
+| File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
+|---|---|---|---|---|---|---|
+| prototype/index.html | `b963b5b0c241` | `c69343f5f802` (full: `c69343f5f8026ab2f5361fb68bae677b8e8a4048f73c38f9fbfcee3d16646dd8`) | v1.4.3: Arabic UX & accessibility defect fixes (bidi, focus, keyboard map, contrast, plurals, digits, dates, touch targets, labels, field errors) | Defect correction (D-24) | No screen, flow or field changed | **Pending acceptance by the approver (AI Lead) and BO information** |
+| ui-spec.md | `7cc2937bea40` | `83f551ffbb14` | Tokens and contrast figures corrected to the real prototype values; mobile tab bar text matched to the prototype; §13 Arabic/accessibility rules | Correction | Developers build from correct values | Pending |
+| screen-fr-matrix.md | `e9655095389c` | `c83cf912e1f7` | FR-03 added to SCR-01; version header | Editorial | None | Pending |
+| personas.md, sitemap.md, user-flows.md | changed | changed | Version header only | Editorial | None | Pending |
+| screen-specs.md | — (did not exist) | new | Per-screen rationale, alternatives and states | **New document after approval** | Adds detail, no new scope | **Needs review and approval** |
 
 ## G3
 Pending — submitted with [G3-review.md](../03-engineering/G3-review.md). The BO's decision on G3 is requested **in writing** and will be stored in `docs/decisions/evidence/`.
