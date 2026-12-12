@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Methodology consistency (skills, workflow, instructions, links)
+        run: python3 scripts/trace/check-methodology.py
       - name: Requirement coverage (AC, FR, rules, NFR)
         run: python3 scripts/trace/check-coverage.py
       - name: Regenerate plan coverage, backlog and matrix

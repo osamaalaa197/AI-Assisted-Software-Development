@@ -1,8 +1,10 @@
 ---
 name: review-05-arabic-ux
-description: Use in GeoAssets product design and QA to review Arabic-first UX and accessibility — RTL/LTR, mixed-direction text, Arabic search, digits and dates, plurals, contrast, keyboard use and mobile usability — so Arabic is a complete experience, not translated labels.
+description: Use in product design and QA to review Arabic-first UX and accessibility — RTL/LTR, mixed-direction text, Arabic search, digits and dates, plurals, contrast, keyboard use and mobile usability — so Arabic is a complete experience, not translated labels.
 ---
 # Review 05 — Arabic UX & Accessibility Reviewer
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 **Priority:** High · **Runs in:** Phase 02 (prototype), 04 (each UI slice), 05 (before G5) · **Standard:** `docs/reviews/README.md`
 
 ## Purpose

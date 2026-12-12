@@ -1,8 +1,10 @@
 ---
 name: review-02-traceability
-description: Use at every GeoAssets gate and after any change to requirements, features, tasks, tests, bugs or releases — audits the chain BRD → BR/FR/NFR → FEAT → SCR/ADR → T → TC → result → BUG → release, checks that documents agree with each other (numbers, versions, dates, statuses) and that GitHub issues, PRs, commits and releases really carry the links.
+description: Use at every gate and after any change to requirements, features, tasks, tests, bugs or releases — audits the chain BRD → BR/FR/NFR → FEAT → SCR/ADR → T → TC → result → BUG → release, checks that documents agree with each other (numbers, versions, dates, statuses) and that GitHub issues, PRs, commits and releases really carry the links.
 ---
 # Review 02 — Requirements Traceability, Documentation Consistency & GitHub Traceability Auditor
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 *(v1.1: absorbs the proposed "Documentation Consistency Auditor" and "GitHub Traceability Auditor" to avoid three overlapping skills.)*
 **Priority:** Very high · **Runs in:** every phase · **Standard:** `docs/reviews/README.md`
 

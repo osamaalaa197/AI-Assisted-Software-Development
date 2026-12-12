@@ -1,8 +1,10 @@
 ---
 name: review-04-security
-description: Use in GeoAssets product design, engineering and QA for an independent security and privacy review of authentication, authorisation, sessions, input validation, file uploads, data exposure, secrets, logging and dependencies.
+description: Use in product design, engineering and QA for an independent security and privacy review of authentication, authorisation, sessions, input validation, file uploads, data exposure, secrets, logging and dependencies.
 ---
 # Review 04 — Security & Privacy Reviewer
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 **Priority:** High · **Runs in:** Phase 02 (design), 03 (engineering), 04 (per security-relevant slice), 05 (before G5) · **Standard:** `docs/reviews/README.md`
 
 ## Purpose

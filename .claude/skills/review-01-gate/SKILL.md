@@ -1,8 +1,10 @@
 ---
 name: review-01-gate
-description: Use before any GeoAssets gate (G1–G6) or when someone says a phase is "done" — independent Project Manager / Gate Reviewer that checks deliverables, decisions, time, risks and dependencies and recommends PASS / PASS WITH CONDITIONS / FAIL to the BO.
+description: Use before any gate (G1–G6) or when someone says a phase is "done" — independent Project Manager / Gate Reviewer that checks deliverables, decisions, time, risks and dependencies and recommends PASS / PASS WITH CONDITIONS / FAIL to the BO.
 ---
 # Review 01 — Project Manager & Gate Reviewer
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 **Priority:** Very high · **Runs in:** every phase, before every gate · **Standard:** `docs/reviews/README.md`
 
 ## Purpose
@@ -45,9 +47,14 @@ Stop a phase from moving on just because the AI says it is finished. The gate is
 | GR-10 | Risks and dependencies listed with owner and mitigation; next phase inputs ready |
 | GR-11 | Work committed; previous gate tagged; no uncommitted changes |
 | GR-12 | The gate pack (summary for the BO) states exactly what is asked of the BO |
+| GR-13 | Roles: CLAUDE.md / PROJECT-PROFILE name the BO and the AI Lead correctly; every approval names the approver and any delegation (QR-01) |
+| GR-14 | Every artefact labelled "approved" matches the approved commit/hash in approvals.md; every later change is listed there as pending (QR-02) |
+| GR-15 | Plan states estimation basis and unit, shows review and fix allowances and a generated critical path (QR-06) |
+| GR-16 | Every earlier FAIL of this phase is closed by a re-review report, not by the author's statement (QR-07) |
+| GR-17 | Review log complete for the phase (runs, verdicts, tokens, minutes) (QR-08) |
 
 ## Pass / Fail criteria
-- **FAIL** if any of GR-01, GR-02, GR-03, GR-05, GR-08 fails, or any Blocker is open in any review of the phase.
+- **FAIL** if any of GR-01, GR-02, GR-03, GR-05, GR-08, GR-13, GR-14, GR-16 fails, or any Blocker is open in any review of the phase.
 - **PASS WITH CONDITIONS** if only GR-04, GR-06, GR-07, GR-09, GR-10, GR-11, GR-12 have Major findings, each with owner and due point.
 - **PASS** otherwise.
 The verdict is a **recommendation**; the gate is passed only when the BO approves and it is recorded as `D-nn` + tag.

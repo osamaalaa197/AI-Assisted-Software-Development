@@ -1,5 +1,5 @@
 # Skills index
-Two kinds of skills guide the AI in this project. Every skill states **inputs, steps, outputs, a checklist and pass/fail (or exit) criteria**.
+Two kinds of skills guide the AI. They are **project-independent**: project specifics live in `docs/00-methodology/PROJECT-PROFILE.md`, rules learned from past findings in `QUALITY-RULES.md`. Every skill states **inputs, steps, outputs, a checklist and pass/fail (or exit) criteria**.
 
 ## Phase skills — how to do the work
 | Skill | Phase | Main outputs | Exit |
@@ -23,3 +23,13 @@ Standard (severity, verdicts, template, independence): [docs/reviews/README.md](
 | [review-05-arabic-ux](review-05-arabic-ux/SKILL.md) | High | RTL/LTR, mixed text, digits, dates, plurals, search, a11y, mobile | AR-01…15 | Core flow broken in Arabic or inaccessible | `05-arabic-ux-*.md` |
 | [review-06-release](review-06-release/SKILL.md) | High | Clean install, config, DB, backup, evidence, notes | RR-01…13 | Doesn't run from scratch, no backup, open Critical/Major | `06-release-*.md` |
 | [review-07-ai-output](review-07-ai-output/SKILL.md) | Very high | Each AI output vs acceptance criteria and evidence | AI-01…10 | Invented scope, false reference, wrong number, missing/failing tests | PR comment or `07-ai-output-*.md` |
+
+## Reusing the method on another project
+| Reuse as is | Rewrite | Keep only if the domain applies |
+|---|---|---|
+| Phase skills 01–06, review-01, 02, 06, 07; `docs/00-methodology/` (WORKFLOW, LIFECYCLE, TRACEABILITY, QUALITY-RULES); `docs/reviews/README.md`; `scripts/trace/*`, `scripts/github/*`; `.github/` templates and workflow | `PROJECT-PROFILE.md`, the project part of `CLAUDE.md`, the risk-area list | review-03 (geographic data), review-04 (any system with users — usually yes), review-05 (Arabic or RTL UI) |
+`scripts/trace/check-methodology.py` (also in CI) checks that skills, workflow and instructions stay consistent: names, required sections, links, every quality rule applied, roles defined.
+
+## Which reviews to run
+Not every review on every change: see WORKFLOW.md "Choosing reviews by risk". Each run is logged with its cost in `docs/reviews/review-log.md`.
+

@@ -1,8 +1,10 @@
 ---
 name: phase-06-release
-description: Use when packaging and delivering a GeoAssets release: run guide, release notes, tagged version and the final experience report (Phase 06).
+description: Use when packaging and delivering a release: run guide, release notes, tagged version and the final experience report (Phase 06).
 ---
 # Phase 06 — Release & Delivery
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 
 ## Steps
 1. **Clean-machine check**: clone fresh, follow README only, app runs with seed data. Fix any step that fails.

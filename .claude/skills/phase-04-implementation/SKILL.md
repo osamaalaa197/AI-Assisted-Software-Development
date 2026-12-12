@@ -1,8 +1,10 @@
 ---
 name: phase-04-implementation
-description: Use when writing GeoAssets code from the approved implementation plan, task by task with tests (Phase 04).
+description: Use when writing code from the approved implementation plan, task by task with tests (Phase 04).
 ---
 # Phase 04 — Implementation
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 
 ## Rules
 - Work **one task (`T-nn`) at a time**, in plan order, on a short-lived branch `feat/T-nn-<slug>`.
@@ -12,14 +14,17 @@ description: Use when writing GeoAssets code from the approved implementation pl
 - Validate all input on the server. Never trust the client.
 - No secrets in code; use `.env` with `.env.example`.
 - Keep functions small and names from the glossary.
+- **UI only from the design system** (`docs/02-product-design/design-system/`, `web/src/shared/ui`): no new colours, sizes or components without a design-system change request — QR-11.
+- Name every automated test with its TC id (`TC038_…`) so results reach the report (LIFECYCLE §5).
+- Statuses, Definition of Done, bugs and reopening follow `docs/00-methodology/LIFECYCLE.md`.
 
 ## Per-task loop
 1. Restate the task and its acceptance criteria.
 2. Implement + tests.
 3. Run lint and the test suite.
-4. AI code review pass (correctness, security, simplicity); fix findings.
+4. Self-check, then the independent review the risk rule requires (WORKFLOW "Choosing reviews by risk"); log the run in `docs/reviews/review-log.md`.
 5. Commit `feat(<area>): <summary> (T-nn, FR-nn)`; merge via PR.
-6. Tick the task in `implementation-plan.md`.
+6. Move the issue to Done on the Project board; log hours with the task id in TIME-LOG.md (the plan is not edited by hand).
 
 ## Definition of Done
 - [ ] Acceptance criteria covered by passing tests

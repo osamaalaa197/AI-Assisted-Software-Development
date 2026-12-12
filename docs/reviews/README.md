@@ -1,5 +1,5 @@
 # Independent Reviews — shared standard
-Used by the six reviewer skills in `.claude/skills/review-0N-*`. A review **checks and reports; it never fixes and never approves a gate**. Only the BO approves gates (CLAUDE.md).
+Used by the seven reviewer skills in `.claude/skills/review-0N-*`. A review **checks and reports; it never fixes and never approves a gate**. Gates are approved only by the approver named in `docs/decisions/approvals.md` (the BO, or the AI Lead where the BO delegated).
 
 ## Independence rules (all reviewers)
 1. Run in a **fresh context** (a new session or a sub-agent) that reads the repository files only — not the chat in which the work was produced. The author does not review its own work in the same context.
@@ -49,8 +49,11 @@ Scope: <files / features / gate>
 ```
 
 ## What happens to findings
-- Blocker / Major in a document → fix task in the current phase; re-review.
+- Blocker / Major in a document → fix in the current phase; **re-review in a fresh context, scoped to the findings, saved as a new report** (QR-07). The author's statement does not close a finding.
 - Blocker / Major in software → `BUG-nn` issue linked to FEAT and TC (Phase 04–06).
 - Needs a business decision → question to the BO (`bo-queries.md`).
 - Suggestion beyond scope → candidate CR (`change-requests.md`).
-The Gate Reviewer (review-01) checks that every Blocker/Major from the other reviews of that phase is closed or conditioned before recommending a gate.
+The Gate Reviewer (review-01) checks that every Blocker/Major from the other reviews of that phase is closed **by a re-review** or conditioned before recommending a gate.
+
+## Logging cost
+After each run add a row to [review-log.md](review-log.md) (tokens and minutes from the agent run summary).

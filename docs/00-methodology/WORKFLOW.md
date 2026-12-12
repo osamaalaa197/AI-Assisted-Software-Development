@@ -1,7 +1,7 @@
 # GeoAssets Delivery Workflow
 | Version | Date | Status |
 |---|---|---|
-| 1.2 | 2026-12-12 | Current (reviews matrix incl. review-07, D-22) |
+| 1.3 | 2026-12-12 | Current — risk-based review selection, re-review rule, review log, precedence (D-31) |
 
 A gated, six-phase lifecycle. Each phase has a skill that tells the AI exactly how to work, what to produce, and how to check its own output. A phase closes only when its **exit gate** passes.
 
@@ -39,11 +39,31 @@ Seven reviewer skills (six proposed by the participant + review-07 added after a
 | [review-04-security](../../.claude/skills/review-04-security/SKILL.md) | High | | ✔ | ✔ | ✔ S1, S3, S4 | ✔ | |
 | [review-05-arabic-ux](../../.claude/skills/review-05-arabic-ux/SKILL.md) | High | | ✔ | | ✔ each UI slice | ✔ | |
 | [review-06-release](../../.claude/skills/review-06-release/SKILL.md) | High | | | | ✔ each v0.n tag | ✔ G5 | ✔ G6 |
-| [review-07-ai-output](../../.claude/skills/review-07-ai-output/SKILL.md) | Very high | ✔ each document | ✔ each document | ✔ each document | ✔ **each task PR before merge** | ✔ each report | ✔ each document |
+| [review-07-ai-output](../../.claude/skills/review-07-ai-output/SKILL.md) | Very high | ✔ SRS + G1 pack | ✔ design pack | ✔ ADRs, plan, G3 pack | ✔ **by risk** (below) | ✔ test report | ✔ release notes |
 
 **Order at a gate:** domain reviews (02–06 as marked) → fixes / bugs / conditions → **review-01-gate last**, which reads the other reports → recommendation to the BO → BO decision recorded (`D-nn`) → tag.
 **Rule:** a gate is not presented to the BO while any required review is missing or has an open Blocker.
-**Phases 01–03 were completed before these skills existed;** they are reviewed retroactively before G3 is presented (see DECISION-LOG D-21).
+
+### Choosing reviews by risk (QR-08)
+Reviews cost time and tokens (measured: a gate review ≈ 215 k tokens, 7 min). They are chosen by what a change touches, not run on everything:
+| A change touches… | Required review | Otherwise |
+|---|---|---|
+| Business rules, roles/permissions, authentication, data model, migrations | review-07 + review-04 (security) | — |
+| Spatial rules or coordinates | review-07 + review-03 (GIS) | — |
+| Screens, text, language, accessibility | review-05 (Arabic UX) per UI slice | — |
+| Ordinary code following an existing pattern | AI Lead review + automated checks (tests, lint, architecture test, `traceability`) | review-07 on a sample: 1 PR in 3 |
+| Documents submitted for a gate | review-02 + review-07, then review-01 last | — |
+| Cost, licences, external services | review-07 + BO question (Q71) | — |
+Risk areas of the current project: PROJECT-PROFILE.md.
+
+### After a FAIL (QR-07)
+The author fixes, then a **re-review** runs in a fresh context, scoped to the findings of the failed report, and is saved as a new report. Findings are closed only by that re-review.
+
+### Review log (QR-08)
+Every run is added to [`docs/reviews/review-log.md`](../reviews/review-log.md): date, reviewer, scope, verdict, findings by severity, tokens and minutes. This is the data for "cost vs value" (BO feedback 9.5).
+**Phases 01–03 were completed before these skills existed;** they were reviewed retroactively on 2026-12-11 (all FAIL, fixed — D-23) and are re-reviewed before G3 is presented (QR-07).
+
+**Precedence and project specifics:** [QUALITY-RULES.md](QUALITY-RULES.md) (order of precedence, rules learned) · [PROJECT-PROFILE.md](PROJECT-PROFILE.md) (everything specific to this project).
 
 ## Work item lifecycle
 Statuses, Definition of Done, feature acceptance, bugs and reopening, test results and the single source of truth for each fact: **[LIFECYCLE.md](LIFECYCLE.md)**.

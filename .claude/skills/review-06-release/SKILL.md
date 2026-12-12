@@ -1,8 +1,10 @@
 ---
 name: review-06-release
-description: Use in GeoAssets QA and release (before G5 and G6, and before any vN.N tag) to verify the application runs from scratch on a clean machine with documented configuration, database, backup, release notes and evidence.
+description: Use in QA and release (before G5 and G6, and before any vN.N tag) to verify the application runs from scratch on a clean machine with documented configuration, database, backup, release notes and evidence.
 ---
 # Review 06 — Release Readiness Reviewer
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 **Priority:** High · **Runs in:** Phase 05 (before G5), Phase 06 (before G6), and before each release tag v0.n · **Standard:** `docs/reviews/README.md`
 
 ## Purpose

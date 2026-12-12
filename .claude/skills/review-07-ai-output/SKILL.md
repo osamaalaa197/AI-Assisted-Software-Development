@@ -1,8 +1,10 @@
 ---
 name: review-07-ai-output
-description: Use on every GeoAssets deliverable produced with AI — each task's PR, each document before it is committed as "done" — to check it independently against its acceptance criteria, test cases and evidence, and to catch invented requirements, unverified claims and fake references.
+description: Use on AI-produced deliverables selected by the risk rule in WORKFLOW.md ("Choosing reviews by risk") — gate documents, and PRs that touch rules, security, spatial logic or the data model, plus a sample of ordinary PRs — to check them independently against acceptance criteria, test cases and evidence.
 ---
 # Review 07 — AI Output Independent Reviewer
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 **Priority:** Very high · **Runs in:** every task (Phase 04, before merge) and every document deliverable (Phases 01–06, before it is marked done) · **Standard:** `docs/reviews/README.md`
 *(Added v1.0 after the participant's external review: "how do you make sure the AI did not review its own work and call it excellent?")*
 

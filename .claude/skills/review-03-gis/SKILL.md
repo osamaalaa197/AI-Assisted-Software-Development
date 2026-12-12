@@ -1,8 +1,10 @@
 ---
 name: review-03-gis
-description: Use in GeoAssets BA, engineering and QA when location, coordinates, spatial queries, the 10 m duplicate rule, the Saudi boundary, map data or tiles are specified, designed, implemented or tested.
+description: Use in BA, engineering and QA when location, coordinates, spatial queries, distance or boundary rules, map data or tiles are specified, designed, implemented or tested (project rules and areas: PROJECT-PROFILE.md).
 ---
 # Review 03 — GIS Domain Reviewer
+
+> **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 **Priority:** High · **Runs in:** Phase 01 (BA), 03 (engineering), 04 (spatial tasks), 05 (QA) · **Standard:** `docs/reviews/README.md`
 
 ## Purpose
