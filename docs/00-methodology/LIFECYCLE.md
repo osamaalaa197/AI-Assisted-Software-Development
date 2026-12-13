@@ -10,7 +10,7 @@ Project-independent rules; GeoAssets specifics are only the IDs used in examples
 | Scope: what a feature/task/test **is** | Documents in `docs/` (SRS, features, plan, test cases) | GitHub issue bodies (`gen-backlog.py`) |
 | **Status** of a task / feature / bug | **GitHub** issue state + Project board "Stage" field (created by `scripts/github/run-cycle.sh`) | Traceability matrix status column (`gen-matrix.py` from `issue-map.tsv` + GitHub) |
 | Test **results** | `docs/05-qa/results/<release>.csv` (CI-generated + manual rows) | Test report (`test-report.py`) and matrix "Result" column |
-| Actual hours | `TIME-LOG.md` | Plan-vs-actual table per slice |
+| Actual time | `TIME-LOG.md` §Build (per task: AI Lead minutes, agent minutes, send-backs, hand-fix minutes, tokens) | Plan-vs-actual table per slice (`build-time.py`) |
 
 ## 1. Statuses
 | Item | Statuses (GitHub Project field "Stage") | Who moves it | Rule |
@@ -39,7 +39,7 @@ A **required test** is any TC linked to a requirement or acceptance criterion th
 ## 2a. Definition of Done (details)
 **Task Done** when all hold: technical design written before the first commit · code merged through a PR · every TC listed for the task **passes in CI** (or, for a manual TC, has a recorded Pass with evidence) · architecture test and lint pass · review done as the risk rule requires (plan §8) · hours logged · matrix regenerated.
 
-**Feature Ready for acceptance** when all hold (checked by `test-report.py`): every task of the feature is Done · every **required** TC of the feature has result **Pass** in the current release results file (optional `OE` tests do not count) · no open **Critical/Major** bug linked to the feature · visual conformance (TC-081) has no unaccepted difference on its screens.
+**Feature Ready for acceptance** when all hold: every task of the feature is Done · every **required** TC of the feature has result **Pass** on the release build in the results file (checked by `test-report.py`; optional `OE` tests do not count) · no open **Critical/Major** bug linked to the feature (checked by hand in GitHub) · visual conformance (TC-081) has no unaccepted difference on its screens.
 
 **Feature Accepted** when the approver has reviewed it on the release build and said so in the feature issue (comment = evidence).
 
@@ -71,4 +71,4 @@ A release can have 100 % coverage and still be unproven if execution is below 10
 4. CI `traceability` job on every PR: `check-coverage.py`, then regenerate plan coverage, backlog and matrix and fail if `git diff` is not empty ("you changed a document but did not regenerate").
 
 ## 7. Progress against the plan
-Implementation plan §7 (pilot and calibration) and §7a: Project board for status; after each slice a plan-vs-actual table from `TIME-LOG.md` and a forecast to v1.0; variance > 20 % or a critical-path task blocked > 1 day is reported to the BO.
+Implementation plan §7 (measuring the estimate after approval) and §7a: Project board for status; after each slice a plan-vs-actual table (`build-time.py` from `TIME-LOG.md` §Build) and a forecast to v1.0; variance > 20 % or a critical-path task blocked > 1 day is reported to the BO.

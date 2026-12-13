@@ -7,6 +7,9 @@ rows = []
 for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):
     m = re.match(r'\| (\d{4}-\d\d-\d\d) \| ([^|]+) \|[^|]*\| ([\d.]+)h \|', l)
     if m: rows.append((m.group(2).strip(), float(m.group(3))))
+for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):   # build task log, minutes (plan v5.0)
+    m = re.match(r'\| \d{4}-\d\d-\d\d \| T-\d\d \| S\d+ \| (\d+) \|[^|]*\|[^|]*\| (\d+) \| (\d+) \|', l)
+    if m: rows.append(('04', (int(m.group(1)) + int(m.group(2)) + int(m.group(3))) / 60))
 tot = sum(h for _, h in rows); meth = sum(h for p, h in rows if p.startswith('00'))
 fix = 0.0
 for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):

@@ -16,7 +16,7 @@ while IFS='|' read -r name color desc; do
   run gh label create "$name" -R "$REPO" --color "$color" --description "$desc" --force >/dev/null
 done <<'L'
 feature|0E8A16|Feature FEAT-nn: deliverable unit of approved requirements
-task|1D76DB|Task T-nn: <= 4 h, design first, closes test cases
+task|1D76DB|Task T-nn: built by the AI agent, design note first, closes test cases
 bug|D73A4A|Bug BUG-nn: linked to FEAT and TC
 severity:critical|B60205|Blocks core use, security hole or data loss
 severity:major|D93F0B|Wrong behaviour without workaround
@@ -66,6 +66,10 @@ create(){ # kind id title milestone file slice parents
   printf '%s\n' "$body" > "$tmp"
   local labels="$kind"; [ -n "$slice" ] && labels="$labels,slice:$slice"
   if [ -n "$n" ]; then
+    # drop slice labels that no longer match (task ids were re-used by plan v4/v5)
+    for old in $(gh issue view "$n" -R "$REPO" --json labels --jq '.labels[].name' | grep '^slice:' || true); do
+      [ "$old" = "slice:$slice" ] || run gh issue edit "$n" -R "$REPO" --remove-label "$old" >/dev/null
+    done
     run gh issue edit "$n" -R "$REPO" --title "$title" --body-file "$tmp" --add-label "$labels" --milestone "$ms" >/dev/null
     rm -f "$tmp"; NUM[$id]=$n; echo "  updated: #$n $title"; return
   fi

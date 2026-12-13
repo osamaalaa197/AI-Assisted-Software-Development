@@ -38,7 +38,7 @@ Order agreed with the participant on 2026-12-11 (replaces the earlier order wher
 ## GitHub mapping
 | Concept | GitHub object |
 |---|---|
-| Release | Milestone `v0.n` per release (slices grouped: technical-plan §6, hours: implementation-plan §9) |
+| Release | Milestone `v0.n` per release (slices grouped: technical-plan §6, AI Lead time: implementation-plan §9) |
 | Feature | Issue labelled `feature`, title `FEAT-nn: …` |
 | Task | Issue labelled `task`, body "Part of FEAT-nn", linked to the feature |
 | Bug | Issue labelled `bug`, body "Affects FEAT-nn, found by TC-nnn" |
@@ -56,11 +56,11 @@ Every decision records its reason where it is made:
 The single end-to-end view is `docs/05-qa/traceability-matrix.md`: **BR → FR → FEAT → SCR → T → TC → result → BUG → release**. It is started in Phase 01, extended every phase, and checked at every gate.
 
 ## When is a feature complete? (business view)
-A feature is complete when **all** of the following hold (checked by the QA skill, not by the author):
+The rule is **LIFECYCLE §2** (one completion rule for task, feature, QA and release); this list only says what it means in traceability terms. A feature is complete when **all** of the following hold (checked by the QA skill, not by the author):
 1. Every acceptance criterion `AC-nn.k` of its user stories has ≥ 1 test case, and all those test cases **pass** (evidence recorded).
 2. Every business rule `R-nn` that touches its FRs has a passing **negative** test (the rule refused what it must refuse).
 3. Every required FR of the feature has a passing test; FRs marked *optional enhancement* (`OE-nn`) do not count.
-4. No open Blocker or Major bug is linked to the feature.
+4. No open Critical or Major bug is linked to the feature (severities as in the bug template; a bug closes only after its original re-test and the affected regression pass).
 5. The screens match the approved design (visual check against the prototype, see design system rules).
 
 `python3 scripts/trace/check-coverage.py` proves points 1–3 *on paper* (every item has a test); test **results** prove them in practice (Phase 05).

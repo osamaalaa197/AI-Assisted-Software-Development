@@ -11,7 +11,7 @@
 | RV-AR-30 | TC-071 Medium/manual only; TC-057 not E2E | TC-071 now M, E · H; TC-057 I, E |
 | RV-AI-12, RV-AI-13 | Pack wording on who proposed decisions; basis of the methodology share | G3-review.md v4.0 |
 | RV-GT-22, RV-GT-26, RV-GT-30 | Stale headers, share basis, review-log rows | Headers bumped with D-34; WORKFLOW QR-12 basis; review-log rows |
-| RV-AI-05, RV-GT-20 | Pack not on GitHub / CI not green | Commit `185f301` pushed; CI run 49121290158 green (`traceability`, `backlog-sync`) |
+| RV-AI-05, RV-GT-20 | Pack not on GitHub / CI not green | v3.1 pack pushed (`185f301`, CI run 49121290158 green). **Reopened for plan v5.0 (RV-GT-49): sending condition** — run `run-cycle.sh`, green CI on `main`, links in G3-review §6 |
 
 ## B. Verified only during implementation — tied to a task and a test
 | Finding | Severity | Task | Test that proves it closed |

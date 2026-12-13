@@ -102,7 +102,7 @@ flowchart LR
 | Claim | Status | Proof (source, or the task and TC that will measure it) |
 |---|---|---|
 | .NET 10 supported to Nov 2028; PostgreSQL/PostGIS free; GADM non-commercial only; OSM data ODbL | **Proven** (sources) | [technology research](research/2026-12-12-technology-research.md), ADR-008 v2.0 |
-| Map payload stays small after compression at 10,000 assets | **Expected** | T-13 measures the compressed size (TC-058); T-15 load time (TC-053) |
+| Map payload stays small after compression at 10,000 assets (≈ 250 KB, **estimate**) | **Expected** | TC-084 in T-13: ≤ 300 KB compressed, ≤ 1 s; T-15 load time (TC-053) |
 | Search ≤ 2 s and pages ≤ 3 s at 10,000 assets; still indexed at 100,000 | **Expected** | T-15 (TC-060, TC-053), query plans recorded |
 | Inside-KSA, 10 m proximity, concurrency, transactions behave correctly | **Expected → proven only on the real database** | Integration tests on PostGIS via Testcontainers: TC-038, TC-040–TC-045, TC-017, TC-082, TC-083. Isolated unit tests of rules do **not** prove these |
 | Boundary file is accurate enough at borders and coast | **Expected** | T-02 accuracy check against reference points (ADR-008 v2.0) |
@@ -110,5 +110,5 @@ flowchart LR
 | Moving to SQL Server costs ≈ 27 h | **Estimate** | ADR-013 v3.0 item list; proven only if the integration suite is run on SQL Server |
 | Changing the map library touches only the map module, including how points are loaded and drawn | **Expected** (no estimate claimed) | ADR-014 v2.0 |
 | Two or more app instances work behind a load balancer | **Expected (by design)** | ADR-012; proven only if a 2-instance run is added to T-15 |
-| The AI agent builds each task with the AI Lead only directing and reviewing, so the build takes 4–5 h of his time | **Estimate** (scenario target, D-35) | Implementation plan §0, §0b, §4; AI Lead minutes and agent run time measured separately with release v0.1 (§7) |
+| The AI agent builds each task with the AI Lead only directing and reviewing; AI Lead time ≈ 7 h (range 6–8 h) against a 4–5 h target | **Estimate** (D-35, D-36) | Implementation plan §0, §0b, §4; AI Lead minutes and agent run time measured separately with release v0.1 (§7) |
 

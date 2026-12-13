@@ -18,14 +18,15 @@ T=sum(v[0] for v in tot.values());H=sum(v[1] for v in tot.values())
 n_oe=len(re.findall(r'^\| OE-\d\d \|',s,re.M))
 oe=sum(int(m) for m in re.findall(r'\| OE-\d\d \|[^\n]*\| (\d+) min \|',s))
 import math
-FIX=0.10   # fix & re-test allowance, see §0 — checked by the v0.1 measurement (§7)
+FIX=0.20   # fix & re-test allowance, see §0 — this project's history; checked by the v0.1 measurement (§7)
 hm=lambda m: f'{m/60:.1f} h' if m>=60 else f'{m:g} min'
 rowsS=[]
 for k,v in sorted(tot.items(),key=lambda x:int(x[0][1:])):
     f=round(v[1]*FIX); rowsS.append((k,v[0],v[1],0,f,v[1]+f))
 tab=f'| Slice | Tasks | AI Lead time (incl. PR review) | Fix & re-test ({FIX:.0%}) | Slice total |\n|---|---|---|---|---|\n'+'\n'.join(f'| {k} | {n} | {h} min | {f} min | {t} min |' for k,n,h,r,f,t in rowsS)
-GT=sum(x[5] for x in rowsS)
-tab+=f'\n| **Total (required)** | **{T}** | **{hm(H)}** | **{sum(x[4] for x in rowsS)} min** | **{GT} min ≈ {GT/60:.1f} h** |'+(f'\n| Optional enhancements (§6.1) | {n_oe} | {oe} min | | {oe} min |' if oe else '')
+X=sum(int(m) for m in re.findall(r'^\| X-\d\d \|[^\n]*\| (\d+) min \|',s,re.M))
+GT=sum(x[5] for x in rowsS)+X
+tab+=f'\n| Outside the tasks (§0c) | | {X} min | | {X} min |\n| **Total (required)** | **{T}** | **{hm(H+X)}** | **{sum(x[4] for x in rowsS)} min** | **{GT} min ≈ {GT/60:.1f} h** (estimate; target 4–5 h) |'+(f'\n| Optional enhancements (§6.1) | {n_oe} | {oe} min | | {oe} min |' if oe else '')
 # critical path (longest chain of build hours through 'Depends on')
 dur={c[0]:int(c[6].split()[0]) for c in rows}; dep={c[0]:re.findall(r'T-\d\d',c[7]) if len(c)>7 else [] for c in rows}
 memo={}
@@ -41,7 +42,7 @@ cum=0;rel_rows=[]
 st={x[0]:x[5] for x in rowsS}
 for r,sl,what in RELS:
     cum=cum+sum(st.get(x,0) for x in sl); rel_rows.append(f'| {r} ({sl[0] if len(sl)==1 else sl[0]+"–"+sl[-1]}) | {what} | {cum} min |')
-REL_TAB='<!-- generated: release stopping points -->\n| Stop after | What the BO gets | Cumulative AI Lead time (incl. fix) |\n|---|---|---|\n'+'\n'.join(rel_rows)+'\n<!-- end generated -->'
+REL_TAB='<!-- generated: release stopping points -->\n| Stop after | What the BO gets | Cumulative AI Lead time in tasks (incl. fix; §0c activities come on top) |\n|---|---|---|\n'+'\n'.join(rel_rows)+'\n<!-- end generated -->'
 a=s.index('| Slice | Tasks |');b=s.index('\n\n',a)
 if '### 4.1 Critical path' in s:
     b=s.index('\n\n',s.index('### 4.1 Critical path')+30)

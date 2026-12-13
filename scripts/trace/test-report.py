@@ -48,14 +48,16 @@ print(f'# Test report — {a.release}\n\n| Feature | Required TCs | Executed | P
 notready=[]
 for f in feats:
     req=[k for k,v in tcs.items() if f in v['feats'] and not v['opt']]
-    ex=[k for k in req if rows.get(k,{}).get('result') in ('Pass','Fail','Blocked')]
-    ps=[k for k in req if rows.get(k,{}).get('result')=='Pass']
+    on=lambda k: rows.get(k,{}).get('commit')==a.commit   # only results on the build being reported count (LIFECYCLE §2)
+    ex=[k for k in req if on(k) and rows.get(k,{}).get('result') in ('Pass','Fail','Blocked')]
+    ps=[k for k in req if on(k) and rows.get(k,{}).get('result')=='Pass']
     ready=len(ps)==len(req)
     if not ready: notready.append((f,[k for k in req if k not in ps]))
     pct=lambda x,y:f'{100*x/y:.0f} %' if y else '—'
     print(f'| {f} | {len(req)} | {len(ex)} | {len(ps)} | {pct(len(ex),len(req))} | {pct(len(ps),len(ex))} | {"✅" if ready else "❌"} |')
 req_all=[k for k,v in tcs.items() if not v['opt']]
-print(f'\nRequired TCs: {len(req_all)} · executed {sum(rows.get(k,{}).get("result") in ("Pass","Fail","Blocked") for k in req_all)} · passed {sum(rows.get(k,{}).get("result")=="Pass" for k in req_all)} · results file: {path}')
+print(f'\nRequired TCs: {len(req_all)} · executed on {a.commit} {sum(rows.get(k,{}).get("commit")==a.commit and rows.get(k,{}).get("result") in ("Pass","Fail","Blocked") for k in req_all)} · passed {sum(rows.get(k,{}).get("commit")==a.commit and rows.get(k,{}).get("result")=="Pass" for k in req_all)} · results file: {path}')
+print('Checked by hand, not by this script: no open Critical/Major bug (GitHub issues labelled bug) and the visual comparison TC-081 accepted.')
 if notready:
     print('\nNot ready for acceptance:')
     for f,m in notready: print(f'- {f}: {len(m)} required TC(s) without a Pass — {", ".join(m[:8])}{" …" if len(m)>8 else ""}')

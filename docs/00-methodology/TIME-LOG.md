@@ -35,6 +35,13 @@
 | 2026-12-13 | 03 | Plan v4.0, ADR-003/004/006/007/008/013/014 revisions, architecture §8, data model, API contract, TC-082/083, Q73–Q76 decisions, G3 pack v4.0 | 2.0h | D-34 |
 | 2026-12-13 | 00 | LIFECYCLE v1.1, QR-13/14, risk-based review set, open-findings register, backlog close/sync scripts, run-cycle.sh | 1.0h | D-34 |
 | 2026-12-13 | 03 | Plan v5.0 (4–5 h scenario): AI Lead minutes per task, generators in minutes, G3 pack v5.0 | 0.5h | D-35 |
+| 2026-12-13 | 00 | Gate review of plan v5.0 (≈ 225,598 tokens, 10 min) and its fixes: honest re-costing, agent cost, task log and build-time.py, skills/templates/TC-074, completion rule in scripts, TC-084 (D-36) | 1.0h | D-36 |
+
+## Build (Phase 04–06) — one row per task, from S0
+Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio) and `time-share.py` (AI Lead minutes counted as phase 04). **Fix ratio** = (send-back review min + hand-fix min) ÷ AI Lead min; the plan allows 20 % (plan §0).
+
+| Date | Task | Slice | AI Lead min | Agent min | Send-backs | Send-back review min | Hand-fix min | Tokens | Notes |
+|---|---|---|---|---|---|---|---|---|---|
 
 ## Note on these figures
 - From Phase 04 (plan v5.0) each row is **AI Lead time**; the AI agent's run time for the same task is written in the Notes column (machine time, not added to the hours).

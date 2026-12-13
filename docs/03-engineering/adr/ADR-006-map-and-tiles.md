@@ -27,7 +27,7 @@ The map is the core of the product (FR-21–FR-25). Tiles must be free with good
 ## Decision
 Leaflet + client-side clustering; OSM standard tiles for development and the trial; an enterprise production tile source is outside the current scope.
 
-**Proven vs expected (BO feedback 3 §1):** the map payload (points as `[id, lat, lng, status, categoryId]`, gzip/brotli) is **expected** to stay small at 10,000 assets — **not measured yet**; T-13 measures the compressed size and T-15 the load time at 10,000 and 100,000 assets (TC-053, TC-058). Until then no size figure is claimed.
+**Proven vs expected (BO feedback 3 §1):** the map payload (points as `[id, lat, lng, status, categoryId]`, gzip/brotli) is **expected** to stay small at 10,000 assets — **not measured yet**; T-13 measures the compressed size against a 300 KB threshold (TC-084) and T-15 the load time at 10,000 and 100,000 assets (TC-053). Until then only the estimate above is given.
 
 ## Consequences
 + Same map code as the prototype. − A production tile decision remains open (recorded, not blocking).

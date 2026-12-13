@@ -1,7 +1,8 @@
 # Project profile — GeoAssets
 | Version | Date | Status |
 |---|---|---|
-| 1.0 | 2026-12-12 | Current (D-31) |
+| 1.0 | 2026-12-12 | Superseded (D-31) |
+| 1.1 | 2026-12-13 | Current — ADR versions of plan v5.0, build mode, risk-based reviewers (D-34–D-36) |
 
 The skills in `.claude/skills/` and the methodology files (WORKFLOW, LIFECYCLE, TRACEABILITY, QUALITY-RULES) are **project-independent**. Everything specific to this project is here. To reuse the method on another project: copy `.claude/skills/`, `docs/00-methodology/`, `docs/reviews/README.md`, `scripts/` and `.github/`, then rewrite **only this file** (and CLAUDE.md's project section).
 
@@ -18,10 +19,10 @@ The skills in `.claude/skills/` and the methodology files (WORKFLOW, LIFECYCLE, 
 | Product | GeoAssets — field asset inventory on a map, Arabic-first, web (desktop + mobile) |
 | Languages | Arabic (default, RTL) and English (LTR) |
 | Domain risks | Geographic correctness (boundary, distances, coordinates), Arabic text handling, role-based access, photo uploads |
-| Domain reviewers that apply | review-03-gis, review-04-security, review-05-arabic-ux (in addition to the generic 01, 02, 06, 07) |
+| Domain reviewers that apply | review-03-gis, review-04-security, review-05-arabic-ux, once each in Phases 04–06; review-01 + review-07 at G6 (WORKFLOW risk-based set) |
 
 ## Technology (ADRs)
-.NET 10 / ASP.NET Core (ADR-002), simplified Clean Architecture (ADR-003 v3.0), PostgreSQL 17 + PostGIS (ADR-004 v2.0), React 19 + TypeScript (ADR-005, ADR-014), Leaflet (ADR-006 v2.0), one repo / one app container + DB (ADR-001, ADR-015).
+.NET 10 / ASP.NET Core (ADR-002), one back-end project organised by feature (ADR-003 v4.0), ASP.NET Core Identity (ADR-007 v2.0), PostgreSQL 17 + PostGIS (ADR-004 v3.0), React 19 + TypeScript with screens converted from the prototype (ADR-005, ADR-014 v2.0), Leaflet (ADR-006 v2.1), boundary ADR-008 v2.0, one repo / one app container + DB (ADR-001, ADR-015). **Build mode (plan v5.0):** the AI agent builds each task; the AI Lead directs and reviews.
 Company context: teams work with .NET, React, Oracle, SQL Server.
 
 ## IDs used

@@ -1,7 +1,8 @@
 # Quality rules learned from reviews
 | Version | Date | Status |
 |---|---|---|
-| 1.1 | 2026-12-13 | Current — QR-12 added (D-32) |
+| 1.1 | 2026-12-13 | Superseded — QR-12 added (D-32) |
+| 1.2 | 2026-12-13 | Current — QR-13 (proven / expected / estimate), QR-14 (one completion rule) (D-34) |
 
 Each rule exists because a real problem happened on this project. Every skill applies the rules marked for it; review-01 checks them at each gate. New findings that reveal a **cause** (not just an instance) add a rule here.
 

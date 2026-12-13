@@ -12,7 +12,7 @@ feature	FEAT-10	FEAT-10: Search & filter (list + map)	v0.4	FEAT-10.md
 feature	FEAT-11	FEAT-11: Dashboard	v0.4	FEAT-11.md		
 feature	FEAT-12	FEAT-12: Bilingual UI (AR/EN, RTL/LTR)	v0.1	FEAT-12.md		
 task	T-01	T-01: Platform: one API project with feature folders + one test project (Testcontainers PostGIS), architecture test; Docker Compose (app + PostGIS), multi-stage Dockerfile, health check, security headers incl. CSP; HTTPS certificates by `scripts/dev/setup` (mkcert incl. LAN IP + Data Protection certificate, ADR-007); CI: build, tests, traceability checks, gitleaks, dependency + image scan, Dependabot, licence list	v0.1	T-01.md	S0	FEAT-00
-task	T-02	T-02: Database: EF Core + NetTopologySuite, migrations (PostGIS, pg_trgm, number sequence), KSA boundary load from the pinned source (Q73), seed categories, Data Protection keys	v0.1	T-02.md	S0	FEAT-06 FEAT-07
+task	T-02	T-02: Database: EF Core + NetTopologySuite, migrations (PostGIS, pg_trgm, number sequence), KSA boundary load from the pinned source (Q73) **with the accuracy study** (reference points: cities, crossings with the 7 neighbours, islands, coast → mismatches recorded in `boundary_source.notes`), seed categories, Data Protection keys	v0.1	T-02.md	S0	FEAT-06 FEAT-07
 task	T-03	T-03: Web shell converted from the prototype: Vite + React + TS, layout, header/tab bar, tokens, AR/EN strings, RTL/LTR, digits rule, router, OpenAPI client generation; ESLint boundaries, "no raw colours", `react/no-danger`; visual baseline of the approved screens; axe in Playwright	v0.1	T-03.md	S0	FEAT-12 FEAT-00
 task	T-04	T-04: Sign-in with ASP.NET Core Identity: cookie, server-side session store (revoked on sign-out, deactivation, password change), 8 h idle / 12 h absolute, antiforgery, rate limit per username+IP, first admin, auth logs; role matrix test over every endpoint	v0.1	T-04.md	S1	FEAT-01
 task	T-05	T-05: Sign-in screens converted: sign-in page, session guard, sign-out, 401/403/404, role-based navigation + E2E	v0.1	T-05.md	S1	FEAT-01
@@ -23,9 +23,9 @@ task	T-09	T-09: Asset form converted: fields, counters, status tiles, photo pick
 task	T-10	T-10: Proximity end to end: `FindNearby` (`ST_DWithin`, same category, active, exclude self), API, panel (list, highlight, warn-only), E2E	v0.3	T-10.md	S5	FEAT-08
 task	T-11	T-11: Details and archive end to end: API, details page (fields, photo, mini map), delete dialog, number never reused, E2E	v0.3	T-11.md	S6	FEAT-05 FEAT-04
 task	T-12	T-12: Search end to end: `ArabicText` normaliser (all FR-28 rules), `IAssetSearch` (pg_trgm, filters, paging, order), API, list screen (toolbar, chips, date range, mobile filter sheet, URL state, paging, empty state), E2E	v0.4	T-12.md	S7	FEAT-10
-task	T-13	T-13: Map end to end: points query (same filters, compact), API, map screen (Leaflet, clusters with worst status, markers, legend, popup, list ↔ map sync), E2E; **measure the compressed payload**	v0.4	T-13.md	S8	FEAT-09
+task	T-13	T-13: Map end to end: points query (same filters, compact), API, map screen (Leaflet, clusters with worst status, markers, legend, popup, list ↔ map sync), E2E; **compressed payload measured**	v0.4	T-13.md	S8	FEAT-09
 task	T-14	T-14: Dashboard end to end: query, API, screen, status change visible everywhere, E2E	v0.4	T-14.md	S9	FEAT-11
 task	T-15	T-15: Performance: seed 10,000 assets (+100,000 stretch), measure search and map, record conditions	v1.0	T-15.md	S10	FEAT-09 FEAT-10
-task	T-16	T-16: Backup/restore script and guide, tested once	v1.0	T-16.md	S10	FEAT-00
-task	T-17	T-17: Full regression: all E2E, mobile 390 px, visual comparison with the approved screens, manual keyboard and browser pass	v1.0	T-17.md	S10	FEAT-00
-task	T-18	T-18: Release v1.0: run guide checked on a clean machine, release notes generated from issues, tag, GitHub Release	v1.0	T-18.md	S10	FEAT-00
+task	T-16	T-16: Backup/restore script and guide; restore run by the agent in CI-like containers, the AI Lead checks the restored data once	v1.0	T-16.md	S10	FEAT-00
+task	T-17	T-17: Full regression: all E2E on Chromium, Firefox and WebKit (Playwright projects) and at 390 px, visual comparison with the approved screens — automated; **manual:** one real phone (iOS Safari or Android Chrome) and a keyboard spot-check	v1.0	T-17.md	S10	FEAT-00
+task	T-18	T-18: Release v1.0: run guide checked on a clean machine (a fresh CI runner runs the three commands; the AI Lead repeats them once), release notes generated from issues, tag, GitHub Release	v1.0	T-18.md	S10	FEAT-00

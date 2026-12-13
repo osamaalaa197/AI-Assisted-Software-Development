@@ -1,5 +1,5 @@
 # API Contract
-**Version 1.1 · 2026-12-12 · Status: submitted for Gate G3** (1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
+**Version 1.2 · 2026-12-13 · Status: submitted for Gate G3** (1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
 
 Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing calls send header `X-XSRF-TOKEN`. The full machine-readable contract is generated as OpenAPI at `/openapi/v1.json` during implementation and must match this table.
 

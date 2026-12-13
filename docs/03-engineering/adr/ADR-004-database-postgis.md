@@ -29,7 +29,8 @@ GeoAssets needs two spatial rules (inside KSA, same-category assets within 10 m)
 | Running it | Docker image; same container in dev, test and CI | Docker image (Linux) available | Heavier image; Free edition limits |
 | Maintenance / skills | **New for the team**: backup, restore, upgrades to learn (guide in T-16) | Known | Known (DBA practice) |
 | Spatial + search fit | Best (indexed `%term%`, richest GIS) | Good (no index for `%term%`) | Good (EF spatial mapping in preview) |
-Sources and list prices: [technology research](../research/2026-12-12-technology-research.md). Existing company licences would remove the licence cost of SQL Server or Oracle, but only if the entity assigns one to this system — which is exactly the question of step 1, answered "no database imposed".
+Sources and list prices: [technology research](../research/2026-12-12-technology-research.md). **Existing company licences:** the company runs SQL Server and Oracle on other projects. Per the BO's guidance (2026-12-13), whether a licence is available is part of step 1 — does the entity require or provide a database? — and the answer for this system is "nothing imposed". **Assumption A-07:** no SQL Server/Oracle licence is assigned to this system; if one is, step 1 changes the choice and ADR-013 v3.0 lists the work.
+**Learning and operations cost (estimate):** ≈ 4 h for one team member to learn backup/restore, upgrades and monitoring with the T-16 guide (pg_dump/pg_restore, Docker image upgrade, `pg_stat_statements`); day-to-day schema work is EF Core migrations, the same as with SQL Server. Not in the build time; a team cost.
 
 ## Decision
 **PostgreSQL 17 + PostGIS 3.5** through EF Core + Npgsql + NetTopologySuite.

@@ -5,7 +5,7 @@
 **Test cases:** TC-025, TC-026, TC-027, TC-028, TC-029, TC-030, TC-031, TC-032, TC-034, TC-036, TC-038, TC-039, TC-066, TC-075, TC-082, TC-083 ([test cases](https://github.com/osamaalaa197/AI-Assisted-Software-Development/blob/main/docs/05-qa/test-cases.md))
 
 ## Tasks
-- [ ] T-02: Database: EF Core + NetTopologySuite, migrations (PostGIS, pg_trgm, number sequence), KSA boundary load from the pinned source (Q73), seed categories, Data Protection keys (search: `T-02:` in issues)
+- [ ] T-02: Database: EF Core + NetTopologySuite, migrations (PostGIS, pg_trgm, number sequence), KSA boundary load from the pinned source (Q73) **with the accuracy study** (reference points: cities, crossings with the 7 neighbours, islands, coast → mismatches recorded in `boundary_source.notes`), seed categories, Data Protection keys (search: `T-02:` in issues)
 - [ ] T-08: Assets API: rules (number, status, text limits), create/edit, KSA check in the server, photo store (signature, size, re-encode, thumbnail, authorised download), search text; real-database tests for KSA edges, concurrent numbering and photo+asset transaction (search: `T-08:` in issues)
 - [ ] T-09: Asset form converted: fields, counters, status tiles, photo picker, map picker (tap, drag, keyboard), KSA feedback, focus rules (RV-AR-28) + E2E registration (search: `T-09:` in issues)
 
