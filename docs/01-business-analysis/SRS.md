@@ -149,6 +149,7 @@ Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archiv
 | A-04 | Minimum password length 8 characters. Sessions expire after 8 hours of inactivity (a 12-hour absolute limit is proposed in ADR-007 and asked as Q74). |
 | A-05 | Page size 20 items in the list. |
 | A-06 | Username: 3–50 characters; letters (any language), digits, `.`, `_`, `-`; no spaces. *(Added 2026-12-12: the rule appeared in the API contract without being listed as an assumption — gate review RV-GT-14. Pending BO.)* |
+| A-07 | No SQL Server or Oracle licence is assigned to this system (Q76: no database imposed), so PostgreSQL + PostGIS is used (ADR-004 v3.0). *(Added 2026-12-13, D-36 — pending BO.)* |
 
 ## 9. Out of scope (v1)
 Maintenance work orders (Q63) · notifications (Q64) · Excel import (Q65) · bulk operations (Q66) · external integrations / GIS (Q19, Q67) · SSO / Entra ID (Q48) · business audit log & change history (Q9, Q17, Q49) · restore UI for archived assets (Q8) · drawn-area search (Q26) · distance measuring tools (Q27) · dashboard filters & Excel/PDF export (Q35, Q36) · offline mode (Q54) · production hosting (Q52, Q53) · multiple photos (Q5) · manual coordinate entry (Q21).

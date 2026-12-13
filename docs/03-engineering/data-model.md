@@ -7,6 +7,7 @@ Source: SRS §6–7 (R-01…R-07), ADR-004, ADR-008, ADR-009, ADR-010. Database:
 erDiagram
   USERS ||--o{ USER_SESSIONS : "has"
   CATEGORIES ||--o{ ASSETS : "classifies"
+  BOUNDARY_SOURCE ||--o{ KSA_BOUNDARY : "loads"
   USERS {
     int id PK
     text full_name
@@ -93,12 +94,13 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | version | xid (PostgreSQL `xmin`, mapped as EF Core concurrency token) | optimistic concurrency for edits — `409 CONFLICT` (TC-082, D-34) | — |
 | updated_at | timestamptz | technical; `created_by`/`updated_by` were **removed** (they linked users to actions, which SRS §6 does not include — RV-SEC-22) | Q9 |
 
-### user_sessions (ADR-007 v1.1)
+### user_sessions (ADR-007 v2.0)
 | Column | Type | Rules |
 |---|---|---|
-| id | uuid | PK, carried in the encrypted auth cookie |
+| id | uuid | PK, the only value carried in the auth cookie (session store key) |
+| ticket | bytea | serialised authentication ticket, protected with Data Protection (RV-SEC-32) |
 | user_id | int | FK → users |
-| created_at, last_seen_at | timestamptz | sliding 8 h inactivity (A-04) checked against `last_seen_at` |
+| created_at, last_seen_at | timestamptz | sliding 8 h inactivity (A-04) checked against `last_seen_at`, which the store updates on every request (at most once a minute — RV-SEC-34) |
 | expires_at | timestamptz | absolute 12 h after sign-in |
 | revoked_at | timestamptz null | set on sign-out; set for **all** sessions of a user on role change, deactivation or password set |
 
@@ -106,14 +108,16 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | Column | Type | Notes |
 |---|---|---|
 | id | smallint PK | |
-| name | text | e.g. "OSM relation 307584 (admin_level 2)" or the GASGI file name |
+| name | text | e.g. "OSM relation 307584 (admin_level 2) ∩ OSM land polygons" or the GASGI file name |
+| source_version | text | OSM relation version / land-polygon file date, or the GASGI edition (RV-GIS-26) |
+| extracted_at | timestamptz | when the source was extracted |
 | licence | text | e.g. ODbL 1.0 + attribution text |
 | files_sha256 | text | SHA-256 of every source file loaded |
-| notes | text | accuracy check result against the reference points (T-02) |
+| notes | text | result of the two-source check TC-085 (T-02): failing segments, if any |
 | loaded_at | timestamptz | |
 
 ### ksa_boundary (ADR-008 v1.1)
-`geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source (ADR-008 v2.0):** OSM country relation of Saudi Arabia, ODbL, used as published with no added tolerance; a GASGI file replaces it when provided. The migration records source, edition, date and SHA-256 in a `boundary_source` row.
+`geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source (ADR-008 v2.1):** OSM country relation of Saudi Arabia ∩ OSM land polygons (land only, as A-02), ODbL, no added tolerance; a GASGI file replaces it when provided. The migration records source, edition, date and SHA-256 in a `boundary_source` row.
 
 ### Coordinate rules (RV-GIS-06)
 Domain `GeoPoint(Latitude, Longitude)` → one mapper → NetTopologySuite `Point(x = Longitude, y = Latitude)`, SRID 4326 → SQL `ST_MakePoint(lng, lat)`. API JSON uses named `lat`/`lng`; the map payload array order is `[id, lat, lng, status, categoryId]`. No other code constructs points.

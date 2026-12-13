@@ -36,6 +36,7 @@
 | 2026-12-13 | 00 | LIFECYCLE v1.1, QR-13/14, risk-based review set, open-findings register, backlog close/sync scripts, run-cycle.sh | 1.0h | D-34 |
 | 2026-12-13 | 03 | Plan v5.0 (4–5 h scenario): AI Lead minutes per task, generators in minutes, G3 pack v5.0 | 0.5h | D-35 |
 | 2026-12-13 | 00 | Gate review of plan v5.0 (≈ 225,598 tokens, 10 min) and its fixes: honest re-costing, agent cost, task log and build-time.py, skills/templates/TC-074, completion rule in scripts, TC-084 (D-36) | 1.0h | D-36 |
+| 2026-12-13 | 00 | Scoped re-reviews of plan v5.0 + security and GIS delta reviews (≈ 231,996 tokens, 10 min) and their fixes: land-only boundary, TC-085, Identity settings, TC-072 in full, open-findings register (D-36) | 0.75h | D-36 |
 
 ## Build (Phase 04–06) — one row per task, from S0
 Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio) and `time-share.py` (AI Lead minutes counted as phase 04). **Fix ratio** = (send-back review min + hand-fix min) ÷ AI Lead min; the plan allows 20 % (plan §0).
@@ -44,5 +45,5 @@ Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio) and 
 |---|---|---|---|---|---|---|---|---|---|
 
 ## Note on these figures
-- From Phase 04 (plan v5.0) each row is **AI Lead time**; the AI agent's run time for the same task is written in the Notes column (machine time, not added to the hours).
+- From Phase 04 (plan v5.0) each row is **AI Lead time**; the AI agent's run time and tokens go in their own columns of the §Build table (machine cost, not added to the AI Lead's time).
 Durations are AI-assisted session time of the AI Lead (estimated from commit times where available). They do **not** include the participant's own reading and decision time outside the session. From Phase 04 each row carries the task id (`T-nn`) so plan vs actual can be computed per slice (implementation plan §7).

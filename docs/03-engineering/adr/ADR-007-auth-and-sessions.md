@@ -15,7 +15,7 @@ No. They answer two different questions:
 | CSRF | Must be handled: `SameSite=Strict` + antiforgery token on writes (built in) | Not affected (header is not sent automatically) |
 | Who uses the API | Our own SPA, same origin (ADR-001) | Best for mobile apps, third-party clients, many services/domains — **none in scope** (Q46 web only, Q67 no integrations) |
 | Sign-out | Server **revokes the session row** and clears the cookie; a copied cookie is refused afterwards (v1.1) | Client deletes token; server cannot "un-issue" it |
-| Scaling to several app instances | Ticket is self-contained and encrypted; all instances share the Data Protection key ring (stored in the DB) → any instance validates it; per-request user check is one primary-key read (**never cached** — a cache would break FR-08) | Stateless validation — the classic JWT advantage — but FR-08 removes it because we must look up the user anyway |
+| Scaling to several app instances | *(v1.x wording; v2.0: the cookie carries only the session key, the ticket lives in `user_sessions`)* Ticket is self-contained and encrypted; all instances share the Data Protection key ring (stored in the DB) → any instance validates it; per-request user check is one primary-key read (**never cached** — a cache would break FR-08) | Stateless validation — the classic JWT advantage — but FR-08 removes it because we must look up the user anyway |
 | Effort | Built into ASP.NET Core | Built in too, plus refresh/deny-list logic |
 
 ## Decision
@@ -30,7 +30,11 @@ No. They answer two different questions:
 | Cookie sign-in / sign-out | Identity `SignInManager` + cookie authentication | — |
 | **Server-side session** (sign-out ends the session on the server) | Cookie authentication `SessionStore` (`ITicketStore`) | A small store on the `user_sessions` table: create, read (checks revoked/expired/user active/stamp), renew, remove |
 | Revoke all sessions on role change, deactivation, password set | Security stamp update | Revoke the user's rows in `user_sessions` in the same transaction |
-| Lockout | Identity lockout **disabled** (would let an attacker lock an admin out, RV-SEC-29) | Rate limiting per username + IP (ASP.NET Core rate limiter) |
+| Lockout | Identity lockout **disabled** (would let an attacker lock an admin out, RV-SEC-29) | A **failure counter** of our own (a table or cache keyed on the **normalised** username + client IP, so letter case cannot bypass it — RV-SEC-31) giving 429 after 5 failures in 15 min; the ASP.NET Core rate limiter adds 20 requests per client per minute |
+
+**Identity settings that must be set, not left at their defaults (RV-SEC-33):** password rule = minimum 8 characters, no other complexity (A-04); `AllowedUserNameCharacters` = letters of any language, digits, `.`, `_`, `-` (A-06) — checked by our validator, Identity's ASCII list cleared; cookie `HttpOnly`, `Secure`, `SameSite=Strict`, no persistent cookie; `SecurityStampValidator` not relied on (the session store checks every request).
+**Session store details (RV-SEC-32, RV-SEC-34):** the cookie carries only the `user_sessions.id`; the serialised ticket is stored in `user_sessions.ticket` (bytea, protected with Data Protection). On **every** request the store reads the row, refuses it if revoked, expired, idle > 8 h or the user is inactive, and updates `last_seen_at` (at most once a minute to limit writes) — so an active user is never signed out at 8 h.
+**Client address (RV-SEC-35):** "client" = the remote IP after `ForwardedHeaders`, accepted **only from configured known proxies**; counters are kept in the database so several instances share them.
 **Why:** the security-critical parts (hashing, stamp, cookie protection) are maintained and reviewed by Microsoft instead of written by us; ≈ 5 h less hands-on work (plan §0a, v4.0 unit, **estimate**). Everything in the table "Changes after independent review" below still applies and is still tested by the same TCs.
 
 ### Session lifetime — engineering decision (Q74)

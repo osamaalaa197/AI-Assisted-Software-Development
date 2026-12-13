@@ -110,5 +110,5 @@ flowchart LR
 | Moving to SQL Server costs ≈ 27 h | **Estimate** | ADR-013 v3.0 item list; proven only if the integration suite is run on SQL Server |
 | Changing the map library touches only the map module, including how points are loaded and drawn | **Expected** (no estimate claimed) | ADR-014 v2.0 |
 | Two or more app instances work behind a load balancer | **Expected (by design)** | ADR-012; proven only if a 2-instance run is added to T-15 |
-| The AI agent builds each task with the AI Lead only directing and reviewing; AI Lead time ≈ 7 h (range 6–8 h) against a 4–5 h target | **Estimate** (D-35, D-36) | Implementation plan §0, §0b, §4; AI Lead minutes and agent run time measured separately with release v0.1 (§7) |
+| The AI agent builds each task with the AI Lead only directing and reviewing; AI Lead time ≈ 7.7 h (range 6.5–9 h) against a 4–5 h target | **Estimate** (D-35, D-36) | Implementation plan §0, §0b, §4; AI Lead minutes and agent run time measured separately with release v0.1 (§7) |
 

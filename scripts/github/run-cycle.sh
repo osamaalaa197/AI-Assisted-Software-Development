@@ -82,12 +82,13 @@ if [ "$SYNC" = fail ]; then
   fi
 
   step "9. Re-test: re-run backlog-sync on main"
-  gh run rerun "$RUN" -R "$REPO" >/dev/null; sleep 10; RUN2="$RUN"   # same run, next attempt
+  # the re-test is a new attempt of the same check, after the fix; the evidence records the commit that run checked out
+  gh run rerun "$RUN" -R "$REPO" >/dev/null; sleep 10; RUN2="$RUN"
   gh run watch "$RUN2" -R "$REPO" --exit-status >/dev/null && RES=pass || RES=fail
   RUN2_URL="https://github.com/$REPO/actions/runs/$RUN2"; echo "  re-test: $RES ($RUN2_URL)"
   if [ "$RES" = pass ]; then
     mkdir -p docs/05-qa/results
-    printf '%s\tBUG-01 #%s\tre-test\tPass\t%s\t%s\n' "$(date +%F)" "$BUG" "$(git rev-parse --short HEAD)" "$RUN2_URL" >> docs/05-qa/results/bug-retests.tsv
+    printf '%s\tBUG-01 #%s\tre-test\tPass\t%s\t%s\n' "$(date +%F)" "$BUG" "$(gh run view "$RUN2" -R "$REPO" --json headSha --jq '.headSha[0:7]')" "$RUN2_URL" >> docs/05-qa/results/bug-retests.tsv
     git add docs/05-qa/results/bug-retests.tsv && git commit -q -m "test: BUG-01 re-test passed (#$BUG)" && git push -q
     gh issue close "$BUG" -R "$REPO" --comment "Verified: original check re-run passed — $RUN2_URL. Regression: the same run's \`traceability\` job (coverage, generated files, approval hashes) passed." >/dev/null
     stage "$BUG_ITEM" Done; echo "  BUG-01 #$BUG closed with evidence"
