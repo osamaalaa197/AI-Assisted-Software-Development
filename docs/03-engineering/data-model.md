@@ -99,6 +99,16 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | expires_at | timestamptz | absolute 12 h after sign-in |
 | revoked_at | timestamptz null | set on sign-out; set for **all** sessions of a user on role change, deactivation or password set |
 
+### boundary_source (ADR-008, RV-GIS-18)
+| Column | Type | Notes |
+|---|---|---|
+| id | smallint PK | |
+| name | text | e.g. "OSM relation 307584 ∩ land polygons" or the official file name |
+| licence | text | e.g. ODbL 1.0 + attribution text |
+| files_sha256 | text | SHA-256 of every source file loaded |
+| sea_tolerance_m | int | 500 until Q73 is answered |
+| loaded_at | timestamptz | |
+
 ### ksa_boundary (ADR-008 v1.1)
 `geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source pending BO decision Q73** (proposed: OSM-derived country polygon, ODbL, + 500 m seaward tolerance; or an official boundary supplied by the authority). The migration records source, edition, date and SHA-256 in a `boundary_source` row.
 

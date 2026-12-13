@@ -13,6 +13,8 @@ Two spatial rules are approved: the location must lie inside Saudi Arabia, check
 
 **Dataset:** decided by the BO in **Q73**. Proposal until answered: an OpenStreetMap-derived KSA polygon (ODbL, attribution) with a **500 m** seaward tolerance; an official boundary file replaces it if the BO provides one. The dataset file and its SHA-256 are pinned in the migration so tests are repeatable. *(v1.0 named Natural Earth 1:10m; rejected in v1.1 because its coastline error is hundreds of metres — RV-GIS-03.)* Region boundaries (ADM1) only if CR-02/CR-04 are approved. **Only the server decides** inside/outside; the browser shows the server's answer (no client-side rectangle — v1.1).
 
+**Precise default until Q73 is answered (RV-GIS-17):** accepted area = `ST_Intersection(ksa_admin, ST_Buffer(ksa_land::geography, 500)::geometry)`, where `ksa_admin` is the OSM country boundary relation of Saudi Arabia (admin_level 2, which already reaches about 12 nautical miles out to sea and excludes neighbouring countries) and `ksa_land` is that relation clipped to the OSM coastline land polygons. Effect: points on land are inside; points at sea within 500 m of the Saudi coast are inside; anything outside the Saudi relation — including land of a neighbouring country — is outside, so the tolerance never crosses a land border. Both source files are pinned by SHA-256 in the migration and recorded in `boundary_source`.
+
 ## Options — proximity
 | Option | For | Against |
 |---|---|---|

@@ -24,7 +24,7 @@ Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing 
 | GET `/assets` | 👁 | list: `q, categoryIds[], statuses[], from, to, page` (20/page, newest first) → `{items,total,page}` | 200 | FR-27–FR-30 |
 | GET `/assets/points` | 👁 | same filters → `[[id,lat,lng,status,categoryId],…]` for the map | 200 | FR-23, FR-24 |
 | GET `/assets/{id}` | 👁 | full record | 200 · 404 (also for archived) | FR-15, FR-25 |
-| GET `/assets/nearby` | 🅰 | `lat,lng,categoryId,excludeId?` → `[{id,assetNumber,name,distanceM}]` | 200 · 422 `OUTSIDE_KSA` | FR-26 |
+| GET `/assets/nearby` | 🅰 | `lat,lng,categoryId?,excludeId?` → `{insideKsa, nearby:[{id,assetNumber,name,distanceM}]}`; without `categoryId` only `insideKsa` is answered, so the map gives inside-KSA feedback on the first tap (RV-GIS-19) | 200 · 400 `INVALID_COORDINATE` | FR-22, FR-26 |
 | POST `/assets` | 🅰 | multipart: `name,categoryId,status,lat,lng,notes?,photo?` | 201 · 400 field errors · 422 `OUTSIDE_KSA` | FR-09–FR-13, FR-20–FR-22 |
 | PUT `/assets/{id}` | 🅰 | same fields; `removePhoto?`; number & date ignored | 200 · 400 · 404 (also archived) · 422 `OUTSIDE_KSA` | FR-12, FR-13, FR-22 |
 | DELETE `/assets/{id}` | 🅰 | archive (soft delete) | 204 · 404 (also already archived) | FR-14 |

@@ -1,4 +1,4 @@
-feature	FEAT-00	FEAT-00: Platform foundation & non-functional quality	v1.0	FEAT-00.md		
+feature	FEAT-00	FEAT-00: Platform foundation & non-functional quality	v0.1	FEAT-00.md		
 feature	FEAT-01	FEAT-01: Authentication & sessions	v0.1	FEAT-01.md		
 feature	FEAT-02	FEAT-02: User management	v0.2	FEAT-02.md		
 feature	FEAT-03	FEAT-03: Asset registration & editing	v0.3	FEAT-03.md		
@@ -7,17 +7,17 @@ feature	FEAT-05	FEAT-05: Asset details	v0.3	FEAT-05.md
 feature	FEAT-06	FEAT-06: Category management	v0.2	FEAT-06.md		
 feature	FEAT-07	FEAT-07: Map location picker & KSA validation	v0.3	FEAT-07.md		
 feature	FEAT-08	FEAT-08: Proximity (duplicate) warning	v0.3	FEAT-08.md		
-feature	FEAT-09	FEAT-09: Interactive map view	v1.0	FEAT-09.md		
-feature	FEAT-10	FEAT-10: Search & filter (list + map)	v1.0	FEAT-10.md		
+feature	FEAT-09	FEAT-09: Interactive map view	v0.4	FEAT-09.md		
+feature	FEAT-10	FEAT-10: Search & filter (list + map)	v0.4	FEAT-10.md		
 feature	FEAT-11	FEAT-11: Dashboard	v0.4	FEAT-11.md		
 feature	FEAT-12	FEAT-12: Bilingual UI (AR/EN, RTL/LTR)	v0.1	FEAT-12.md		
 task	T-01	T-01: Solution with 3 projects (Core, Infrastructure, Api) and test projects (Core.Tests, Infrastructure.Tests, Api.Tests); architecture test	v0.1	T-01.md	S0	FEAT-00
-task	T-02	T-02: Docker Compose (app + PostGIS), multi-stage Dockerfile, configuration, health check; GitHub Actions CI	v0.1	T-02.md	S0	FEAT-00
+task	T-02	T-02: Docker Compose (app + PostGIS), multi-stage Dockerfile, configuration, health check, **baseline security headers incl. CSP** (ADR-005); GitHub Actions CI	v0.1	T-02.md	S0	FEAT-00
 task	T-03	T-03: Infrastructure foundation: DbContext, migrations (PostGIS, pg_trgm, number sequence), KSA boundary load from the pinned dataset (Q73), seed categories, Data Protection keys in DB	v0.1	T-03.md	S0	FEAT-06 FEAT-07
 task	T-04	T-04: Web shell: React + Vite + TS, router, i18n AR/EN + RTL/LTR + digits rule, prototype design tokens and components, header/tab bar, typed API client	v0.1	T-04.md	S0	FEAT-12
 task	T-35	T-35: Security CI & supply chain: `.env` never committed (`.gitignore` + secret scan with gitleaks), dependency and container-image vulnerability scan, Dependabot, licence inventory of all packages and tile/data sources (no paid item without BO approval)	v0.1	T-35.md	S0	FEAT-00
-task	T-36	T-36: HTTPS run profile (Kestrel + local certificate on https://localhost:8443), secure-cookie check, short guide for opening it from a phone on the same network	v0.1	T-36.md	S0	FEAT-00
-task	T-37	T-37: Front-end guardrails (ADR-014): ESLint feature boundaries and "no raw colours outside tokens", OpenAPI type generation, visual-baseline harness (Playwright screenshots of the approved prototype screens)	v0.1	T-37.md	S0	FEAT-00
+task	T-36	T-36: HTTPS run profile: `scripts/dev/setup` creates the mkcert certificate (localhost, geoassets.test, LAN IP) and the Data Protection key certificate; `.gitignore` for certificates; secure-cookie check; guide for opening it from a phone on the same network	v0.1	T-36.md	S0	FEAT-00
+task	T-37	T-37: Front-end guardrails (ADR-014): ESLint feature boundaries, "no raw colours outside tokens" and `react/no-danger` (ADR-005), OpenAPI type generation, visual-baseline harness (Playwright screenshots of the approved prototype screens)	v0.1	T-37.md	S0	FEAT-00
 task	T-05	T-05: Core: User, Role, security stamp; SignIn/SignOut/Me use cases; `IPasswordHasher` port; server-side session store `user_sessions` (revoked on sign-out / stamp change; 8 h idle, 12 h absolute — ADR-007 v1.1)	v0.1	T-05.md	S1	FEAT-01
 task	T-06	T-06: Infrastructure + API: EF mapping for users/sessions, PBKDF2 hasher, cookie auth, per-request re-validation, antiforgery, rate limit, first-admin provisioning, auth logs	v0.1	T-06.md	S1	FEAT-01
 task	T-07	T-07: UI: sign-in page, session guard, sign-out, 401 → sign-in, 403/404 pages, role-based navigation	v0.1	T-07.md	S1	FEAT-01

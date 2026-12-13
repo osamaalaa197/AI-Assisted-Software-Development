@@ -73,7 +73,7 @@ flowchart TB
 | NFR-08 Cost | All components open source; OSM tiles for dev/test; boundary dataset per Q73 (ADR-008 v1.1); production tile source per Q75 (ADR-006 v2.0) | ADR-006, ADR-008 |
 | NFR-09 Backup | `scripts/backup` = `pg_dump` + copy of the photo volume; `scripts/restore` documented and tested once | T-31, TC-069 |
 | NFR-10 Usability/a11y | Prototype components and states; shape + colour + text for status; labelled inputs, focus management | Accessibility checks in Phase 05 |
-| NFR-11 Maintainability | `docker compose up --build` (one command); CI runs every test on each push | README run guide; GitHub Actions |
+| NFR-11 Maintainability | Three commands: `cp .env.example .env`, `bash scripts/dev/setup`, `docker compose up --build` (ADR-011); CI runs every test on each push | README run guide; GitHub Actions |
 | NFR-12 Online only | No offline caching or sync | — |
 
 ## 5. What is deliberately *not* in the architecture

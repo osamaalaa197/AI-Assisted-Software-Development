@@ -25,11 +25,11 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 
 | File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
 |---|---|---|---|---|---|---|
-| SRS.md | `7ec6e9f33f12` | `4c0a7201af93` | Approval table at the top; §11 origin table BRD → BR → FR/NFR → FEAT; BR-07 added for the bilingual/multi-device requirements | Editorial (traceability). No FR, NFR, priority or rule changed | None on scope, design or plan | **Pending BO acceptance** |
-| features.md | `b12e6000dd20` | `3f9ea5e2fffe` | FEAT-00 "Platform foundation & non-functional quality" added as the parent of cross-cutting tasks; version header | Editorial (no new function) | Backlog gains one parent issue | **Pending BO acceptance** |
+| SRS.md | `7ec6e9f33f12` | `a9d0054b7f97` | Approval table at the top; §11 origin table BRD → BR → FR/NFR → FEAT; BR-07 added for the bilingual/multi-device requirements | Editorial (traceability). No FR, NFR, priority or rule changed | None on scope, design or plan | **Pending BO acceptance** |
+| features.md | `b12e6000dd20` | `762e8201515f` | FEAT-00 "Platform foundation & non-functional quality" added as the parent of cross-cutting tasks; version header; 2026-12-13: no further content change (hash differs only by later header edits) | Editorial (no new function) | Backlog gains one parent issue | **Pending BO acceptance** |
 | SRS.md (same file, 2026-12-12 evening) | | | §12 source types; GPS button, camera and drill-down marked **optional enhancements OE-01…03**; FR-16/21/31 wording notes; new assumption **A-06** (username rule) | **Classification correction** + new assumption (D-26) | Required plan −2 h (OE moved to §6.1); 3 TCs no longer part of acceptance | **Pending BO decision** |
-| user-stories.md | `309c5488c34b` | changed | Criteria numbered `AC-nn.k` and linked to TCs; OE-01/OE-02 marked optional | Editorial + classification (D-26, D-27) | None on scope | Pending BO acceptance |
-| glossary.md | `58403e8f7603` | changed | Version header only | Editorial | None | Pending BO acceptance |
+| user-stories.md | `309c5488c34b` | `39601e408442` | Criteria numbered `AC-nn.k` and linked to TCs; OE-01/OE-02 marked optional | Editorial + classification (D-26, D-27) | None on scope | Pending BO acceptance |
+| glossary.md | `58403e8f7603` | `efaf304251e5` | Version header only | Editorial | None | Pending BO acceptance |
 
 ## G2
 | Item | Value |
@@ -46,14 +46,17 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 
 | File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
 |---|---|---|---|---|---|---|
-| prototype/index.html | `b963b5b0c241` | `c69343f5f802` (full: `c69343f5f8026ab2f5361fb68bae677b8e8a4048f73c38f9fbfcee3d16646dd8`) | v1.4.3: Arabic UX & accessibility defect fixes (bidi, focus, keyboard map, contrast, plurals, digits, dates, touch targets, labels, field errors) | Defect correction (D-24) | No screen, flow or field changed | **Pending acceptance by the approver (AI Lead) and BO information** |
-| ui-spec.md | `7cc2937bea40` | `83f551ffbb14` | Tokens and contrast figures corrected to the real prototype values; mobile tab bar text matched to the prototype; §13 Arabic/accessibility rules | Correction | Developers build from correct values | Pending |
-| screen-fr-matrix.md | `e9655095389c` | `c83cf912e1f7` | FR-03 added to SCR-01; version header | Editorial | None | Pending |
+| prototype/index.html | `b963b5b0c241` | `305f6d06c366` (full: `305f6d06c366dc1ad81574ecb3e1487aaa363d52263ad723ba1f6a8eace8854e`) | v1.4.3 (D-24) then **v1.4.4 (D-33)**: keyboard photo picker, focus at pager edges and after dialogs, date input without "/", touch targets ≥ 44 px incl. map controls, unique ids, titles, Riyadh time — after the Arabic UX re-review. Earlier: v1.4.3 Arabic UX & accessibility defect fixes (bidi, focus, keyboard map, contrast, plurals, digits, dates, touch targets, labels, field errors) | Defect correction (D-24) | No screen, flow or field changed | **Pending acceptance by the approver (AI Lead) and BO information** |
+| ui-spec.md | `7cc2937bea40` | `e287b1584db0` | §13 rules; 2026-12-13 digit fix (٥ ميجابايت, RV-AR-15) and the design-system link (D-30). Earlier: tokens and contrast figures corrected to the real prototype values; mobile tab bar text matched to the prototype; §13 Arabic/accessibility rules | Correction | Developers build from correct values | Pending |
+| screen-fr-matrix.md | `e9655095389c` | `ac6ea93565a5` | FR-03 added to SCR-01; version header and status (D-25) | Editorial | None | Pending |
 | personas.md, sitemap.md, user-flows.md | changed | changed | Version header only | Editorial | None | Pending |
-| screen-specs.md | — (did not exist) | new | Per-screen rationale, alternatives and states | **New document after approval** | Adds detail, no new scope | **Needs review and approval** |
+| screen-specs.md | — (did not exist) | `8aa7b15fc4db` | Per-screen rationale, alternatives and states | **New document after approval** | Adds detail, no new scope | **Needs review and approval** |
 
 ## G3
 Pending — submitted with [G3-review.md](../03-engineering/G3-review.md). The BO's decision on G3 is requested **in writing** and will be stored in `docs/decisions/evidence/`.
 
 ## Lesson recorded
 From G3 onwards every gate decision is requested in writing (message or e-mail) and stored as evidence before the gate is marked passed. Verbal approvals are still recorded, but as `Verbal` until confirmed.
+
+## How these hashes are kept true
+The "Today" column is written by `scripts/trace/approvals-hashes.py` and checked on every PR by the CI job `traceability` (`--check`), so a file changed after approval cannot go unrecorded (RV-GT-03, RV-TR-22). The approved hashes were verified against the approval tags on GitHub by the independent re-review of 2026-12-13 (RV-GT-15).

@@ -22,7 +22,7 @@ The map is the core of the product (FR-21–FR-25). Tiles must be free with good
 | Environment | Choice | Why |
 |---|---|---|
 | Development / test / demo | OpenStreetMap standard tiles with attribution | Free, good Saudi coverage; the OSM tile usage policy allows low-volume use with a valid Referer and attribution |
-| Production (out of current scope, Q52) | **Recommendation:** self-host a Saudi Arabia extract as PMTiles (Protomaps, OSM data, ODbL) served by the app | Free, no third-party dependency, no heavy-use policy issue. To confirm when hosting is decided |
+| Production (out of current scope, Q52) | **Decided by the BO in Q75** (options in "Tiles: terms and real operating cost" below; proposed default: Esri basemaps within the free tier). The CSP `img-src` lists exactly the chosen tile host | Free, no third-party dependency, no heavy-use policy issue. To confirm when hosting is decided |
 
 ## Decision
 Leaflet + client-side clustering; OSM tiles now; production tile source decided with hosting.

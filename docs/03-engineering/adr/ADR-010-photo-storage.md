@@ -12,7 +12,7 @@ One optional photo per asset, JPG/PNG, ≤ 5 MB (FR-13, Q5); uploads must be che
 | C. Object storage (S3/Azure Blob) | Scales | External service/cost; not needed (Q52, Q71) |
 
 ## Decision
-**A.** On upload: check size ≤ 5 MB, read the file signature (JPEG/PNG only, not the file name), store under a generated name (`{assetId}/{guid}.jpg|png`), create a small thumbnail for lists and popups. Only signed-in users can fetch photos.
+**A.** On upload: check size ≤ 5 MB (request limit 6 MB), decode the image (JPEG/PNG only, by content not by name; ≤ 8000 px per side, ≤ 40 MP), **re-encode it with SkiaSharp so all metadata (EXIF, GPS) is removed**, store under a generated name (`{assetId}/{guid}.jpg|png`) behind `IPhotoStore`, create a small thumbnail for lists and popups. Only signed-in users can fetch photos; photos of archived assets return 404 (v1.1).
 
 ## Consequences
 + Easy backup script (NFR-09). − If hosting later moves to cloud, the storage class can be swapped behind one interface.

@@ -8,5 +8,7 @@ One row per independent review run (WORKFLOW QR-08). Tokens/minutes come from th
 | 2026-12-11 | review-04 security | Phases 01–03 @ `5f5684b` | [report](phase-03/04-security-2026-12-12.md) | FAIL | 1 / 15 / 9 / – | — | — |
 | 2026-12-11 | review-05 Arabic UX | Prototype v1.4.2 + ui-spec @ `5f5684b` | [report](phase-02/05-arabic-ux-2026-12-12.md) | FAIL | 4 / 9 / 7 / – | — | — |
 | 2026-12-11 | review-01 gate | G3 pack @ `a0515bf` | [report](phase-03/01-gate-G3-2026-12-12.md) | FAIL | 3 / 4 / 7 / 2 | ≈ 215,000 | 7 |
+| 2026-12-13 | review-04 security — **re-review** | RV-SEC-01…25 @ `ed37d0c` | [report](phase-03/04-security-rereview-2026-12-13.md) | PASS WITH CONDITIONS | 0 / 1 new + 3 partly closed / several Minors | ≈ 188,000 (shared with GIS re-review) | 7 (shared) |
+| 2026-12-13 | review-03 GIS — **re-review** | RV-GIS-01…16 @ `ed37d0c` | [report](phase-03/03-gis-rereview-2026-12-13.md) | PASS WITH CONDITIONS | 0 / 2 (1 new) / several Minors | (shared above) | (shared) |
 
 **Value so far:** 5 runs found 10 Blockers and 40 Majors that the author had missed, including a sign-out that did not end the server session, untraced business rules, and approved documents changed without record.

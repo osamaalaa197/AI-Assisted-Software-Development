@@ -7,7 +7,7 @@ GeoAssets needs two spatial rules (inside KSA, same-category assets within 10 m)
 ## Options
 | Criterion | PostgreSQL 17 + PostGIS | SQL Server 2025 | Oracle AI Database 26ai |
 |---|---|---|---|
-| Spatial rules FR-22 / FR-26 | ✅ `ST_Covers`, `ST_DWithin` on `geography`, GiST index; extra tools (`ST_Subdivide`, `ST_Project`, `ST_AsMVT`) | ✅ `geography`, spatial index used by `STDistance`/`STIntersects` | ✅ Oracle Spatial, included in all editions at no extra cost |
+| Spatial rules FR-22 / FR-26 | ✅ `ST_Covers` on a planar `geometry` boundary (straight edges in lon/lat, ADR-008) and `ST_DWithin` on `geography` for metres, GiST indexes; extra tools (`ST_Subdivide`, `ST_Project`, `ST_AsMVT`) | ✅ `geography`, spatial index used by `STDistance`/`STIntersects` | ✅ Oracle Spatial, included in all editions at no extra cost |
 | EF Core spatial mapping | ✅ Npgsql + NetTopologySuite (mature) | ✅ Microsoft, first-party | ⚠️ **preview** in Oracle EF Core 10 |
 | Partial search `%term%` | ✅ indexed by `pg_trgm` | Scan (no index for a leading `%`) — fine at 10k, grows linearly | Scan or Oracle Text |
 | Arabic rules of FR-28 | Application normaliser (no DB does them all) | same | same |

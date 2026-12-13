@@ -5,3 +5,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# certificates (RV-SEC-26)
+*.pfx
+*.pem
+*.key
+certs/

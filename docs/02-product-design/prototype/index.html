@@ -412,6 +412,7 @@ button.cmp-r{cursor:pointer}button.cmp-r:hover{color:var(--text)}
 
 /* ---- v1.4.3: independent review fixes (Arabic UX & accessibility) ---- */
 bdi,.num-t{unicode-bidi:isolate}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cards{display:none;gap:8px}
 .cards .rcard{border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
 .more label .err{display:block;font-size:12px}
@@ -420,6 +421,9 @@ bdi,.num-t{unicode-bidi:isolate}
  .btn,.btn.sm,.chip,.fchip,.seg button,.mpanel .seg button{min-height:44px}
  .icon-btn{min-width:44px;min-height:44px}
  .lyr label,.mp-c{min-height:44px}
+ .back{min-height:44px}
+ .mpanel button,.mapctl .seg button,.mp-h,.fnote button,.leaflet-control button,.leaflet-control a{min-height:44px;min-width:44px} /* RV-AR-10 residue: map panel and map controls */
+ .btn,.icon-btn{min-width:44px}
  .toast{inset-block-start:auto;inset-block-end:84px}
 }
 .tabbar{display:none}
@@ -666,11 +670,11 @@ const photoBox=(a,small)=>`<div class="ph ${small?"sm":""}">${ic(a.photo?"camera
 function toast(m){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.innerHTML=ic("check")+`<span>${m}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 // per-field error helper for dialogs (RV-AR-13)
 function fieldErr(d,id,msg){const f=d.querySelector("#"+id),e=d.querySelector("#"+id+"-e");if(!f)return!!msg;f.toggleAttribute("aria-invalid",!!msg);if(msg)f.setAttribute("aria-invalid","true");if(e)e.innerHTML=msg?ic("alert")+msg:"";return !!msg}
-function dialog(title,body,okLabel,okClass,onOk){const d=document.createElement("dialog");
+function dialog(title,body,okLabel,okClass,onOk){const d=document.createElement("dialog");const opener=focusKey(document.activeElement);
  d.innerHTML=`<form method="dialog" novalidate><div class="dlg-b"><h3>${title}</h3><div>${body}</div></div><div class="dlg-f"><button class="btn" type="button" data-cancel>${t("cancel")}</button><button class="btn ${okClass}" value="ok">${okLabel}</button></div></form>`;
  document.body.appendChild(d);d.showModal();const f=d.querySelector("input");if(f)f.focus();d.querySelector("[data-cancel]").onclick=()=>d.close();
  d.querySelector("form").onsubmit=e=>{if(onOk(d)===false)e.preventDefault()};
- d.addEventListener("close",()=>d.remove());}
+ d.addEventListener("close",()=>{d.remove();setTimeout(()=>{const n=opener&&document.querySelector(opener);if(n&&!n.disabled)n.focus();else{const h=document.querySelector("main h1");if(h){h.tabIndex=-1;h.focus()}}},0)});} // RV-AR-02: focus back to the opener
 function filtered(){return assets.filter(a=>{const q=norm(filt.q.trim());
  if(q&&!(norm(a.name).includes(q)||norm(a.num).includes(q)))return false;
  if(filt.cats.length&&!filt.cats.includes(a.cat))return false;
@@ -755,13 +759,13 @@ function shell(active,content,scr){
   <a href="#/users" class="${active==="users"?"active":""}">${ic("users")}${t("users")}</a>`:""}
  </nav>`;
  document.getElementById("langBtn").onclick=toggleLang;const tb=document.getElementById("themeBtn");if(tb)tb.onclick=toggleTheme;
- if(fk){const n=document.querySelector(fk);if(n)n.focus({preventScroll:true});else{const h=document.querySelector("main h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+ if(fk){let n=document.querySelector(fk);if(n&&n.disabled){n=[...n.parentElement.querySelectorAll("button,a,input,select")].find(x=>!x.disabled)||null}if(n)n.focus({preventScroll:true});else{const h=document.querySelector("main h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }
 function forbidden(active){shell(active,`<div class="panel empty forbid">${ic("lock")}<strong>${t("forbidden")}</strong><span>${t("forbiddenSub")}</span><a class="btn" href="#/dashboard">${t("home")}</a></div>`,"403 Forbidden")}
 
 // ---------- screens ----------
 function scrLogin(){
- setDir();document.getElementById("protoScr").textContent="SCR-01 Sign in";
+ setDir();document.title=`${t("signin")} · ${t("app")}`;document.getElementById("protoScr").textContent="SCR-01 Sign in";
  document.getElementById("app").innerHTML=`<div class="login-wrap">
  <aside class="login-side"><svg class="art" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1">${Array.from({length:14},(_,i)=>`<path d="M-20 ${40+i*44} C 80 ${10+i*44}, 160 ${90+i*44}, 240 ${50+i*44} S 380 ${20+i*44}, 440 ${60+i*44}"/>`).join("")}</g><g fill="#fff">${[[90,140],[250,210],[170,330],[300,420],[120,480]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join("")}</g></svg>
   <div class="brand"><span class="mark">${ic("pin")}</span><span>${t("app")}</span></div>
@@ -815,7 +819,7 @@ function scrDashboard(){
  const set=dashSet();const tot=set.length;const sc={GOOD:0,MAINT:0,OUT:0};set.forEach(a=>sc[a.st]++);
  const cc=cats.map(c=>({c,n:set.filter(a=>a.cat===c.id).length})).sort((a,b)=>b.n-a.n);const max=Math.max(1,...cc.map(x=>x.n));
  const D=[];const dr=(f,b)=>{D.push([f,b]);return `data-dr="${D.length-1}"`};
- const hm=d=>digits(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));
+ const hm=d=>digits(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:false}).format(d)); // RV-AR-19
  // ---- approved baseline (Q33): total, by status, by category ----
  const baseline=`<div class="dash">
   <section class="panel total" aria-labelledby="tt"><div class="help" id="tt">${t("total")}</div><div class="v num-t">${fmtN(tot)}</div>
@@ -887,7 +891,7 @@ function scrDashboard(){
  }
 }
 let bigMap,selId=null;
-function catSelect(){return `<select id="fc" aria-label="${t("cat")}"><option value="">${t("allCats")}</option>${cats.map(c=>`<option value="${c.id}" ${filt.cats.includes(c.id)?"selected":""}>${esc(c[lang])}</option>`).join("")}</select>`}
+function catSelect(px=""){return `<select id="${px}fc" data-f="cat" aria-label="${t("cat")}"><option value="">${t("allCats")}</option>${cats.map(c=>`<option value="${c.id}" ${filt.cats.includes(c.id)?"selected":""}>${esc(c[lang])}</option>`).join("")}</select>`}
 function stChips(){return `<div class="chips" role="group" aria-label="${t("status")}">${["GOOD","MAINT","OUT"].map(s=>`<button type="button" class="chip" aria-pressed="${filt.sts.includes(s)}" data-s="${s}"><span class="shape ${s}"></span>${t(s)}</button>`).join("")}</div>`}
 // Active filters as removable chips: users see at a glance why the result set is what it is (in-scope UX, Q40)
 function activeChips(){const ch=[];const c=(k,label,isCr)=>ch.push(`<button type="button" class="fchip ${isCr?"cr":""}" data-rmf="${k}" aria-label="${t("remove")}: ${esc(label)}">${esc(label)}${ic("x")}</button>`);
@@ -982,18 +986,18 @@ function scrAssets(){
  }
 }
 const isoToDmy=v=>v?digits(v.split("-").reverse().join("/")):"";
-const dmyToIso=v=>{const w=norm(v).trim();if(!w)return "";const m=w.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return null;const d=new Date(+m[3],m[2]-1,+m[1]);return d.getMonth()==m[2]-1&&d.getDate()==+m[1]?iso(d):null};
-function dateFields(){return ["from","to"].map(k=>`<label>${t(k)}<input type="text" inputmode="numeric" id="${k==="from"?"ff":"ft"}" placeholder="${t("datePh")}" value="${isoToDmy(filt[k])}" aria-describedby="${k}-e" autocomplete="off"><span class="err" id="${k}-e"></span></label>`).join("")}
+const dmyToIso=v=>{const w=norm(v).trim();if(!w)return "";const m=w.match(/^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{4})$/)||w.match(/^(\d{2})(\d{2})(\d{4})$/);if(!m)return null;const d=new Date(+m[3],m[2]-1,+m[1]);return d.getMonth()==m[2]-1&&d.getDate()==+m[1]?iso(d):null};
+function dateFields(px=""){return ["from","to"].map(k=>`<label>${t(k)}<input type="text" inputmode="numeric" id="${px}${k==="from"?"ff":"ft"}" data-date="${k}" placeholder="${t("datePh")}" value="${isoToDmy(filt[k])}" aria-describedby="${px}${k}-e" autocomplete="off"><span class="err" id="${px}${k}-e"></span></label>`).join("")} // ids unique per container (sheet uses prefix "s")
 function wireFilters(root,live){
- const fc=root.querySelector("#fc");if(fc)fc.onchange=e=>{filt.cats=e.target.value?[+e.target.value]:[];pageNo=1;if(live)scrAssets()};
+ const fc=root.querySelector("[data-f=cat]");if(fc)fc.onchange=e=>{filt.cats=e.target.value?[+e.target.value]:[];pageNo=1;if(live)scrAssets()};
  root.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s;filt.sts=filt.sts.includes(s)?filt.sts.filter(x=>x!==s):[...filt.sts,s];pageNo=1;if(live)scrAssets();else b.setAttribute("aria-pressed",filt.sts.includes(s))});
- [["#ff","from"],["#ft","to"]].forEach(([sel,k])=>{const f=root.querySelector(sel);if(!f)return;f.onchange=e=>{const v=dmyToIso(e.target.value),er=root.querySelector("#"+k+"-e");if(v===null){f.setAttribute("aria-invalid","true");if(er)er.textContent=t("badDate");return}f.removeAttribute("aria-invalid");if(er)er.textContent="";filt[k]=v;if(live)scrAssets()}});
+ ["from","to"].forEach(k=>{const f=root.querySelector(`[data-date=${k}]`);if(!f)return;f.onchange=e=>{const v=dmyToIso(e.target.value),er=document.getElementById(f.getAttribute("aria-describedby"));if(v===null){f.setAttribute("aria-invalid","true");if(er)er.textContent=t("badDate");return}f.removeAttribute("aria-invalid");if(er)er.textContent="";filt[k]=v;if(live)scrAssets()}});
 }
 function openSheet(){const bg=document.createElement("div");bg.className="sheet-bg open";
  bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${t("filters")}"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${t("filters")}</h2><button class="icon-btn" data-close aria-label="${t("close")}">${ic("x")}</button></div>
- <div><span class="lbl">${t("cat")}</span>${catSelect()}</div>
+ <div><span class="lbl">${t("cat")}</span>${catSelect("s")}</div>
  <div><span class="lbl">${t("status")}</span>${stChips()}</div>
- <div><span class="lbl">${t("regRange")}</span><div class="more open" style="padding:0;border:0">${dateFields()}</div></div>
+ <div><span class="lbl">${t("regRange")}</span><div class="more open" style="padding:0;border:0">${dateFields("s")}</div></div>
  <button class="btn primary" data-close style="min-height:46px">${t("apply")}</button></div>`;
  document.body.appendChild(bg);wireFilters(bg,false);const opener=document.activeElement;
  const close=()=>{bg.remove();scrAssets();const b=document.getElementById("sheetBtn");if(b)b.focus()};
@@ -1004,12 +1008,12 @@ function openSheet(){const bg=document.createElement("div");bg.className="sheet-
 function popupHtml(a){return `<div class="pop">${photoBox(a,true)}<span class="meta"><span class="num-t">${a.num}</span> · ${bd(catName(a.cat))}</span><strong>${bd(a.name)}</strong><span>${badge(a.st)}</span><a href="#/asset/${a.id}">${t("details")}${ic("fwd","flip")}</a></div>`}
 function openPopup(a){const m=_mk[a.id];if(!m)return;if(mapMode==="heat"){mapMode="markers";_applyMode();if(window._mpUi)_mpUi()}_cl.zoomToShowLayer(m,()=>m.openPopup())}
 function scrDetails(id){
- const a=assets.find(x=>x.id==id);if(!a){shell("assets",`<div class="panel empty forbid">${ic("search")}<strong>404</strong><span>${t("notFound")}</span><a class="btn" href="#/assets">${t("assets")}</a></div>`,"404");return}
+ const a=assets.find(x=>x.id==id);if(!a){shell("assets",`<div class="panel empty forbid">${ic("search")}<strong>404</strong><span>${t("notFound")}</span><a class="btn" href="#/assets">${t("assets")}</a></div>`,"404");document.title=`${t("notFound")} · ${t("app")}`;return}
  shell("assets",`<a class="back" href="#/assets">${ic("back","flip")}${t("assets")}</a>
  <div class="page-head"><div><div class="help num-t">${a.num}<button class="icon-btn copy" id="cpBtn" title="${t("copy")}" aria-label="${t("copy")}">${ic("copy")}</button></div><h1>${bd(a.name)}</h1></div>
  ${role==="ADMIN"?`<div style="display:flex;gap:8px"><a class="btn" href="#/edit/${a.id}">${ic("edit")}${t("edit")}</a><button class="btn ghost-danger" id="delBtn">${ic("trash")}${t("del")}</button></div>`:""}</div>
  <div class="form-grid"><section class="panel"><dl class="dl"><dt>${t("status")}</dt><dd>${badge(a.st)}</dd><dt>${t("cat")}</dt><dd>${esc(catName(a.cat))}</dd><dt>${t("num")}</dt><dd class="num-t">${a.num}</dd><dt>${t("reg")}</dt><dd class="num-t">${fmtD(a.reg)}</dd><dt>${t("location")}</dt><dd><bdi dir="ltr" class="num-t">${a.lat.toFixed(6)}, ${a.lng.toFixed(6)}</bdi></dd><dt>${t("notes")}</dt><dd>${a.notes?bd(a.notes):'<span class="help">—</span>'}</dd></dl></section>
- <section class="panel" style="display:grid;gap:12px">${photoBox(a)}<div id="minimap" style="height:240px"></div></section></div>`,"SCR-05 Asset details");
+ <section class="panel" style="display:grid;gap:12px">${photoBox(a)}<div id="minimap" style="height:240px"></div></section></div>`,"SCR-05 Asset details");document.title=`${a.num} · ${t("app")}`;
  const mm=L.map("minimap",{zoomControl:false}).setView([a.lat,a.lng],17);tiles(mm);if(cr)mapViewCtl(mm,false);L.marker([a.lat,a.lng],{icon:mkIcon(a.st)}).addTo(mm);
  document.getElementById("cpBtn").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(a.num):Promise.reject()).then(()=>toast(t("copied")),()=>toast(a.num))};
  const db=document.getElementById("delBtn");if(db)db.onclick=()=>dialog(t("delQ"),`<p style="margin:0;color:var(--muted)">${t("delBody",`<span class="num-t">${a.num}</span>، ${bd(a.name)}`)}</p>`,t("del"),"danger",()=>{assets=assets.filter(x=>x!==a);toast(t("deleted",a.num));location.hash="#/assets"});
@@ -1026,7 +1030,7 @@ function scrForm(id){
  <div class="field" id="f-c"><label for="fcat">${t("cat")}<span class="req" aria-hidden="true">*</span></label><select id="fcat" required aria-describedby="ec"><option value="">—</option>${cats.map(c=>`<option value="${c.id}" ${a?.cat===c.id?"selected":""}>${esc(c[lang])}</option>`).join("")}</select><div class="err" id="ec"></div></div>
  <fieldset class="field" style="border:0;padding:0;margin-inline:0"><legend class="lbl" style="padding:0">${t("status")}<span class="req" aria-hidden="true">*</span></legend><div class="st-pick">${["GOOD","MAINT","OUT"].map(s=>`<label><input type="radio" name="fst" value="${s}" ${(a?.st||"GOOD")===s?"checked":""}><span class="shape ${s}"></span>${t(s)}</label>`).join("")}</div></fieldset>
  <div class="field"><label for="fno">${t("notes")}<span class="counter num-t" id="cno">${digits((a?.notes||"").length+"/1000")}</span></label><textarea id="fno" rows="3" maxlength="1000">${esc(a?.notes||"")}</textarea></div>
- <div class="field"><span class="lbl">${t("photo")}</span><div class="drop"><div class="thumb" id="thumb">${ic(st.photo?"camera":"image")}</div><div><div class="help">${t("photoHint")}</div><div class="acts"><label class="btn sm">${ic("image")}${t("choosePhoto")}<input type="file" accept="image/jpeg,image/png" id="fph" hidden></label><label class="btn sm show-m">${ic("camera")}${t("takePhoto")}<input type="file" accept="image/jpeg,image/png" capture="environment" id="fcam" hidden></label><button type="button" class="btn sm link" id="rmPh" ${st.photo?"":"hidden"}>${t("removePhoto")}</button></div></div></div><div class="err" id="ep"></div></div>
+ <div class="field"><span class="lbl">${t("photo")}</span><div class="drop"><div class="thumb" id="thumb">${ic(st.photo?"camera":"image")}</div><div><div class="help">${t("photoHint")}</div><div class="acts"><button type="button" class="btn sm" data-pick="fph">${ic("image")}${t("choosePhoto")}</button><input type="file" accept="image/jpeg,image/png" id="fph" class="vh" tabindex="-1" aria-hidden="true"><button type="button" class="btn sm show-m" data-pick="fcam">${ic("camera")}${t("takePhoto")}</button><input type="file" accept="image/jpeg,image/png" capture="environment" id="fcam" class="vh" tabindex="-1" aria-hidden="true"><button type="button" class="btn sm link" id="rmPh" ${st.photo?"":"hidden"}>${t("removePhoto")}</button></div></div></div><div class="err" id="ep"></div></div>
  ${a?`<div class="field" style="margin-bottom:0"><span class="lbl">${t("reg")}</span><div class="ro num-t">${fmtD(a.reg)}</div></div>`:""}
  </section><section class="panel"><span class="lbl">${t("location")}<span class="req" aria-hidden="true">*</span></span>
  <div class="map-hint"><div id="pickmap" tabindex="0" aria-label="${t("tapMap")}" aria-describedby="mapkeys"></div><div class="hint" id="hint">${ic("pin")}${t("tapMap")}</div></div>
@@ -1056,6 +1060,7 @@ function scrForm(id){
  // RV-AR-03: keyboard placement — arrows pan the focused map (Leaflet), Enter or the button places the marker at the centre
  pm.getContainer().addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();place(pm.getCenter())}});
  document.getElementById("ctr").onclick=()=>place(pm.getCenter());pm.on("moveend",()=>{if(st.lat!=null)check();else drawOthers([])});
+ document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.pick).click()); // RV-AR-23
  document.getElementById("fcat").onchange=e=>{st.cat=e.target.value;document.getElementById("f-c").classList.remove("has-err");document.getElementById("ec").textContent="";check()};
  let accC=null; // RV-GIS-05: high accuracy requested, accuracy shown, advice when worse than the 10 m rule
  document.getElementById("gps").onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{const ll=L.latLng(p.coords.latitude,p.coords.longitude);const acc=Math.round(p.coords.accuracy||0);pm.setView(ll,18);place(ll);
@@ -1068,7 +1073,7 @@ function scrForm(id){
  document.getElementById("fph").onchange=onPhoto;document.getElementById("fcam").onchange=onPhoto;
  document.getElementById("rmPh").onclick=()=>{st.photo=false;document.getElementById("thumb").innerHTML=ic("image");document.getElementById("rmPh").hidden=true};
  document.getElementById("af").onsubmit=e=>{e.preventDefault();let first=null;const n=cn.value.trim();
-  const setErr=(fid,eid,msg,el)=>{document.getElementById(fid).classList.toggle("has-err",!!msg);document.getElementById(eid).innerHTML=msg?ic("alert")+msg:"";if(msg&&!first)first=el};
+  const setErr=(fid,eid,msg,el)=>{document.getElementById(fid).classList.toggle("has-err",!!msg);const inp=document.getElementById(fid).querySelector("input,select");if(inp){if(msg)inp.setAttribute("aria-invalid","true");else inp.removeAttribute("aria-invalid")}document.getElementById(eid).innerHTML=msg?ic("alert")+msg:"";if(msg&&!first)first=el};
   setErr("f-n","en",!n?t("required"):n.length>100?t("max100"):"",cn);
   setErr("f-c","ec",st.cat?"":t("required"),document.getElementById("fcat"));
   if(st.lat==null){document.getElementById("loc-msg").innerHTML=`<div class="note err-n" role="alert">${ic("alert")}<span>${t("noLoc")}</span></div>`;first=first||document.getElementById("pickmap")}

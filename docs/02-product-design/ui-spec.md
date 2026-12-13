@@ -61,7 +61,7 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Name length | الحد الأقصى ١٠٠ حرف | Maximum 100 characters |
 | Notes length | الحد الأقصى ١٬٠٠٠ حرف | Maximum 1,000 characters |
 | Photo type | الصورة يجب أن تكون JPG أو PNG | Photo must be JPG or PNG |
-| Photo size | حجم الصورة يجب ألا يتجاوز 5 ميجابايت | Photo must not exceed 5 MB |
+| Photo size | حجم الصورة يجب ألا يتجاوز ٥ ميجابايت | Photo must not exceed 5 MB |
 | Location missing | حدد موقع الأصل على الخريطة | Select the asset location on the map |
 | Outside KSA | يجب أن يكون الموقع داخل المملكة العربية السعودية | Location must be inside Saudi Arabia |
 | Category name taken | هذا الاسم مستخدم لتصنيف آخر | This name is already used by another category |

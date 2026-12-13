@@ -7,7 +7,8 @@ ROOT=os.getcwd(); OUT='scripts/github/backlog'
 GH='https://github.com/osamaalaa197/AI-Assisted-Software-Development/blob/main/'
 REL={'S0':'v0.1','S1':'v0.1','S2':'v0.2','S3':'v0.2','S4':'v0.3','S5':'v0.3','S6':'v0.3','S7':'v0.4','S8':'v0.4','S9':'v0.4','S10':'v1.0'}
 ORDER=['v0.1','v0.2','v0.3','v0.4','v1.0']
-STATUS='plan v2.1 (submitted for Gate G3 — not yet approved)'
+_cur=re.search(r'^\| \*\*([\d.]+)\*\* \| [^|]* \| \*\*Current — ([^*]+)\*\*',open('docs/03-engineering/implementation-plan.md',encoding='utf-8').read(),re.M)
+STATUS=f"plan v{_cur.group(1)} ({_cur.group(2).strip()} — not yet approved)" if _cur else 'the current plan'
 def rows(path,prefix):
     for l in open(path,encoding='utf-8'):
         if re.match(rf'\| {prefix}-\d\d \|',l): yield [c.strip() for c in l.strip().strip('|').split('|')]
@@ -27,7 +28,9 @@ for t in tasks:
 before=set(glob.glob(OUT+'/*.md'))
 idx=[]
 for f,c in feats.items():
-    ts=fe_tasks[f]; rel=max((REL[t[1]] for t in ts),key=ORDER.index) if ts else 'v1.0'
+    ts=fe_tasks[f]
+    core=[t for t in ts if t[1]!='S10'] or ts   # a feature ships in the release of its own slices; S10 only verifies it
+    rel=max((REL[t[1]] for t in core),key=ORDER.index) if ts else 'v1.0'
     tc=sorted(set().union(*[tcs(t[5]) for t in ts])) if ts else []
     body=(f"**Feature:** {f} — {c[1]} · **Priority:** {c[4]} · **Release:** {rel}\n"
           f"**Requirements:** {c[2]} ([SRS]({GH}docs/01-business-analysis/SRS.md)) · **User stories:** {c[3]}\n"
