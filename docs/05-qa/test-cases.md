@@ -125,7 +125,7 @@
 | TC-068 | Sign-in success/failure and access-denied events are logged; passwords, cookies, `Set-Cookie` and `X-XSRF-TOKEN` never logged | NFR-06 | I | H |
 | TC-069 | Backup then restore into an empty environment → same assets, categories, users and photos | NFR-09 | M | H |
 | TC-070 | Key flows usable at 390 px width (register, search, map, details) | NFR-01 | E | H |
-| TC-071 | Keyboard only: register an asset end to end, **including choosing the photo and placing the marker (Enter)**; mobile filter sheet keeps focus inside and Esc returns focus; Enter in a dialog runs its main action; focus never falls to the page after paging or closing a dialog; text contrast ≥ 4.5:1, control borders ≥ 3:1; touch targets ≥ 44 px on 390 px; no duplicate ids | NFR-10 | M | M |
+| TC-071 | Keyboard only: register an asset end to end, **including choosing the photo and placing the marker (Enter)**; mobile filter sheet keeps focus inside and Esc returns focus; Enter in a dialog runs its main action; focus never falls to the page after paging, closing a dialog, **Tab/Shift+Tab out of a date filter, or "Remove photo"** (RV-AR-28); text contrast ≥ 4.5:1, control borders ≥ 3:1; touch targets ≥ 44 px on 390 px; no duplicate ids | NFR-10 | M | M |
 | TC-072 | Smoke test on latest Chrome, Edge, Firefox, Safari (iOS) | NFR-02 | M | H |
 | TC-073 | Fresh machine: the README run guide works with three commands — `cp .env.example .env`, `bash scripts/dev/setup`, `docker compose up --build` — and the app opens on `https://localhost:8443` | NFR-11 | M | H |
 | TC-074 | Dependency rule: Core references no EF Core, Npgsql or ASP.NET assembly; Infrastructure does not reference Api; only Api references both | ADR-003 v3.0 | A | H |

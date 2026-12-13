@@ -1,0 +1,541 @@
+{
+ "titles": {
+  "ar-1366-#/login": "تسجيل الدخول · الأصول الجغرافية",
+  "ar-1366-#/dashboard": "لوحة المؤشرات · الأصول الجغرافية",
+  "ar-1366-#/assets": "الأصول · الأصول الجغرافية",
+  "ar-1366-#/assets?list": "الأصول · الأصول الجغرافية",
+  "ar-1366-#/asset/1": "AST-000001 · الأصول الجغرافية",
+  "ar-1366-#/new": "تسجيل أصل جديد · الأصول الجغرافية",
+  "ar-1366-#/edit/1": "الأصول · الأصول الجغرافية",
+  "ar-1366-#/categories": "التصنيفات · الأصول الجغرافية",
+  "ar-1366-#/users": "المستخدمون · الأصول الجغرافية",
+  "ar-390-#/login": "تسجيل الدخول · الأصول الجغرافية",
+  "ar-390-#/dashboard": "لوحة المؤشرات · الأصول الجغرافية",
+  "ar-390-#/assets": "الأصول · الأصول الجغرافية",
+  "ar-390-#/assets?list": "الأصول · الأصول الجغرافية",
+  "ar-390-#/asset/1": "AST-000001 · الأصول الجغرافية",
+  "ar-390-#/new": "تسجيل أصل جديد · الأصول الجغرافية",
+  "ar-390-#/edit/1": "الأصول · الأصول الجغرافية",
+  "ar-390-#/categories": "التصنيفات · الأصول الجغرافية",
+  "ar-390-#/users": "المستخدمون · الأصول الجغرافية",
+  "en-1366-#/login": "Sign in · GeoAssets",
+  "en-1366-#/dashboard": "Dashboard · GeoAssets",
+  "en-1366-#/assets": "Assets · GeoAssets",
+  "en-1366-#/assets?list": "Assets · GeoAssets",
+  "en-1366-#/asset/1": "AST-000001 · GeoAssets",
+  "en-1366-#/new": "Register a new asset · GeoAssets",
+  "en-1366-#/edit/1": "Assets · GeoAssets",
+  "en-1366-#/categories": "Categories · GeoAssets",
+  "en-1366-#/users": "Users · GeoAssets",
+  "en-390-#/login": "Sign in · GeoAssets",
+  "en-390-#/dashboard": "Dashboard · GeoAssets",
+  "en-390-#/assets": "Assets · GeoAssets",
+  "en-390-#/assets?list": "Assets · GeoAssets",
+  "en-390-#/asset/1": "AST-000001 · GeoAssets",
+  "en-390-#/new": "Register a new asset · GeoAssets",
+  "en-390-#/edit/1": "Assets · GeoAssets",
+  "en-390-#/categories": "Categories · GeoAssets",
+  "en-390-#/users": "Users · GeoAssets"
+ },
+ "small_targets_390": {
+  "ar-390-#/login": [
+   "INPUT#u. 326x42",
+   "INPUT#p. 326x42"
+  ],
+  "ar-390-#/dashboard": [
+   "A.brand 169x32",
+   "BUTTON.st-row 320x43",
+   "BUTTON.st-row 320x43",
+   "BUTTON.st-row 320x43"
+  ],
+  "ar-390-#/assets": [
+   "A.brand 169x32",
+   "INPUT#q. 344x42"
+  ],
+  "ar-390-#/assets?list": [
+   "A.brand 169x32",
+   "INPUT#q. 344x42"
+  ],
+  "ar-390-#/asset/1": [
+   "A.brand 169x32"
+  ],
+  "ar-390-#/new": [
+   "A.brand 169x32",
+   "INPUT#fn. 371x42",
+   "SELECT#fcat. 371x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT#fph.vh 26x40",
+   "INPUT#fcam.vh 26x40"
+  ],
+  "ar-390-#/edit/1": [
+   "A.brand 169x32",
+   "INPUT#fn. 447x42",
+   "SELECT#fcat. 447x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT#fph.vh 26x40",
+   "INPUT#fcam.vh 26x40"
+  ],
+  "ar-390-#/categories": [
+   "A.brand 169x32"
+  ],
+  "ar-390-#/users": [
+   "A.brand 169x32"
+  ],
+  "en-390-#/login": [
+   "INPUT#u. 326x42",
+   "INPUT#p. 326x42"
+  ],
+  "en-390-#/dashboard": [
+   "A.brand 137x32",
+   "BUTTON.st-row 320x43",
+   "BUTTON.st-row 320x43",
+   "BUTTON.st-row 320x43"
+  ],
+  "en-390-#/assets": [
+   "A.brand 137x32",
+   "INPUT#q. 344x42"
+  ],
+  "en-390-#/assets?list": [
+   "A.brand 137x32",
+   "INPUT#q. 344x42"
+  ],
+  "en-390-#/asset/1": [
+   "A.brand 137x32"
+  ],
+  "en-390-#/new": [
+   "A.brand 137x32",
+   "INPUT#fn. 403x42",
+   "SELECT#fcat. 403x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT#fph.vh 26x40",
+   "INPUT#fcam.vh 26x40"
+  ],
+  "en-390-#/edit/1": [
+   "A.brand 137x32",
+   "INPUT#fn. 478x42",
+   "SELECT#fcat. 478x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT. 13x40",
+   "INPUT#fph.vh 26x40",
+   "INPUT#fcam.vh 26x40"
+  ],
+  "en-390-#/categories": [
+   "A.brand 137x32"
+  ],
+  "en-390-#/users": [
+   "A.brand 137x32"
+  ]
+ },
+ "dup_ids_sheet": {
+  "ar": [],
+  "en": []
+ },
+ "sheet_targets": {
+  "ar": [
+   "A.brand 169x32",
+   "INPUT#q. 344x42",
+   "SELECT#sfc. 358x40",
+   "INPUT#sff. 229x40",
+   "INPUT#sft. 229x40"
+  ],
+  "en": [
+   "A.brand 137x32",
+   "INPUT#q. 344x42",
+   "SELECT#sfc. 358x40",
+   "INPUT#sff. 229x40",
+   "INPUT#sft. 229x40"
+  ]
+ },
+ "sheet_date_attrs": {
+  "ar": [
+   [
+    "sff",
+    "numeric",
+    "يوم/شهر/سنة",
+    "sfrom-e",
+    true
+   ],
+   [
+    "sft",
+    "numeric",
+    "يوم/شهر/سنة",
+    "sto-e",
+    true
+   ]
+  ],
+  "en": [
+   [
+    "sff",
+    "numeric",
+    "DD/MM/YYYY",
+    "sfrom-e",
+    true
+   ],
+   [
+    "sft",
+    "numeric",
+    "DD/MM/YYYY",
+    "sto-e",
+    true
+   ]
+  ]
+ },
+ "dates_sheet": {
+  "ar": {
+   "01032026": [
+    "2026-03-01",
+    null,
+    "01032026",
+    ""
+   ],
+   "1/3/2026": [
+    "2026-03-01",
+    null,
+    "1/3/2026",
+    ""
+   ],
+   "01-03-2026": [
+    "2026-03-01",
+    null,
+    "01-03-2026",
+    ""
+   ],
+   "1.3.2026": [
+    "2026-03-01",
+    null,
+    "1.3.2026",
+    ""
+   ],
+   "01 03 2026": [
+    "2026-03-01",
+    null,
+    "01 03 2026",
+    ""
+   ],
+   "٠١٠٣٢٠٢٦": [
+    "2026-03-01",
+    null,
+    "٠١٠٣٢٠٢٦",
+    ""
+   ],
+   "٠١/٠٣/٢٠٢٦": [
+    "2026-03-01",
+    null,
+    "٠١/٠٣/٢٠٢٦",
+    ""
+   ],
+   "31022026": [
+    "",
+    "true",
+    "31022026",
+    "اكتب التاريخ بالصيغة يوم/شهر/سنة"
+   ],
+   "31/02/2026": [
+    "",
+    "true",
+    "31/02/2026",
+    "اكتب التاريخ بالصيغة يوم/شهر/سنة"
+   ],
+   "2026-03-01": [
+    "",
+    "true",
+    "2026-03-01",
+    "اكتب التاريخ بالصيغة يوم/شهر/سنة"
+   ],
+   "1032026": [
+    "",
+    "true",
+    "1032026",
+    "اكتب التاريخ بالصيغة يوم/شهر/سنة"
+   ],
+   "010326": [
+    "",
+    "true",
+    "010326",
+    "اكتب التاريخ بالصيغة يوم/شهر/سنة"
+   ]
+  },
+  "en": {
+   "01032026": [
+    "2026-03-01",
+    null,
+    "01032026",
+    ""
+   ],
+   "1/3/2026": [
+    "2026-03-01",
+    null,
+    "1/3/2026",
+    ""
+   ],
+   "01-03-2026": [
+    "2026-03-01",
+    null,
+    "01-03-2026",
+    ""
+   ],
+   "1.3.2026": [
+    "2026-03-01",
+    null,
+    "1.3.2026",
+    ""
+   ],
+   "01 03 2026": [
+    "2026-03-01",
+    null,
+    "01 03 2026",
+    ""
+   ],
+   "٠١٠٣٢٠٢٦": [
+    "2026-03-01",
+    null,
+    "٠١٠٣٢٠٢٦",
+    ""
+   ],
+   "٠١/٠٣/٢٠٢٦": [
+    "2026-03-01",
+    null,
+    "٠١/٠٣/٢٠٢٦",
+    ""
+   ],
+   "31022026": [
+    "",
+    "true",
+    "31022026",
+    "Enter the date as DD/MM/YYYY"
+   ],
+   "31/02/2026": [
+    "",
+    "true",
+    "31/02/2026",
+    "Enter the date as DD/MM/YYYY"
+   ],
+   "2026-03-01": [
+    "",
+    "true",
+    "2026-03-01",
+    "Enter the date as DD/MM/YYYY"
+   ],
+   "1032026": [
+    "",
+    "true",
+    "1032026",
+    "Enter the date as DD/MM/YYYY"
+   ],
+   "010326": [
+    "",
+    "true",
+    "010326",
+    "Enter the date as DD/MM/YYYY"
+   ]
+  }
+ },
+ "desk_date_attrs": {
+  "ar": [
+   [
+    "ff",
+    "numeric",
+    "يوم/شهر/سنة",
+    "from-e",
+    true
+   ],
+   [
+    "ft",
+    "numeric",
+    "يوم/شهر/سنة",
+    "to-e",
+    true
+   ]
+  ],
+  "en": [
+   [
+    "ff",
+    "numeric",
+    "DD/MM/YYYY",
+    "from-e",
+    true
+   ],
+   [
+    "ft",
+    "numeric",
+    "DD/MM/YYYY",
+    "to-e",
+    true
+   ]
+  ]
+ },
+ "desk_date": {
+  "ar": [
+   "",
+   "من ١٦٤. ضيّق الن"
+  ],
+  "en": [
+   "",
+   null
+  ]
+ },
+ "desk_date_focus": {
+  "ar": "SELECT#roleSel",
+  "en": "SELECT#roleSel"
+ },
+ "search": {
+  "ar": {
+   "12": "١٣ نتيجة",
+   "١٢": "١٣ نتيجة",
+   "۱۲": "١٣ نتيجة",
+   "AST-٠٠٠٠١٢": "نتيجة واحدة",
+   "اشاره": "١٧ نتيجة",
+   "مدرسه": "١٧ نتيجة"
+  },
+  "en": {
+   "12": "13 results",
+   "١٢": "13 results",
+   "۱۲": "13 results",
+   "AST-٠٠٠٠١٢": "1 result",
+   "اشاره": "17 results",
+   "مدرسه": "17 results"
+  }
+ },
+ "plurals": {
+  "ar": [
+   [
+    "لا توجد نتائج",
+    "لا أصول"
+   ],
+   [
+    "نتيجة واحدة",
+    "أصل واحد"
+   ],
+   [
+    "نتيجتان",
+    "أصلان"
+   ],
+   [
+    "<span class=\"num-t\">٣</span> نتائج",
+    "<span class=\"num-t\">٣</span> أصول"
+   ],
+   [
+    "<span class=\"num-t\">١٠</span> نتائج",
+    "<span class=\"num-t\">١٠</span> أصول"
+   ],
+   [
+    "<span class=\"num-t\">١١</span> نتيجة",
+    "<span class=\"num-t\">١١</span> أصلًا"
+   ],
+   [
+    "<span class=\"num-t\">٩٩</span> نتيجة",
+    "<span class=\"num-t\">٩٩</span> أصلًا"
+   ],
+   [
+    "<span class=\"num-t\">١٠٠</span> نتيجة",
+    "<span class=\"num-t\">١٠٠</span> أصل"
+   ],
+   [
+    "<span class=\"num-t\">١٠١</span> نتيجة",
+    "<span class=\"num-t\">١٠١</span> أصل"
+   ],
+   [
+    "<span class=\"num-t\">١٠٢</span> نتيجة",
+    "<span class=\"num-t\">١٠٢</span> أصل"
+   ],
+   [
+    "<span class=\"num-t\">١٦٤</span> نتيجة",
+    "<span class=\"num-t\">١٦٤</span> أصلًا"
+   ]
+  ],
+  "en": [
+   [
+    "<span class=\"num-t\">0</span> results",
+    "<span class=\"num-t\">0</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">1</span> result",
+    "<span class=\"num-t\">1</span> asset"
+   ],
+   [
+    "<span class=\"num-t\">2</span> results",
+    "<span class=\"num-t\">2</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">3</span> results",
+    "<span class=\"num-t\">3</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">10</span> results",
+    "<span class=\"num-t\">10</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">11</span> results",
+    "<span class=\"num-t\">11</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">99</span> results",
+    "<span class=\"num-t\">99</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">100</span> results",
+    "<span class=\"num-t\">100</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">101</span> results",
+    "<span class=\"num-t\">101</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">102</span> results",
+    "<span class=\"num-t\">102</span> assets"
+   ],
+   [
+    "<span class=\"num-t\">164</span> results",
+    "<span class=\"num-t\">164</span> assets"
+   ]
+  ]
+ },
+ "digits_sample": {
+  "ar": [
+   "١٬٢٣٤",
+   "٠٢/٠٣/٢٠٢٦"
+  ],
+  "en": [
+   "1,234",
+   "02/03/2026"
+  ]
+ },
+ "updated": {
+  "ar": [
+   "آخر تحديث\n١٧:٠٥",
+   "17:05",
+   "9:5"
+  ],
+  "en": [
+   "Updated\n17:05",
+   "17:05",
+   "9:5"
+  ]
+ },
+ "dash_bar_label": {
+  "ar": "بحالة جيدة ٩١، يحتاج إلى صيانة ٣٦، خارج الخدمة ٣٧",
+  "en": "Good 91، Needs maintenance 36، Out of service 37"
+ },
+ "login_after_nav": {
+  "ar": "تسجيل الدخول · الأصول الجغرافية",
+  "en": "Sign in · GeoAssets"
+ },
+ "viewer_403": {
+  "ar": [
+   "التصنيفات · الأصول الجغرافية",
+   "ليست لديك صلاحية لهذه الصفحة\nهذه الصفحة متاحة لمدير النظام ف"
+  ],
+  "en": [
+   "Categories · GeoAssets",
+   "You don't have access to this page\nThis page is available to"
+  ]
+ }
+}
+PAGE ERRORS: none

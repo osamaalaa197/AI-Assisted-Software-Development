@@ -29,6 +29,7 @@
 | 2026-12-13 | 00 | Re-reviews of the fixes: security + GIS, traceability + Arabic UX (2 agent runs) | 0.35h | Agent run time 7 + 13 min; ≈ 505,000 tokens (review-log) |
 | 2026-12-13 | 02 | Re-review fixes: prototype v1.4.4 (keyboard photo picker, focus, targets, dates, titles) and its QA scripts | 1.0h | D-33; estimated from the 08:25–13:45 UTC window with breaks |
 | 2026-12-13 | 03 | Re-review fixes: ADR-007/008/010/011, certificates, data model, API contract, TC-009/038/055/057/064/067/071/073 | 0.75h | D-33; estimated |
+| 2026-12-13 | 00 | Scoped re-reviews (Arabic UX, GIS, G3 pack) and gate re-run, ≈ 279,556 tokens, 19 min; fixes for RV-AR-28, RV-GIS-21, RV-AI-12/13 | 0.5h | D-33 |
 | 2026-12-13 | 00 | Re-review fixes: approval-hash, coverage, backlog-sync and time-share scripts, CI, G3 pack v3.0; gate review (review-01 + review-07, ≈ 228,000 tokens, 8 min) and its fixes | 1.0h | D-33 |
 
 ## Note on these figures

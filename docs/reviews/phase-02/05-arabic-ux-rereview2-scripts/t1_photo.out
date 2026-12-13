@@ -1,0 +1,200 @@
+{
+ "ar-1366": {
+  "tab_order": [
+   "SELECT#fcat",
+   "INPUT",
+   "TEXTAREA#fno",
+   "BUTTON[pick=fph]",
+   "DIV#pickmap «اضغط على الخريطة لتحديد موقع الأصل»",
+   "BUTTON «Close»",
+   "BUTTON#gps",
+   "BUTTON#ctr",
+   "A",
+   "BUTTON"
+  ],
+  "photo_btn_in_tab_order": [
+   "BUTTON[pick=fph]"
+  ],
+  "focus_visible_style": [
+   true,
+   "solid",
+   "2px",
+   "rgb(11, 110, 79)",
+   "none"
+  ],
+  "chooser_Enter": true,
+  "after_choose_focus": "BUTTON[pick=fph]",
+  "rmPh_visible": true,
+  "thumb_html": "<img alt=\"\" src=\"blob:null/febcd852-5c90-4fc1-a790-dfce4e045a35\">",
+  "chooser_Space": true,
+  "bad_type_msg": "الصورة يجب أن تكون JPG أو PNG",
+  "focus_after_bad": "BUTTON[pick=fph]",
+  "ep_referenced_by": [],
+  "ep_role_live": [
+   null,
+   null
+  ],
+  "photo_group_label": [
+   null,
+   "اختيار صورة",
+   null
+  ],
+  "after_remove_focus": "BODY",
+  "rmPh_hidden_after": true,
+  "take_btn_visible": false,
+  "aria_invalid_fn_fcat": [
+   "true",
+   "true"
+  ],
+  "focus_after_invalid": "INPUT#fn"
+ },
+ "ar-390": {
+  "tab_order": [
+   "SELECT#fcat",
+   "INPUT",
+   "TEXTAREA#fno",
+   "BUTTON[pick=fph]",
+   "BUTTON[pick=fcam]",
+   "DIV#pickmap «اضغط على الخريطة لتحديد موقع الأصل»",
+   "BUTTON «Close»",
+   "BUTTON#gps",
+   "BUTTON#ctr",
+   "A",
+   "BUTTON"
+  ],
+  "photo_btn_in_tab_order": [
+   "BUTTON[pick=fph]",
+   "BUTTON[pick=fcam]"
+  ],
+  "focus_visible_style": [
+   true,
+   "solid",
+   "2px",
+   "rgb(11, 110, 79)",
+   "none"
+  ],
+  "chooser_Enter": true,
+  "after_choose_focus": "BUTTON[pick=fph]",
+  "rmPh_visible": true,
+  "thumb_html": "<img alt=\"\" src=\"blob:null/99f6d341-227b-460b-8eb4-4eca388906ee\">",
+  "chooser_Space": true,
+  "bad_type_msg": "الصورة يجب أن تكون JPG أو PNG",
+  "focus_after_bad": "BUTTON[pick=fph]",
+  "ep_referenced_by": [],
+  "ep_role_live": [
+   null,
+   null
+  ],
+  "photo_group_label": [
+   null,
+   "اختيار صورة",
+   null
+  ],
+  "after_remove_focus": "BODY",
+  "rmPh_hidden_after": true,
+  "take_btn_visible": true,
+  "take_chooser": true,
+  "aria_invalid_fn_fcat": [
+   "true",
+   "true"
+  ],
+  "focus_after_invalid": "INPUT#fn"
+ },
+ "en-1366": {
+  "tab_order": [
+   "SELECT#fcat",
+   "INPUT",
+   "TEXTAREA#fno",
+   "BUTTON[pick=fph]",
+   "DIV#pickmap «Tap the map to set the asset location»",
+   "BUTTON «Close»",
+   "BUTTON#gps",
+   "BUTTON#ctr",
+   "A",
+   "BUTTON"
+  ],
+  "photo_btn_in_tab_order": [
+   "BUTTON[pick=fph]"
+  ],
+  "focus_visible_style": [
+   true,
+   "solid",
+   "2px",
+   "rgb(11, 110, 79)",
+   "none"
+  ],
+  "chooser_Enter": "NO Timeout 3000ms exceeded while waiting for event \"filechooser",
+  "chooser_Space": true,
+  "bad_type_msg": "Photo must be JPG or PNG",
+  "focus_after_bad": "BUTTON[pick=fph]",
+  "ep_referenced_by": [],
+  "ep_role_live": [
+   null,
+   null
+  ],
+  "photo_group_label": [
+   null,
+   "Choose photo",
+   null
+  ],
+  "take_btn_visible": false,
+  "aria_invalid_fn_fcat": [
+   "true",
+   "true"
+  ],
+  "focus_after_invalid": "INPUT#fn"
+ },
+ "en-390": {
+  "tab_order": [
+   "SELECT#fcat",
+   "INPUT",
+   "TEXTAREA#fno",
+   "BUTTON[pick=fph]",
+   "BUTTON[pick=fcam]",
+   "DIV#pickmap «Tap the map to set the asset location»",
+   "BUTTON «Close»",
+   "BUTTON#gps",
+   "BUTTON#ctr",
+   "A",
+   "BUTTON"
+  ],
+  "photo_btn_in_tab_order": [
+   "BUTTON[pick=fph]",
+   "BUTTON[pick=fcam]"
+  ],
+  "focus_visible_style": [
+   true,
+   "solid",
+   "2px",
+   "rgb(11, 110, 79)",
+   "none"
+  ],
+  "chooser_Enter": true,
+  "after_choose_focus": "BUTTON[pick=fph]",
+  "rmPh_visible": true,
+  "thumb_html": "<img alt=\"\" src=\"blob:null/44cd3a1a-8dc7-4717-a7f4-80fd5da11320\">",
+  "chooser_Space": true,
+  "bad_type_msg": "Photo must be JPG or PNG",
+  "focus_after_bad": "BUTTON[pick=fph]",
+  "ep_referenced_by": [],
+  "ep_role_live": [
+   null,
+   null
+  ],
+  "photo_group_label": [
+   null,
+   "Choose photo",
+   null
+  ],
+  "after_remove_focus": "BODY",
+  "rmPh_hidden_after": true,
+  "take_btn_visible": true,
+  "take_chooser": true,
+  "aria_invalid_fn_fcat": [
+   "true",
+   "true"
+  ],
+  "focus_after_invalid": "INPUT#fn"
+ }
+}
+PAGE ERRORS: none

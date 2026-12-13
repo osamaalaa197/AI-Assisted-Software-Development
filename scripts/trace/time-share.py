@@ -8,5 +8,10 @@ for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):
     m = re.match(r'\| (\d{4}-\d\d-\d\d) \| ([^|]+) \|[^|]*\| ([\d.]+)h \|', l)
     if m: rows.append((m.group(2).strip(), float(m.group(3))))
 tot = sum(h for _, h in rows); meth = sum(h for p, h in rows if p.startswith('00'))
+fix = 0.0
+for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):
+    m = re.match(r'\| \d{4}-\d\d-\d\d \| (0[1-6]) \| ([^|]*)\| ([\d.]+)h \|', l)
+    if m and re.search(r'(?i)re-review fix|review fix', m.group(2)): fix += float(m.group(3))
 print(f"Logged {tot:.2f} h; methodology (phase 00…) {meth:.2f} h = {100*meth/tot:.1f} %")
+print(f"With review fixes booked on phases 01–06 counted as methodology: {meth+fix:.2f} h = {100*(meth+fix)/tot:.1f} %")
 if '--percent' in sys.argv: print(round(100*meth/tot))

@@ -1,0 +1,162 @@
+{
+ "ar-1366": {
+  "next_to_last_final_focus": "BUTTON#pp «السابق»",
+  "next_focus_lost_steps": 0,
+  "prev_to_first_final_focus": "BUTTON#pn «التالي»",
+  "prev_focus_lost_steps": 0,
+  "cat_add_enter": "BUTTON#addC",
+  "cat_add_esc": "BUTTON#addC",
+  "cat_edit_enter": "BUTTON[e=1797170630452] «تعديل: اختبار2»",
+  "del_dialog_focus": "BUTTON[cancel=]",
+  "cat_delete_after": "BUTTON[d=1797170630452] «حذف: اختبار2»",
+  "cats_rows": 4,
+  "users_add_btn": "addU",
+  "user_add_enter": "BUTTON#addU",
+  "user_dialog_open": false,
+  "user_edit_enter": "BUTTON[ue=2] «تعديل»",
+  "user_pw_enter": "BUTTON[up=2] «كلمة المرور»",
+  "user_toggle": "BUTTON[ut=2] «تفعيل»",
+  "user_labels_row2": [
+   [
+    "تعديل",
+    "إيقاف",
+    "كلمة المرور"
+   ],
+   [
+    "تعديل",
+    "تفعيل",
+    "كلمة المرور"
+   ],
+   [
+    "تعديل",
+    "تفعيل",
+    "كلمة المرور"
+   ]
+  ],
+  "details_buttons": [
+   "cpBtn|",
+   "delBtn|حذف",
+   "|×"
+  ]
+ },
+ "ar-390": {
+  "next_to_last_final_focus": "BUTTON#pp «السابق»",
+  "next_focus_lost_steps": 0,
+  "prev_to_first_final_focus": "BUTTON#pn «التالي»",
+  "prev_focus_lost_steps": 0,
+  "cat_add_enter": "BUTTON#addC",
+  "cat_add_esc": "BUTTON#addC",
+  "cat_edit_enter": "BUTTON[e=1797170638598] «تعديل: اختبار2»",
+  "del_dialog_focus": "BUTTON[cancel=]",
+  "cat_delete_after": "BUTTON[d=1797170638598] «حذف: اختبار2»",
+  "cats_rows": 4,
+  "users_add_btn": "addU",
+  "user_add_enter": "BUTTON#addU",
+  "user_dialog_open": false,
+  "user_edit_enter": "BUTTON[ue=2] «تعديل»",
+  "user_pw_enter": "BUTTON[up=2] «كلمة المرور»",
+  "user_toggle": "BUTTON[ut=2] «تفعيل»",
+  "user_labels_row2": [
+   [
+    "تعديل",
+    "إيقاف",
+    "كلمة المرور"
+   ],
+   [
+    "تعديل",
+    "تفعيل",
+    "كلمة المرور"
+   ],
+   [
+    "تعديل",
+    "تفعيل",
+    "كلمة المرور"
+   ]
+  ],
+  "details_buttons": [
+   "cpBtn|",
+   "delBtn|حذف",
+   "|×"
+  ]
+ },
+ "en-1366": {
+  "next_to_last_final_focus": "BUTTON#pp «Previous»",
+  "next_focus_lost_steps": 0,
+  "prev_to_first_final_focus": "BUTTON#pn «Next»",
+  "prev_focus_lost_steps": 0,
+  "cat_add_enter": "BUTTON#addC",
+  "cat_add_esc": "BUTTON#addC",
+  "cat_edit_enter": "BUTTON[e=1797170646574] «Edit: Test A»",
+  "del_dialog_focus": "BUTTON[cancel=]",
+  "cat_delete_after": "BUTTON[d=1797170646574] «Delete: Test A»",
+  "cats_rows": 4,
+  "users_add_btn": "addU",
+  "user_add_enter": "BUTTON#addU",
+  "user_dialog_open": false,
+  "user_edit_enter": "BUTTON[ue=2] «Edit»",
+  "user_pw_enter": "BUTTON[up=2] «Password»",
+  "user_toggle": "BUTTON[ut=2] «Reactivate»",
+  "user_labels_row2": [
+   [
+    "Edit",
+    "Deactivate",
+    "Password"
+   ],
+   [
+    "Edit",
+    "Reactivate",
+    "Password"
+   ],
+   [
+    "Edit",
+    "Reactivate",
+    "Password"
+   ]
+  ],
+  "details_buttons": [
+   "cpBtn|",
+   "delBtn|Delete",
+   "|×"
+  ]
+ },
+ "en-390": {
+  "next_to_last_final_focus": "BUTTON#pp «Previous»",
+  "next_focus_lost_steps": 0,
+  "prev_to_first_final_focus": "BUTTON#pn «Next»",
+  "prev_focus_lost_steps": 0,
+  "cat_add_enter": "BUTTON#addC",
+  "cat_add_esc": "BUTTON#addC",
+  "cat_edit_enter": "BUTTON[e=1797170654660] «Edit: Test A»",
+  "del_dialog_focus": "BUTTON[cancel=]",
+  "cat_delete_after": "BUTTON[d=1797170654660] «Delete: Test A»",
+  "cats_rows": 4,
+  "users_add_btn": "addU",
+  "user_add_enter": "BUTTON#addU",
+  "user_dialog_open": false,
+  "user_edit_enter": "BUTTON[ue=2] «Edit»",
+  "user_pw_enter": "BUTTON[up=2] «Password»",
+  "user_toggle": "BUTTON[ut=2] «Reactivate»",
+  "user_labels_row2": [
+   [
+    "Edit",
+    "Deactivate",
+    "Password"
+   ],
+   [
+    "Edit",
+    "Reactivate",
+    "Password"
+   ],
+   [
+    "Edit",
+    "Reactivate",
+    "Password"
+   ]
+  ],
+  "details_buttons": [
+   "cpBtn|",
+   "delBtn|Delete",
+   "|×"
+  ]
+ }
+}

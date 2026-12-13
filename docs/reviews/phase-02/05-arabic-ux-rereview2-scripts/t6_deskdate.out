@@ -1,0 +1,43 @@
+{
+ "ar": {
+  "after_more": "BUTTON#moreBtn",
+  "tab1": "INPUT#ff[date=from]",
+  "from": "2026-03-01",
+  "focus_after_from": "BODY",
+  "to_invalid": [
+   "",
+   null,
+   ""
+  ],
+  "focus_after_to_invalid": "INPUT#q «ابحث بالاسم أو رقم الأصل»",
+  "chips": [
+   "من ٠١/٠٣/٢٠٢٦"
+  ],
+  "count": "لا توجد نتائج",
+  "edit_h1_title": [
+   "تعديل الأصل",
+   "الأصول · الأصول الجغرافية"
+  ]
+ },
+ "en": {
+  "after_more": "BUTTON#moreBtn",
+  "tab1": "INPUT#ff[date=from]",
+  "from": "2026-03-01",
+  "focus_after_from": "BODY",
+  "to_invalid": [
+   "",
+   null,
+   ""
+  ],
+  "focus_after_to_invalid": "INPUT#q «Search by name or asset number»",
+  "chips": [
+   "From 01/03/2026"
+  ],
+  "count": "0 results",
+  "edit_h1_title": [
+   "Edit asset",
+   "Assets · GeoAssets"
+  ]
+ }
+}
+PAGE ERRORS: none

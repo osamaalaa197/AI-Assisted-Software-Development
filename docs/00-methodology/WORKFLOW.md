@@ -46,7 +46,7 @@ Reviews found real defects (review log: 10 Blockers, 40 Majors in 5 runs), but r
 **Rule:** a gate is not presented while a due review is missing or has an open Blocker.
 
 ### Keeping the method proportionate (QR-12)
-Time spent on methodology (reviews, gate packs, process documents, re-work of documents) is logged with phase `00` in TIME-LOG. The current share is computed by `python3 scripts/trace/time-share.py` (never typed by hand, QR-04); phases 00–03 were well above target. The target from Phase 04 is **≤ 15 %**, checked at each slice calibration. Above target → drop or automate a step, never skip tests.
+Time spent on methodology (reviews, gate packs, process documents, process scripts) is logged with phase `00` in TIME-LOG; fixing a product document or the prototype after a review is logged on its own phase, and `time-share.py` also prints the share with those fixes counted as methodology. The current share is computed by `python3 scripts/trace/time-share.py` (never typed by hand, QR-04); phases 00–03 were well above target. The target from Phase 04 is **≤ 15 %**, checked at each slice calibration. Above target → drop or automate a step, never skip tests.
 Risk areas of the current project: PROJECT-PROFILE.md.
 
 ### After a FAIL (QR-07)

@@ -148,7 +148,7 @@ Defect fixes only; screens, flows and scope unchanged. Report: [phase-02/05-arab
 | **Digits in input** | Search and date fields accept Arabic-Indic (٠–٩) and Persian digits and normalise them to Western digits before matching (RV-AR-07) |
 | **Dates** | Date filters are text fields in **DD/MM/YYYY** (any digits), validated, not the browser's locale-dependent date picker; displayed dates are computed in **Asia/Riyadh** (RV-AR-09, RV-AR-19) |
 | **Distances** | Always one decimal (e.g. «٣٫٢ م») (RV-AR-19) |
-| **Focus** | After any re-render focus returns to the same control; when it no longer exists, to the page heading (RV-AR-02) |
+| **Focus** | After any re-render focus returns to the same control; when it no longer exists, to the page heading (RV-AR-02). A re-render caused by `change` while focus is moving (Tab/Shift+Tab out of a field) keeps focus on the **next** control; after "Remove photo", focus goes to "Choose photo" (RV-AR-28) |
 | **Keyboard map** | Location map: arrows pan, **Enter** (or "Place marker at map centre") puts the marker at the centre; the marker can be moved with the arrows once focused (RV-AR-03) |
 | **Sheets & dialogs** | Mobile filter sheet: focus moves in, Tab is trapped, Esc closes, focus returns to the Filters button. Dialogs: **Enter = primary action** (Save/Delete), Cancel is a plain button; errors appear under the field that has them, fields carry `required`, `aria-invalid`, `aria-describedby` (RV-AR-04, RV-AR-08, RV-AR-13) |
 | **Touch targets** | ≥ 44 × 44 px on mobile for every button, chip, toggle and icon button (RV-AR-10) |
