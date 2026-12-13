@@ -31,6 +31,7 @@ The simplest architecture that satisfies the approved SRS and design, with every
 - [ ] Each dependency is justified; nothing added "just in case".
 - [ ] Setup can be run by a reviewer with ≤3 commands.
 - [ ] Sources and dates for every external fact (QR-05); decision owner named on every ADR (QR-10).
+- [ ] Every capability or figure labelled proven / expected (with the task and TC that will prove it) / estimate (QR-13); real-database tests planned for spatial rules, concurrency and transactions.
 - [ ] Estimation basis, allowances and critical path present and generated (QR-06).
 
 ## Gate G3

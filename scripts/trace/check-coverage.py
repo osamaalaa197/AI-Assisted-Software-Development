@@ -53,7 +53,7 @@ report.append(f'Optional enhancements: {len(oe)}; optional TCs: {sum(v["opt"] fo
 rows=[[x.strip() for x in l.strip().strip('|').split('|')] for l in tcf.split('\n') if re.match(r'\| TC-\d{3} \|',l)]
 opt=[r[0] for r in rows if 'Optional' in r[1]]; req=[r for r in rows if 'Optional' not in r[1]]
 man=[r[0] for r in rows if r[-2].strip()=='M']
-block=(f"- Test cases: **{len(rows)}** — **{len(req)} required for system acceptance** ({sum(r[-1]=='H' for r in req)} High, {sum(r[-1]=='M' for r in req)} Medium) and **{len(opt)} optional** ({', '.join(opt)}; they never block acceptance).\n"
+block=(f"- Test cases: **{len(rows)}** — **{len(req)} required for system acceptance** ({sum(r[-1]=='H' for r in req)} High, {sum(r[-1]=='M' for r in req)} Medium — all must pass, LIFECYCLE §2) and **{len(opt)} optional** ({', '.join(opt)}; they never block acceptance).\n"
        f"- Automated: {len(rows)-len(man)}; manual-only: {len(man)} ({', '.join(man)}).\n"
        f"- {'; '.join(report)}.")
 if '--write' in sys.argv:

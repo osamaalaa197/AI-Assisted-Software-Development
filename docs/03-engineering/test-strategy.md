@@ -16,6 +16,7 @@ Goal (NFR-11): every Must FR has at least one automated test; tests, not claims,
 
 ## Why real PostGIS in tests
 The riskiest rules (≤ 10 m, inside KSA, Arabic partial search) live in SQL. Mocking the database would test nothing that matters, so integration tests run against the same PostGIS image as production via Testcontainers (Docker is already available locally and on GitHub runners).
+**Unit tests of isolated rules do not replace these** (BO feedback 3 §1): spatial results, **concurrency** (number sequence, row-version conflicts, last-admin rule — TC-017, TC-082) and **transactions** (asset + photo, archive — TC-083) are proven only against the real database.
 
 ## Targets
 - 100 % of Must FRs covered by ≥ 1 automated test (tracked in the traceability matrix).

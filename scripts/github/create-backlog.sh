@@ -3,6 +3,7 @@
 # Labels, release milestones, one issue per FEAT and per T; each task links its feature, each feature's task list links
 # its tasks. Safe to re-run: an issue that already exists (matched by its "ID:" title prefix) is UPDATED to the current
 # title, body and milestone instead of duplicated (set SKIP_UPDATE=1 to leave existing issues untouched).
+# Open T-/FEAT- issues whose ID is no longer in the backlog are closed as "not planned" with a comment.
 # Requirements: GitHub CLI (`winget install GitHub.cli`), then `gh auth login`. Run from the repo root in Git Bash:
 #   bash scripts/github/create-backlog.sh            (or with DRY_RUN=1 to only print what it would do)
 set -euo pipefail
@@ -15,7 +16,7 @@ while IFS='|' read -r name color desc; do
   run gh label create "$name" -R "$REPO" --color "$color" --description "$desc" --force >/dev/null
 done <<'L'
 feature|0E8A16|Feature FEAT-nn: deliverable unit of approved requirements
-task|1D76DB|Task T-nn: <= 4 h, design first, closes test cases
+task|1D76DB|Task T-nn: built by the AI agent, design note first, closes test cases
 bug|D73A4A|Bug BUG-nn: linked to FEAT and TC
 severity:critical|B60205|Blocks core use, security hole or data loss
 severity:major|D93F0B|Wrong behaviour without workaround
@@ -65,6 +66,10 @@ create(){ # kind id title milestone file slice parents
   printf '%s\n' "$body" > "$tmp"
   local labels="$kind"; [ -n "$slice" ] && labels="$labels,slice:$slice"
   if [ -n "$n" ]; then
+    # drop slice labels that no longer match (task ids were re-used by plan v4/v5)
+    for old in $(gh issue view "$n" -R "$REPO" --json labels --jq '.labels[].name' | grep '^slice:' || true); do
+      [ "$old" = "slice:$slice" ] || run gh issue edit "$n" -R "$REPO" --remove-label "$old" >/dev/null
+    done
     run gh issue edit "$n" -R "$REPO" --title "$title" --body-file "$tmp" --add-label "$labels" --milestone "$ms" >/dev/null
     rm -f "$tmp"; NUM[$id]=$n; echo "  updated: #$n $title"; return
   fi
@@ -86,6 +91,19 @@ while IFS=$'\t' read -r kind id title ms file slice parents; do
   done
   run gh issue edit "${NUM[$id]}" -R "$REPO" --body-file "$tmp" >/dev/null; rm -f "$tmp"
 done < "$DIR/index.tsv"
+
+echo "== Closing issues of tasks/features no longer in the plan (superseded)"
+if [ "${DRY_RUN:-0}" != 1 ]; then
+  ids_now="$(cut -f2 "$DIR/index.tsv")"
+  gh api "repos/$REPO/issues?state=open&per_page=100" --paginate --jq '.[] | select(.pull_request == null) | "\(.number)\t\(.title)"' |
+  while IFS=$'\t' read -r n t; do
+    id="${t%%:*}"
+    [[ "$id" =~ ^(T|FEAT)-[0-9]{2}$ ]] || continue
+    grep -qx "$id" <<<"$ids_now" && continue
+    gh issue close "$n" -R "$REPO" --reason "not planned" --comment "Superseded by the current implementation plan (${PLAN_NOTE:-see docs/03-engineering/implementation-plan.md}). Its work and test cases are now inside the tasks listed there." >/dev/null
+    echo "  closed: #$n $t"
+  done
+fi
 
 echo "== Writing scripts/github/issue-map.tsv (ID -> issue number) for the traceability matrix"
 [ "${DRY_RUN:-0}" = 1 ] && { echo "DRY: issue-map.tsv not written"; exit 0; }

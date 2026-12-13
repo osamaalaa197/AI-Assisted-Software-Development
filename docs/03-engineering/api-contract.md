@@ -1,5 +1,5 @@
 # API Contract
-**Version 1.1 · 2026-12-12 · Status: submitted for Gate G3** (1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
+**Version 1.2 · 2026-12-13 · Status: submitted for Gate G3** (1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
 
 Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing calls send header `X-XSRF-TOKEN`. The full machine-readable contract is generated as OpenAPI at `/openapi/v1.json` during implementation and must match this table.
 
@@ -26,7 +26,7 @@ Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing 
 | GET `/assets/{id}` | 👁 | full record | 200 · 404 (also for archived) | FR-15, FR-25 |
 | GET `/assets/nearby` | 🅰 | `lat,lng,categoryId?,excludeId?` → `{insideKsa, nearby:[{id,assetNumber,name,distanceM}]}`; without `categoryId` only `insideKsa` is answered, so the map gives inside-KSA feedback on the first tap (RV-GIS-19) | 200 · 400 `INVALID_COORDINATE` | FR-22, FR-26 |
 | POST `/assets` | 🅰 | multipart: `name,categoryId,status,lat,lng,notes?,photo?` | 201 · 400 field errors · 422 `OUTSIDE_KSA` | FR-09–FR-13, FR-20–FR-22 |
-| PUT `/assets/{id}` | 🅰 | same fields; `removePhoto?`; number & date ignored | 200 · 400 · 404 (also archived) · 422 `OUTSIDE_KSA` | FR-12, FR-13, FR-22 |
+| PUT `/assets/{id}` | 🅰 | same fields + `version` (from GET); `removePhoto?`; number & date ignored | 200 · 400 · 404 (also archived) · 409 `CONFLICT` (changed by someone else since it was opened — TC-082) · 422 `OUTSIDE_KSA` | FR-12, FR-13, FR-22 |
 | DELETE `/assets/{id}` | 🅰 | archive (soft delete) | 204 · 404 (also already archived) | FR-14 |
 | GET `/assets/{id}/photo` · `/thumbnail` | 👁 | re-encoded image bytes; headers per ADR-010 v1.1 | 200 · 404 (no photo, or asset archived) | FR-13, FR-15, FR-25 |
 | GET `/dashboard` | 👁 | `{total, byStatus{}, byCategory[]}` active only | 200 | FR-31 |
@@ -42,6 +42,7 @@ RFC 9457 *Problem Details*: `{ "type", "title", "status", "code", "errors": { "f
 |---|---|
 | `REQUIRED`, `MAX_LENGTH` | field validation (FR-09) |
 | `PHOTO_TYPE`, `PHOTO_SIZE`, `PHOTO_DIMENSIONS` | not a decodable JPEG/PNG; > 5 MB; > 8,000 px per side or 40 MP (FR-13, ADR-010 v1.1) |
+| `CONFLICT` | the asset was changed by another user after it was opened; reload and retry (optimistic concurrency, engineering decision D-34) |
 | `INVALID_COORDINATE` | missing, non-finite or out-of-range lat/lng (ADR-008 v1.1) |
 | `INVALID_VALUE` | parameter outside the validation table below |
 | `OUTSIDE_KSA` | point not covered by boundary (FR-22) |

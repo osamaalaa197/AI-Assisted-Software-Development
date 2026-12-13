@@ -1,5 +1,5 @@
 # ADR-006 — Map library, tiles and clustering
-**Status:** Proposed for G3 · **v2.0 (2026-12-12)**: ArcGIS compared, map library vs GIS platform explained, tile costs and terms sourced (BO feedback 4.4) · **Evidence:** [technology research §2](../research/2026-12-12-technology-research.md) · **Drivers:** FR-21, FR-23–FR-25, NFR-04, NFR-08, Q20, Q22, Q25 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **v2.1 (2026-12-13)**: tile source for the trial decided by the AI Lead (Q75 answered: our responsibility, nothing paid without approval, enterprise production out of scope); map payload size marked as expected until measured · v2.0 (2026-12-12): ArcGIS compared, map library vs GIS platform explained, tile costs and terms sourced (BO feedback 4.4) · **Evidence:** [technology research §2](../research/2026-12-12-technology-research.md) · **Drivers:** FR-21, FR-23–FR-25, NFR-04, NFR-08, Q20, Q22, Q25 · **Date:** 2026-12-11
 
 ## Context
 The map is the core of the product (FR-21–FR-25). Tiles must be free with good Saudi coverage (Q20, Q71); ~10,000 points must stay fast (NFR-03, NFR-04); clustering is left to the engineering choice (Q25).
@@ -21,11 +21,13 @@ The map is the core of the product (FR-21–FR-25). Tiles must be free with good
 ## Options — tiles
 | Environment | Choice | Why |
 |---|---|---|
-| Development / test / demo | OpenStreetMap standard tiles with attribution | Free, good Saudi coverage; the OSM tile usage policy allows low-volume use with a valid Referer and attribution |
-| Production (out of current scope, Q52) | **Decided by the BO in Q75** (options in "Tiles: terms and real operating cost" below; proposed default: Esri basemaps within the free tier). The CSP `img-src` lists exactly the chosen tile host | Free, no third-party dependency, no heavy-use policy issue. To confirm when hosting is decided |
+| Development / test / demo / **trial (decided, Q75)** | OpenStreetMap standard tiles with attribution | Free, no account or key, good Saudi coverage; the OSM tile usage policy allows low-volume use with a valid Referer and attribution — a trial with a few users is low volume. No service guarantee: if tiles are unavailable the map shows its error state and the rest of the app keeps working |
+| Enterprise production (**out of the current scope** — BO feedback 3 §5) | Not decided now. Options kept below for when hosting is planned; any paid option needs BO approval (Q71). The CSP `img-src` lists exactly the chosen tile host | Free, no third-party dependency, no heavy-use policy issue. To confirm when hosting is decided |
 
 ## Decision
-Leaflet + client-side clustering; OSM tiles now; production tile source decided with hosting.
+Leaflet + client-side clustering; OSM standard tiles for development and the trial; an enterprise production tile source is outside the current scope.
+
+**Proven vs expected (BO feedback 3 §1):** the map payload (points as `[id, lat, lng, status, categoryId]`, gzip/brotli) is **expected** to stay small at 10,000 assets — **not measured yet**; T-13 measures the compressed size against a 300 KB threshold (TC-084) and T-15 the load time at 10,000 and 100,000 assets (TC-053). Until then only the estimate above is given.
 
 ## Consequences
 + Same map code as the prototype. − A production tile decision remains open (recorded, not blocking).
@@ -36,7 +38,7 @@ How this decision is proven in practice: TC-050–TC-053 (map behaviour and load
 ## Changes after independent review (v1.1 · 2026-12-12)
 - **Attribution on every map** including the small map on the details page (RV-GIS-11).
 - **Referrer-Policy `strict-origin-when-cross-origin`** and CSP `img-src 'self' https://tile.openstreetmap.org` so OSM receives the Referer it requires (BUG-P01 must not return) (RV-GIS-11, RV-SEC-15).
-- **CI and performance tests never call OSM:** E2E and T-30 use a local stub tile server (blank tiles), complying with the OSM tile usage policy (RV-GIS-11).
+- **CI and performance tests never call OSM:** E2E and T-15 use a local stub tile server (blank tiles), complying with the OSM tile usage policy (RV-GIS-11).
 - Leaflet, markercluster and fonts are **bundled/self-hosted** by Vite — no third-party CDN at runtime (RV-SEC-15).
 
 ## v2.0 additions (2026-12-12)
@@ -53,4 +55,4 @@ The SDK's strengths (3D, analysis, Esri content) are not requirements; its costs
 | Esri basemaps (Location Platform) via Leaflet | $0 up to 2 M tiles/month, then $0.15 / 1,000 | Account + API key, Esri attribution | Production option (a) |
 | Commercial OSM-based provider | Plan-dependent | Provider terms | Production option (b) |
 | Self-hosted Saudi extract (PMTiles) | Server/storage only | ODbL attribution | Production option (c) |
-**Usage estimate:** 50 users × 20 map views/day × ~40 tiles × 22 days ≈ 0.9 M tiles/month → inside the Esri free tier. Estimate only; measured during the pilot. The production source is a **BO decision (Q75)** because any paid option needs approval (Q71).
+**Usage estimate:** 50 users × 20 map views/day × ~40 tiles × 22 days ≈ 0.9 M tiles/month → inside the Esri free tier. Estimate only; measured during the pilot. A production source is chosen only when hosting is planned; any paid option needs BO approval (Q71).

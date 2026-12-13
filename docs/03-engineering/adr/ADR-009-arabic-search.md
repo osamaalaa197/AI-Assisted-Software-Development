@@ -15,7 +15,7 @@ Users search by part of a name or asset number (FR-27). Arabic text must match r
 **A.** The normaliser is one C# class with unit tests for every FR-28 rule; the same rules exist in the front-end only for highlighting.
 
 ## Consequences
-+ Search under 2 s at 10,000 assets (verified in T-30, TC-060). − Rule changes need a one-off re-computation (migration).
++ Search under 2 s at 10,000 assets (verified in T-15, TC-060). − Rule changes need a one-off re-computation (migration).
 
 ## Verification
 How this decision is proven in practice: TC-055 (each FR-28 rule, unit + API), TC-056, TC-060 (≤ 2 s at 10,000 assets).

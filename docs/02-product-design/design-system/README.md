@@ -51,13 +51,14 @@ The UI spec describes the **screens**; this folder is the **reusable system** th
 
 ## 4. How the AI is kept to this system during implementation
 1. **Instruction:** the phase-04 skill says: compose screens only from `shared/ui` components and tokens; do not invent colours, sizes or new components; follow the screen spec and prototype.
-2. **Automatic checks (CI):** ESLint blocks raw colour values outside `shared/tokens` and imports across features (ADR-014, T-37).
+2. **Automatic checks (CI):** ESLint blocks raw colour values outside `shared/tokens` and imports across features (ADR-014, T-03).
 3. **Visual check:** TC-081 compares each implemented screen with the approved prototype screen (AR/EN, 1366/390 px); differences above the threshold must be fixed or accepted with a reason.
-4. **Review:** the PR template asks for both; review-05 (Arabic UX) runs on each UI slice.
+4. **Review:** the PR template asks for both; automated accessibility checks (axe) run in every E2E; review-05 (Arabic UX) runs once on the complete UI (WORKFLOW).
 
 ## 5. Adding a component or a feature
 - A feature that only **combines** existing components: no design change needed; screen spec + prototype screen (if new) are reviewed with the feature.
-- A **new component** or a new variant: design-system change request (short issue labelled `design-system`): purpose, states, rules, accessibility, AR/EN sample → approved by the design approver → added here and to `shared/ui` with its own story/test → only then used in a screen.
+- A **new component or variant built only from existing tokens and patterns** (no new colour, size, interaction pattern or behaviour): **no separate human approval** (BO feedback 3 §2). It is added to `shared/ui` with its test; CI checks tokens, lint and accessibility, and the PR review checks it against this README.
+- A **substantial change** — a new token, a new interaction pattern, or anything that changes an approved screen's look or behaviour: design-system change request (issue labelled `design-system`) → approved by the design approver → then used.
 - A **token** change: only through this folder (regenerate `tokens.json`), contrast re-checked (≥ 4.5:1 text, ≥ 3:1 components).
 
 ## 6. How design quality is judged

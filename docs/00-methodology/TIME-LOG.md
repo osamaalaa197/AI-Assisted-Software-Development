@@ -31,6 +31,20 @@
 | 2026-12-13 | 03 | Re-review fixes: ADR-007/008/010/011, certificates, data model, API contract, TC-009/038/055/057/064/067/071/073 | 0.75h | D-33; estimated |
 | 2026-12-13 | 00 | Scoped re-reviews (Arabic UX, GIS, G3 pack) and gate re-run, ≈ 279,556 tokens, 19 min; fixes for RV-AR-28, RV-GIS-21, RV-AI-12/13 | 0.5h | D-33 |
 | 2026-12-13 | 00 | Re-review fixes: approval-hash, coverage, backlog-sync and time-share scripts, CI, G3 pack v3.0; gate review (review-01 + review-07, ≈ 228,000 tokens, 8 min) and its fixes | 1.0h | D-33 |
+| 2026-12-13 | 00 | BO feedback 3: analysis, plan of response, time re-study with the AI Lead | 0.5h | D-34 |
+| 2026-12-13 | 03 | Plan v4.0, ADR-003/004/006/007/008/013/014 revisions, architecture §8, data model, API contract, TC-082/083, Q73–Q76 decisions, G3 pack v4.0 | 2.0h | D-34 |
+| 2026-12-13 | 00 | LIFECYCLE v1.1, QR-13/14, risk-based review set, open-findings register, backlog close/sync scripts, run-cycle.sh | 1.0h | D-34 |
+| 2026-12-13 | 03 | Plan v5.0 (4–5 h scenario): AI Lead minutes per task, generators in minutes, G3 pack v5.0 | 0.5h | D-35 |
+| 2026-12-13 | 00 | Gate review of plan v5.0 (≈ 225,598 tokens, 10 min) and its fixes: honest re-costing, agent cost, task log and build-time.py, skills/templates/TC-074, completion rule in scripts, TC-084 (D-36) | 1.0h | D-36 |
+| 2026-12-13 | 00 | Scoped re-reviews of plan v5.0 + security and GIS delta reviews (≈ 231,996 tokens, 10 min) and their fixes: land-only boundary, TC-085, Identity settings, TC-072 in full, open-findings register (D-36) | 0.75h | D-36 |
+| 2026-12-13 | 00 | Final scoped re-review of pack v5.2 and gate (≈ 142,422 tokens, 4 min) and its text fixes (versions, land-only wording in secondary records) | 0.25h | D-36 |
+
+## Build (Phase 04–06) — one row per task, from S0
+Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio) and `time-share.py` (AI Lead minutes counted as phase 04). **Fix ratio** = (send-back review min + hand-fix min) ÷ AI Lead min; the plan allows 20 % (plan §0).
+
+| Date | Task | Slice | AI Lead min | Agent min | Send-backs | Send-back review min | Hand-fix min | Tokens | Notes |
+|---|---|---|---|---|---|---|---|---|---|
 
 ## Note on these figures
+- From Phase 04 (plan v5.0) each row is **AI Lead time**; the AI agent's run time and tokens go in their own columns of the §Build table (machine cost, not added to the AI Lead's time).
 Durations are AI-assisted session time of the AI Lead (estimated from commit times where available). They do **not** include the participant's own reading and decision time outside the session. From Phase 04 each row carries the task id (`T-nn`) so plan vs actual can be computed per slice (implementation plan §7).

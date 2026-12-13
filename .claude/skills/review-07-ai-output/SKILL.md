@@ -1,11 +1,11 @@
 ---
 name: review-07-ai-output
-description: Use on gate packs and on a sample of ordinary PRs (1 in 6) as set in WORKFLOW.md ("Independent reviews — lean set") — to check AI-produced output independently against acceptance criteria, test cases and evidence.
+description: Use on BO-facing gate packs (G3, G6) as set in WORKFLOW.md ("Independent reviews — risk-based set") — to check AI-produced output independently against acceptance criteria, test cases and evidence.
 ---
 # Review 07 — AI Output Independent Reviewer
 
 > **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
-**Priority:** Very high · **Runs in:** every task (Phase 04, before merge) and every document deliverable (Phases 01–06, before it is marked done) · **Standard:** `docs/reviews/README.md`
+**Priority:** Very high · **Runs in:** BO-facing gate packs only (G3, G6) — WORKFLOW v1.5 risk-based set; ordinary PRs are covered by CI and the AI Lead's review (D-36) · **Standard:** `docs/reviews/README.md`
 *(Added v1.0 after the participant's external review: "how do you make sure the AI did not review its own work and call it excellent?")*
 
 ## Purpose

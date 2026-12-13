@@ -1,5 +1,5 @@
 # GeoAssets — Solution Architecture
-**Version 3.0 · 2026-12-12 — submitted for Gate G3** (v3.0: simplified Clean Architecture, sourced database and map comparison incl. Oracle and ArcGIS, front-end and repository/deployment ADRs; v2.0: Clean Architecture, feature-by-feature; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
+**Version 4.0 · 2026-12-13 — submitted for Gate G3** (v4.0: one project by feature, Identity, screens converted from the prototype — D-34; v3.0: simplified Clean Architecture, sourced database and map comparison incl. Oracle and ArcGIS, front-end and repository/deployment ADRs; v2.0: Clean Architecture, feature-by-feature; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
 
 ## 1. Architecture drivers
 What actually shapes the design, taken from the approved requirements — not from preference.
@@ -36,20 +36,15 @@ flowchart TB
   subgraph Browser
     R[React 19 + TypeScript — feature folders + shared design system ADR-014<br/>Router · TanStack Query · i18next · Leaflet + markercluster]
   end
-  subgraph Server[ASP.NET Core 10 — simplified Clean Architecture ADR-003 v3.0]
+  subgraph Server[ASP.NET Core 10 — one project organised by feature ADR-003 v4.0]
     direction TB
-    API[GeoAssets.Api<br/>endpoints per feature · cookie auth · middleware · serves the SPA]
-    CORE[GeoAssets.Core<br/>entities · rules · use cases · ports]
-    INF[GeoAssets.Infrastructure<br/>EF Core · PostGIS · pg_trgm · migrations · photo store · hasher · sessions]
-    API --> CORE
-    INF -.implements ports.-> CORE
-    API --> INF
+    API[GeoAssets.Api<br/>Features: Assets · Proximity · Search · Map · Categories · Users · Auth · Dashboard<br/>Shared rules · Data EF Core + NetTopologySuite · Infrastructure photo store / search]
   end
   R -->|JSON /api/*| API
-  INF --> DB[(PostgreSQL + PostGIS)]
-  INF --> V[(Photo volume)]
+  API --> DB[(PostgreSQL + PostGIS)]
+  API --> V[(Photo volume)]
 ```
-**Simplified Clean Architecture (ADR-003 v3.0):** business rules live in Core and know nothing about the database, the web or the UI. The few database-specific operations (inside-KSA and 10 m checks, Arabic search index, number sequence, admin-change lock) sit in Infrastructure behind named ports; what a database change would cost is listed area by area in ADR-013 v2.0. Repository and deployment topology: ADR-015.
+**One project organised by feature (ADR-003 v4.0):** each feature folder holds its rules (plain C# classes, testable without a database), endpoints and queries; shared rules (Arabic text, KSA check, error codes) live in `Shared/`. EF Core with NetTopologySuite is the database boundary; the few database-specific parts (Arabic search index, number sequence, admin-change lock, edit-conflict token, migrations) are listed in ADR-013 v3.0 with what a change would cost. Sign-in uses ASP.NET Core Identity (ADR-007 v2.0). Repository and deployment topology: ADR-015.
 
 ## 3. Key flows
 **Register an asset (FR-09…FR-13, FR-21, FR-22, FR-26)**
@@ -65,13 +60,13 @@ flowchart TB
 |---|---|---|
 | NFR-01 Responsive | Layouts from the prototype (CSS logical properties, breakpoints 820/1100 px) | E2E at 390 px and 1366 px |
 | NFR-02 Browsers | Standard web platform only; no browser-specific APIs except optional camera capture | Manual pass on Chrome, Edge, Firefox, Safari (iOS) |
-| NFR-03 Capacity | Indexed tables, server-side paging, compact map payload; nothing loads "all rows with photos" | Seed 10,000 assets (T-30, TC-053, TC-060) |
-| NFR-04 Performance | GiST spatial index, pg_trgm GIN on search column, B-tree on filters, Brotli/Gzip compression, SPA code-splitting | Performance test T-30 with documented conditions (TC-053, TC-060) |
+| NFR-03 Capacity | Indexed tables, server-side paging, compact map payload; nothing loads "all rows with photos" | Seed 10,000 assets (T-15, TC-053, TC-060) |
+| NFR-04 Performance | GiST spatial index, pg_trgm GIN on search column, B-tree on filters, Brotli/Gzip compression, SPA code-splitting | Performance test T-15 with documented conditions (TC-053, TC-060) |
 | NFR-05 Security | PBKDF2 password hashing; server-side session table with revocation; cookie `HttpOnly` + `Secure` + `SameSite=Strict` over HTTPS; antiforgery token on writes; deny-by-default authorisation + role policies; validation table for every input; parameterised queries; no `dangerouslySetInnerHTML`/HTML-string popups + CSP from S0; photos decoded and re-encoded (metadata stripped, size and dimension limits); rate limiting per user and IP; generic sign-in error; supply-chain gates in CI (ADR-007/010/011 v1.1) | Integration + security tests (TC set in Phase 05) |
 | NFR-06 Logging | Serilog structured logs: sign-in success/failure, access denied, validation of uploads, unhandled errors (no personal data beyond username) | Log assertions in integration tests |
 | NFR-07 Data protection | Only user name/username/role stored; soft-deactivation; photos behind authorised endpoint | Review + tests |
 | NFR-08 Cost | All components open source; OSM tiles for dev/test; boundary dataset per Q73 (ADR-008 v1.1); production tile source per Q75 (ADR-006 v2.0) | ADR-006, ADR-008 |
-| NFR-09 Backup | `scripts/backup` = `pg_dump` + copy of the photo volume; `scripts/restore` documented and tested once | T-31, TC-069 |
+| NFR-09 Backup | `scripts/backup` = `pg_dump` + copy of the photo volume; `scripts/restore` documented and tested once | T-16, TC-069 |
 | NFR-10 Usability/a11y | Prototype components and states; shape + colour + text for status; labelled inputs, focus management | Accessibility checks in Phase 05 |
 | NFR-11 Maintainability | Three commands: `cp .env.example .env`, `bash scripts/dev/setup`, `docker compose up --build` (ADR-011); CI runs every test on each push | README run guide; GitHub Actions |
 | NFR-12 Online only | No offline caching or sync | — |
@@ -102,3 +97,18 @@ flowchart LR
   end
   Stage1 --> Stage2 --> Stage3
 ```
+
+## 8. What is proven, what is expected, what is estimated (QR-13, BO feedback 3 §1)
+| Claim | Status | Proof (source, or the task and TC that will measure it) |
+|---|---|---|
+| .NET 10 supported to Nov 2028; PostgreSQL/PostGIS free; GADM non-commercial only; OSM data ODbL | **Proven** (sources) | [technology research](research/2026-12-12-technology-research.md), ADR-008 v2.0 |
+| Map payload stays small after compression at 10,000 assets (≈ 250 KB, **estimate**) | **Expected** | TC-084 in T-13: ≤ 300 KB compressed, ≤ 1 s; T-15 load time (TC-053) |
+| Search ≤ 2 s and pages ≤ 3 s at 10,000 assets; still indexed at 100,000 | **Expected** | T-15 (TC-060, TC-053), query plans recorded |
+| Inside-KSA, 10 m proximity, concurrency, transactions behave correctly | **Expected → proven only on the real database** | Integration tests on PostGIS via Testcontainers: TC-038, TC-040–TC-045, TC-017, TC-082, TC-083. Isolated unit tests of rules do **not** prove these |
+| Boundary file agrees with a second source at borders and coast (land only) | **Expected** | T-02 two-source check TC-085 (ADR-008 v2.1) |
+| Rules can be tested without a database; features do not depend on each other | **Expected (by design)** | Enforced by the architecture test TC-074 on every build |
+| Moving to SQL Server costs ≈ 27 h | **Estimate** | ADR-013 v3.0 item list; proven only if the integration suite is run on SQL Server |
+| Changing the map library touches only the map module, including how points are loaded and drawn | **Expected** (no estimate claimed) | ADR-014 v2.0 |
+| Two or more app instances work behind a load balancer | **Expected (by design)** | ADR-012; proven only if a 2-instance run is added to T-15 |
+| The AI agent builds each task with the AI Lead only directing and reviewing; AI Lead time ≈ 7.7 h (range 6.5–9 h) against a 4–5 h target | **Estimate** (D-35, D-36) | Implementation plan §0, §0b, §4; AI Lead minutes and agent run time measured separately with release v0.1 (§7) |
+

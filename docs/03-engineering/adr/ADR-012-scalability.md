@@ -25,7 +25,7 @@ Today: 50 accounts, ~10,000 assets. Q51 says this is the *initial* size, not a c
 | **Framework-neutral API + OpenAPI** | Mobile app or other clients can be added |
 | Response compression, HTTP caching for static files | Lower bandwidth per user |
 
-## Growth path (what to do when, measured by the T-30 performance test)
+## Growth path (what to do when, measured by the T-15 performance test)
 | Stage | Size | Action | Change to code |
 |---|---|---|---|
 | 1 (now) | ≤ 50 users, ≤ 50k assets | 1 app container + 1 PostgreSQL | — |
@@ -34,7 +34,7 @@ Today: 50 accounts, ~10,000 assets. Q51 says this is the *initial* size, not a c
 | 4 | multi-authority / national | Partition assets by region; consider splitting search or tiles into separate services | Targeted refactor of one module |
 
 ## Verification
-T-30 seeds 10,000 assets (NFR-04) **and** a stretch run with 100,000 assets to show where stage 2 begins; results recorded in Phase 05.
+T-15 seeds 10,000 assets (NFR-04) **and** a stretch run with 100,000 assets to show where stage 2 begins; results recorded in Phase 05.
 
 ## Consequences
 + Day-one system stays small and cheap. + Every scaling step is known, measured and local. − Stage 3 requires real map-endpoint work (planned, not hidden).
@@ -47,8 +47,8 @@ Stage 1 is the BO's own figures (Q50: 50 accounts; Q51: 10,000 assets initially)
 | Capability | Proven how | Status before Phase 04 |
 |---|---|---|
 | 10,000 assets: pages ≤ 3 s, search ≤ 2 s (NFR-04) | TC-053, TC-060 under documented conditions | **To be proven** in S10 |
-| 100,000 assets: same queries stay indexed | Stretch run in T-30, query plans recorded | To be measured; result decides where stage 2 begins |
-| 2+ app instances behind a load balancer | No in-memory state (sessions and keys in the DB) — **design**; proven only if a 2-instance run is added to T-30 (optional, +2 h) | Expected |
+| 100,000 assets: same queries stay indexed | Stretch run in T-15, query plans recorded | To be measured; result decides where stage 2 begins |
+| 2+ app instances behind a load balancer | No in-memory state (sessions and keys in the DB) — **design**; proven only if a 2-instance run is added to T-15 (optional, +2 h) | Expected |
 | Photos shared by several instances | `IPhotoStore` interface; a second implementation (object storage) is needed | Expected — needs code (1 class + config) |
 | Millions of points on the map | Vector tiles / server clustering | Expected — needs development (stage 3) |
 
@@ -73,4 +73,4 @@ Features: ADR-003 "adding a feature". Permissions: the role matrix is one policy
 | Database CPU / connections in use | > 70 % sustained / pool exhausted |
 | App memory per instance | > 75 % of the container limit |
 | Map payload size | > 2 MB per request |
-Until monitoring exists, the T-30 performance run is the measurement; its results are recorded in Phase 05.
+Until monitoring exists, the T-15 performance run is the measurement; its results are recorded in Phase 05.
