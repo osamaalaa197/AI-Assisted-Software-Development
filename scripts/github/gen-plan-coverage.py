@@ -18,7 +18,7 @@ T=sum(v[0] for v in tot.values());H=sum(v[1] for v in tot.values())
 n_oe=len(re.findall(r'^\| OE-\d\d \|',s,re.M))
 oe=sum(int(m) for m in re.findall(r'\| OE-\d\d \|[^\n]*\| (\d+) h \|',s))
 import math
-REV,FIX=0.08,0.12   # allowances, see §0 — calibrated by the S0+S1 pilot (§7)
+REV,FIX=0.05,0.10   # allowances, see §0 — calibrated by the S0+S1 pilot (§7)
 rowsS=[]
 for k,v in sorted(tot.items(),key=lambda x:int(x[0][1:])):
     r=round(v[1]*REV,1); f=round(v[1]*FIX,1); rowsS.append((k,v[0],v[1],r,f,round(v[1]+r+f,1)))
@@ -35,7 +35,7 @@ def lp(t):
     return memo[t]
 cp=max((lp(t) for t in dur),key=lambda x:x[0])
 cpt=f'\n\n### 4.1 Critical path (generated)\nLongest chain of dependent tasks by build hours: **{" → ".join(cp[1])}** = **{cp[0]} h** of {H} h. Tasks off this chain can move without delaying v1.0; a delay on it delays the release one-for-one. With one developer the work is sequential anyway, so the critical path matters most for **ordering** (do these first in each slice) and for a second developer, who could take the off-path tasks.'
-RELS=[('v0.1',['S0','S1'],'Running system, sign-in, roles'),('v0.2',['S2','S3'],'+ categories and users'),('v0.3',['S4','S5','S6'],'+ field registration with photo, location, duplicate warning, details, archive'),('v0.4',['S7','S8','S9'],'+ search, map, dashboard = **all required functions**'),('v1.0',['S10'],'+ performance proof, security hardening, backup, full regression, accessibility')]
+RELS=[('v0.1',['S0','S1'],'Running system, sign-in, roles'),('v0.2',['S2','S3'],'+ categories and users'),('v0.3',['S4','S5','S6'],'+ field registration with photo, location, duplicate warning, details, archive'),('v0.4',['S7','S8','S9'],'+ search, map, dashboard = **all required functions**'),('v1.0',['S10'],'+ performance proof, backup, full regression, accessibility, release')]
 cum=0;rel_rows=[]
 st={x[0]:x[5] for x in rowsS}
 for r,sl,what in RELS:

@@ -27,6 +27,8 @@ description: Use when writing code from the approved implementation plan, task b
 6. Move the issue to Done on the Project board; log hours with the task id in TIME-LOG.md (the plan is not edited by hand).
 
 ## Definition of Done
+- [ ] Every TC listed for the task **passes** in CI (failed or not run = not done, QR-14); axe accessibility check clean in the E2E
+- [ ] Screens converted from the approved prototype screen named in the issue (ADR-014 v2.0); a new component inside the design system needs no separate approval, a substantial change does (design-system README §5)
 - [ ] Acceptance criteria covered by passing tests
 - [ ] Lint clean, no TODOs left without an issue
 - [ ] README/run guide updated if setup changed

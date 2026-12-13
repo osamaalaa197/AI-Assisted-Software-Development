@@ -45,9 +45,9 @@ Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choi
 | Asset card (mobile list) | Number · name · category · status badge · date | — |
 | Table (desktop list) | Columns: Number, Name, Category, Status, Registered; 20 rows/page; default order newest first | loading skeleton / empty / error |
 | Form field | Label above, required marker `*`, help text, inline error below in red with icon | default / focus / error / disabled |
-| Map picker | Map 320 px tall (mobile) with centred hint "Tap the asset location"; "Use my location" button; shows lat/lng read-only under map | no location / valid / outside KSA |
+| Map picker | Map 320 px tall (mobile) with centred hint "Tap the asset location"; **keyboard: Enter on the map (or the "Place marker at map centre" button) places the marker** (§13); "Use my location" button (optional OE-01); shows lat/lng read-only under map | no location / valid / outside KSA |
 | Proximity panel | Amber panel under the map: "N assets of the same category within 10 m" + list (number, name, distance m, open link); nearby markers pulse on map | hidden / no-match note / match |
-| Photo field | Drop zone / "Choose photo" (+ "Take photo" on mobile, FR-16), preview, Remove | empty / uploading / preview / error |
+| Photo field | Drop zone / "Choose photo" (+ "Take photo" on mobile, FR-16), preview, Remove — **buttons, operable by keyboard (Enter/Space open the file chooser); after Remove focus goes to "Choose photo"; the error text is linked with `aria-describedby` and announced** | empty / uploading / preview / error |
 | Dialog | Title, body, primary + secondary buttons; destructive primary in red | — |
 | Toast | Bottom (mobile) / top-end (desktop), 4 s | success / error |
 

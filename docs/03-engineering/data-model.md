@@ -1,5 +1,5 @@
 # Data Model
-**Version 1.2 · 2026-12-13 · Status: submitted for Gate G3** (1.2: `boundary_source` table for the precise default boundary — D-33; 1.1: independent-review fixes — sessions table, boundary as geometry, no created_by/updated_by, coordinate rules)
+**Version 1.3 · 2026-12-13 · Status: submitted for Gate G3** (1.3: Identity mapping on `users`, `version` concurrency column — D-34; 1.2: `boundary_source` table for the precise default boundary — D-33; 1.1: independent-review fixes — sessions table, boundary as geometry, no created_by/updated_by, coordinate rules)
 
 Source: SRS §6–7 (R-01…R-07), ADR-004, ADR-008, ADR-009, ADR-010. Database: PostgreSQL 17 + PostGIS. All timestamps `timestamptz` stored in UTC, shown in Riyadh time (FR-33).
 
@@ -54,6 +54,8 @@ erDiagram
 
 ## Tables
 ### users
+ASP.NET Core Identity's user store is mapped onto this table (ADR-007 v2.0); Identity tables for e-mail, claims, external logins and 2FA are not created.
+
 | Column | Type | Rules | Source |
 |---|---|---|---|
 | id | int identity | PK | |
@@ -88,6 +90,7 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | search_text | text | normalised(name) + ' ' + lower(asset_number); maintained by the API on every save | FR-27, FR-28 |
 | registered_at | timestamptz | default now(); never updated | FR-11, C-07 |
 | is_archived / archived_at | bool / timestamptz | soft delete | FR-14, R-02 |
+| version | xid (PostgreSQL `xmin`, mapped as EF Core concurrency token) | optimistic concurrency for edits — `409 CONFLICT` (TC-082, D-34) | — |
 | updated_at | timestamptz | technical; `created_by`/`updated_by` were **removed** (they linked users to actions, which SRS §6 does not include — RV-SEC-22) | Q9 |
 
 ### user_sessions (ADR-007 v1.1)
@@ -103,14 +106,14 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | Column | Type | Notes |
 |---|---|---|
 | id | smallint PK | |
-| name | text | e.g. "OSM relation 307584 ∩ land polygons" or the official file name |
+| name | text | e.g. "OSM relation 307584 (admin_level 2)" or the GASGI file name |
 | licence | text | e.g. ODbL 1.0 + attribution text |
 | files_sha256 | text | SHA-256 of every source file loaded |
-| sea_tolerance_m | int | 500 until Q73 is answered |
+| notes | text | accuracy check result against the reference points (T-02) |
 | loaded_at | timestamptz | |
 
 ### ksa_boundary (ADR-008 v1.1)
-`geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source pending BO decision Q73** (proposed: OSM-derived country polygon, ODbL, + 500 m seaward tolerance; or an official boundary supplied by the authority). The migration records source, edition, date and SHA-256 in a `boundary_source` row.
+`geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source (ADR-008 v2.0):** OSM country relation of Saudi Arabia, ODbL, used as published with no added tolerance; a GASGI file replaces it when provided. The migration records source, edition, date and SHA-256 in a `boundary_source` row.
 
 ### Coordinate rules (RV-GIS-06)
 Domain `GeoPoint(Latitude, Longitude)` → one mapper → NetTopologySuite `Point(x = Longitude, y = Latitude)`, SRID 4326 → SQL `ST_MakePoint(lng, lat)`. API JSON uses named `lat`/`lng`; the map payload array order is `[id, lat, lng, status, categoryId]`. No other code constructs points.

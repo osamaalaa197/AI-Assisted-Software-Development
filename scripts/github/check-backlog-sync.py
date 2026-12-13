@@ -35,5 +35,9 @@ for row in open(f'{D}/index.tsv', encoding='utf-8'):
     keep = [k for k, l in enumerate(want) if '{PARENTS}' not in l]
     if len(want) != len(have) or any(want[k] != have[k] for k in keep):
         problems.append(f'{id_} #{i["number"]}: body differs')
+ids_now = {r.split('\t')[1] for r in open(f'{D}/index.tsv', encoding='utf-8')}
+for k, i in by_id.items():
+    if re.fullmatch(r'(T|FEAT)-\d{2}', k) and k not in ids_now and i['state'] == 'open':
+        problems.append(f'{k} #{i["number"]}: open but no longer in the plan (close it with create-backlog.sh)')
 print('\n'.join(problems) if problems else f'Backlog in sync: {sum(1 for _ in open(f"{D}/index.tsv"))} issues match')
 sys.exit(1 if problems else 0)

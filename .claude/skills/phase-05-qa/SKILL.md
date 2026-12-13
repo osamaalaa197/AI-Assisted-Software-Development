@@ -19,10 +19,11 @@ description: Use when verifying the build against the SRS: test plan, test cases
 `test-plan.md`, `test-cases.md`, `execution-report.md`, `defect-log.md`, `traceability-matrix.md`.
 
 ## Self-review checklist
+- [ ] Every required TC has result **Pass** on the release build — priority never excuses a failure; not run = not passed (QR-14, LIFECYCLE §2).
 - [ ] 100% of FRs have ≥1 executed test case.
 - [ ] Each acceptance criterion has a positive and a negative test where meaningful.
 - [ ] No open Critical/Major defects.
-- [ ] Every defect fix has a regression test.
+- [ ] Every defect fix has a regression test; a bug is closed only after its original re-test **and** the affected regression pass on the same build (QR-14).
 
 ## Gate G5
 Exit criteria met; quality report signed off.

@@ -2,7 +2,7 @@
 **Version 1.3 — 2026-12-13 · Status: designed, not executed; submitted for Gate G3.** (1.1: strengthened and new cases after the independent reviews of phase 03; 1.2: optional cases marked, AC links — D-26/D-29; 1.3: re-review fixes TC-009/038/055/057/064/067/071/073, coverage block generated — D-33.) Written in the planning stage so every task knows its "done" criteria before code exists (process: … Tasks ➔ Design ➔ **Testing** ➔ Implementation …). Each TC traces to a user-story acceptance criterion (US), an NFR or an ADR, and to its feature (FEAT). Execution results are added in Phase 05.
 
 **Levels:** U = unit (Domain/Application) · I = integration (API/persistence against real PostGIS) · E = end-to-end browser (Playwright) · P = performance · M = manual · A = architecture test.
-**Priority:** H = must pass for release · M = should pass.
+**Priority:** H/M only orders the work. **Every required TC must pass, whatever its priority**; a not-run TC is not passed (LIFECYCLE §2). Only optional TCs (OE) never block acceptance.
 
 ## FEAT-01 Authentication & sessions
 | TC | Case (Given / When / Then, short) | Trace | Lvl | Pri |
@@ -53,6 +53,8 @@
 | TC-032 | Edit name, category, status, location, notes → saved; number and registration date sent by client are ignored | US-06, FR-12 | I | H |
 | TC-033 | Status change → new status in list, map points and dashboard | US-06, FR-20 | I, E | H |
 | TC-034 | Replace photo; remove photo → details show new photo / "no photo" | US-06, FR-13 | I, E | H |
+| TC-082 | **Real database, concurrency:** 20 assets created in parallel get 20 distinct consecutive numbers (no duplicate, no gap visible to users); two admins editing the same asset → the later save is refused with `CONFLICT` (row version), nothing lost silently | US-04, US-06, FR-10, FR-12 | I | H |
+| TC-083 | **Real database, transactions:** if saving the asset fails after the photo was stored (forced DB error), no asset row remains and the stored photo is removed; if storing the photo fails, no asset row is created; an archive and a status change in parallel leave one consistent row | US-04, US-06, FR-13, FR-15 | I | H |
 | TC-035 | **[Optional OE-02]** On a phone, photo field offers the camera | US-09, FR-16 | M | Optional |
 
 ## FEAT-07 Location & Saudi boundary
@@ -60,7 +62,7 @@
 |---|---|---|---|---|
 | TC-036 | Tap map → marker moves; drag marker → coordinates update | US-04, FR-21 | E | H |
 | TC-037 | **[Optional OE-01]** "Use my location" (mocked geolocation): requests high accuracy, moves marker, shows accuracy ±N m; accuracy worse than 10 m → advice to drag the marker; permission denied → message | US-04, FR-21, ADR-008 | E | Optional |
-| TC-038 | **Boundary on the server**, sent directly to `POST` **and** `PUT /api/assets` (and `/nearby`), bypassing the UI. Accept: Riyadh 24.7136, 46.6753 · Jeddah 21.4858, 39.1925 · Dammam 26.4207, 50.0888 · Farasan island 16.7031, 42.1167 · dataset-derived points 50 m inside the border and a point **exactly on** a boundary vertex. Refuse `OUTSIDE_KSA`: Red Sea 21.0000, 38.5000 · Amman 31.9539, 35.9106 · Manama 26.2285, 50.5860 · Kuwait City 29.3759, 47.9774 · Dubai 25.2048, 55.2708 · dataset-derived point 50 m outside a land border · Riyadh with lat/lng **swapped** (46.6753, 24.7136). **Coastal (default of ADR-008, until Q73):** dataset-derived points 300 m off the Jeddah and Dammam coast → accept; 1 km off the same coast → refuse; a sea point 2 km off Farasan → refuse. **Every land border** (Jordan, Iraq, Kuwait, Qatar, UAE, Oman, Yemen): a point 50 m inside → accept and 50 m outside → refuse, generated with `ST_Project` from the nearest border vertex. Fixtures are regenerated from the pinned files if Q73 changes the source. | US-04, FR-22, R-06, A-02, ADR-008 | I | H |
+| TC-038 | **Boundary on the server**, sent directly to `POST` **and** `PUT /api/assets`, bypassing the UI (refused = `422 OUTSIDE_KSA`); the same points through `/assets/nearby` return `insideKsa` true/false with 200. Accept: Riyadh 24.7136, 46.6753 · Jeddah 21.4858, 39.1925 · Dammam 26.4207, 50.0888 · Farasan island 16.7031, 42.1167 · dataset-derived points 50 m inside the border and a point **exactly on** a boundary vertex. Refuse `OUTSIDE_KSA`: Red Sea 21.0000, 38.5000 · Amman 31.9539, 35.9106 · Manama 26.2285, 50.5860 · Kuwait City 29.3759, 47.9774 · Dubai 25.2048, 55.2708 · dataset-derived point 50 m outside a land border · Riyadh with lat/lng **swapped** (46.6753, 24.7136). **Coastal (ADR-008 v2.0, boundary as published, no added tolerance):** dataset-derived points 1 km inside the outer sea limit of the boundary off Jeddah, Dammam and Farasan → accept; 1 km outside the same limit → refuse. **Every land border** (Jordan, Iraq, Kuwait, Qatar, UAE, Oman, Yemen): a point 50 m inside → accept and 50 m outside → refuse, generated with `ST_Project` from the nearest border vertex. Fixtures are regenerated from the pinned file if the source changes (e.g. a GASGI file); the T-02 accuracy check records mismatches against the reference points. | US-04, FR-22, R-06, A-02, ADR-008 | I | H |
 | TC-039 | No location chosen → blocked with "select the location on the map" | US-04, FR-09 | E | H |
 
 ## FEAT-08 Proximity warning
@@ -99,7 +101,7 @@
 | TC-054 | Part of a name or of an asset number → matching active assets | US-13, FR-27 | I | H |
 | TC-055 | Arabic variants: "اشارة"→"إشارة", "مدرسه"→"مدرسة", diacritics and tatweel ignored, ى/ي, ؤ/و, ئ/ي; stored text unchanged; **digits:** searching `١٢` or `۱۲` finds the same assets as `12`, and `AST-٠٠٠٠١٢` finds AST-000012 | US-13, FR-28 | U, I | H |
 | TC-056 | Latin search is case-insensitive | US-13, FR-28 | U, I | H |
-| TC-057 | Category + status + date range + text combined → intersection; dates typed as `01/03/2026`, `1.3.2026`, `01-03-2026`, `01032026` or with Arabic-Indic digits are accepted; `31/02/2026` is refused with a message linked to the field | US-13, FR-29 | I | H |
+| TC-057 | Category + status + date range + text combined → intersection; dates typed as `01/03/2026`, `1.3.2026`, `01-03-2026`, `01032026` or with Arabic-Indic digits are accepted; `31/02/2026` is refused with a message linked to the field | US-13, FR-29 | I, E | H |
 | TC-058 | List and map return the same result set for the same filters | US-13, FR-29, Q40 | I, E | H |
 | TC-059 | 20 per page, newest registration first, stable across pages | US-13, FR-30 | I | H |
 | TC-060 | 10,000 assets → search/filter ≤ 2 s (documented conditions); query plans recorded | US-13, NFR-03, NFR-04 | P | H |
@@ -125,7 +127,7 @@
 | TC-068 | Sign-in success/failure and access-denied events are logged; passwords, cookies, `Set-Cookie` and `X-XSRF-TOKEN` never logged | NFR-06 | I | H |
 | TC-069 | Backup then restore into an empty environment → same assets, categories, users and photos | NFR-09 | M | H |
 | TC-070 | Key flows usable at 390 px width (register, search, map, details) | NFR-01 | E | H |
-| TC-071 | Keyboard only: register an asset end to end, **including choosing the photo and placing the marker (Enter)**; mobile filter sheet keeps focus inside and Esc returns focus; Enter in a dialog runs its main action; focus never falls to the page after paging, closing a dialog, **Tab/Shift+Tab out of a date filter, or "Remove photo"** (RV-AR-28); text contrast ≥ 4.5:1, control borders ≥ 3:1; touch targets ≥ 44 px on 390 px; no duplicate ids | NFR-10 | M | M |
+| TC-071 | Keyboard only: register an asset end to end, **including choosing the photo and placing the marker (Enter)**; mobile filter sheet keeps focus inside and Esc returns focus; Enter in a dialog runs its main action; focus never falls to the page after paging, closing a dialog, **Tab/Shift+Tab out of a date filter, or "Remove photo"** (RV-AR-28); text contrast ≥ 4.5:1, control borders ≥ 3:1; touch targets ≥ 44 px on 390 px; no duplicate ids | NFR-10 | M, E | H |
 | TC-072 | Smoke test on latest Chrome, Edge, Firefox, Safari (iOS) | NFR-02 | M | H |
 | TC-073 | Fresh machine: the README run guide works with three commands — `cp .env.example .env`, `bash scripts/dev/setup`, `docker compose up --build` — and the app opens on `https://localhost:8443` | NFR-11 | M | H |
 | TC-074 | Dependency rule: Core references no EF Core, Npgsql or ASP.NET assembly; Infrastructure does not reference Api; only Api references both | ADR-003 v3.0 | A | H |
@@ -139,7 +141,7 @@
 
 ## Coverage
 <!-- generated by scripts/trace/check-coverage.py --write -->
-- Test cases: **81** — **78 required for system acceptance** (74 High, 4 Medium) and **3 optional** (TC-035, TC-037, TC-062; they never block acceptance).
-- Automated: 76; manual-only: 5 (TC-035, TC-069, TC-071, TC-072, TC-073).
-- Acceptance criteria: 50 (2 optional); FR (excluding optional-only FR-16): 32/32 verified by a required TC; Business rules: 7/7 verified by a required TC; NFR: 12/12 verified by a required TC; Optional enhancements: 3; optional TCs: 3; required TCs: 78.
+- Test cases: **83** — **80 required for system acceptance** (77 High, 3 Medium — all must pass, LIFECYCLE §2) and **3 optional** (TC-035, TC-037, TC-062; they never block acceptance).
+- Automated: 79; manual-only: 4 (TC-035, TC-069, TC-072, TC-073).
+- Acceptance criteria: 50 (2 optional); FR (excluding optional-only FR-16): 32/32 verified by a required TC; Business rules: 7/7 verified by a required TC; NFR: 12/12 verified by a required TC; Optional enhancements: 3; optional TCs: 3; required TCs: 80.
 <!-- end generated -->

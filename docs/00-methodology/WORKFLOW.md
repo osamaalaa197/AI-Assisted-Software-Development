@@ -28,7 +28,7 @@ BRD ─► 01 Business Analysis ─[G1 BO approval]─► 02 Product Design ─[
 - Delivery is **feature by feature** (vertical slices S0–S10) with releases v0.1…v1.0.
 Full model and GitHub mapping: [TRACEABILITY.md](TRACEABILITY.md); BO-facing explanation: [technical-plan.md](../03-engineering/technical-plan.md).
 
-## Independent reviews — lean set (v1.4, 2026-12-13, D-32)
+## Independent reviews — risk-based set (v1.5, 2026-12-13, D-32, D-34)
 Reviews found real defects (review log: 10 Blockers, 40 Majors in 5 runs), but running seven reviewers on everything costs more than it returns. Since most of what the traceability and AI-output reviewers checked by reading is now **checked automatically in CI**, the set is reduced:
 
 | Check | How it runs now | When |
@@ -36,12 +36,24 @@ Reviews found real defects (review log: 10 Blockers, 40 Majors in 5 runs), but r
 | Requirement chain, numbers, stale generated files, methodology consistency (was review-02) | **Automated**: CI job `traceability` — `check-methodology.py` (skills, workflow, links), `check-coverage.py` (AC/FR/BR/NFR → required TC, coverage block), generators must leave no diff (plan coverage, critical path, totals, stopping points, backlog, matrix), `approvals-hashes.py --check` (approved files changed after approval are recorded); on `main` also `check-backlog-sync.py` (GitHub issues = backlog). **Not automated:** figures typed in prose (e.g. in BO-facing summaries) — review-01 checks them at each gate (GR-17) | Every PR |
 | Each AI output against its criteria (was review-07 on every item) | AI Lead's PR checklist + automated checks; [review-07](../../.claude/skills/review-07-ai-output/SKILL.md) on a **sample of 1 ordinary PR in 6** and on every gate pack | Per PR / gate |
 | Release readiness (was review-06) | Its checklist is run inside the G6 gate review | G6 |
-| **[review-04-security](../../.claude/skills/review-04-security/SKILL.md)** | Independent agent | Twice: after S3 (auth, roles, users — tag v0.2) and in S10 (hardening) |
-| **[review-03-gis](../../.claude/skills/review-03-gis/SKILL.md)** | Independent agent | Twice: after S5 (boundary, proximity — v0.3) and after S8 (map — v0.4) |
-| **[review-05-arabic-ux](../../.claude/skills/review-05-arabic-ux/SKILL.md)** | Independent agent | Twice: after S6 (first full forms and lists — v0.3) and before v1.0 |
-| **[review-01-gate](../../.claude/skills/review-01-gate/SKILL.md)** | Independent agent, last | G3, G5, G6 (G4 = CI green, automatic) |
+| **[review-04-security](../../.claude/skills/review-04-security/SKILL.md)** | Independent agent | **Once**, after S4 (v0.3 build): sign-in, sessions, roles, photo upload — the risk areas; closes RV-SEC-26 |
+| **[review-03-gis](../../.claude/skills/review-03-gis/SKILL.md)** | Independent agent | **Once**, after S5: boundary, proximity, coordinates (the map display after S8 is covered by E2E and the G6 review) |
+| **[review-05-arabic-ux](../../.claude/skills/review-05-arabic-ux/SKILL.md)** | Independent agent | **Once**, on the v0.4 build **online** (real tiles and font, RV-AR-21): all screens are conversions of a prototype already reviewed three times |
+| **[review-01-gate](../../.claude/skills/review-01-gate/SKILL.md)** + review-07 on the pack | Independent agent, last | **G6 only** (G4 = CI green; G5 = generated test report, checked inside G6) |
 
-**Planned for Phases 04–06: 8 independent reviews + ≈ 4 sampled review-07 runs ≈ 2 M tokens** (measured basis: ≈ 215 k per gate review). The review log tracks the actual figure; if a review finds nothing for two runs in a row, its next run is skipped and the decision logged.
+**Planned for Phases 04–06: 5 independent runs** (security, GIS, Arabic UX, G6 gate + pack). Each run is tied to a named risk in PROJECT-PROFILE; a run is **added** only when a change touches a risk area again (e.g. a new upload type), never because the cycle has a slot (BO feedback 3 §2). Tokens and minutes are logged per run (review-log).
+
+### Findings become rules and checks, not repeat reviews (BO feedback 3 §2)
+| Kind of finding (review log) | Now prevented by |
+|---|---|
+| Untraced requirements, stale numbers, stale generated files | CI: `check-coverage.py`, generators must leave no diff, coverage blocks generated (QR-04) |
+| Approved document changed without record | CI: `approvals-hashes.py --check` |
+| GitHub issues not matching the plan | CI: `check-backlog-sync.py` on `main` |
+| Keyboard, focus, contrast, labels, duplicate ids | axe in every E2E + TC-071 focus cases + design-system lint (phase-04 skill) |
+| Security controls missing in a design | Checklist items added to the phase-03/04 skills from RV-SEC findings (QR-05…QR-09) |
+| Figures claimed without proof | "Proven / expected / estimate" label required in ADRs and packs (QR-13) |
+| Prose in a BO pack that misstates approvals or decisions | review-07 on the gate pack (only BO-facing documents) |
+
 **Order at a gate:** domain reviews due at that point → fixes → re-review of failed findings → **review-01 last** → BO decision → tag.
 **Rule:** a gate is not presented while a due review is missing or has an open Blocker.
 

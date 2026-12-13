@@ -217,7 +217,7 @@ Added 2026-12-12 at the BO's request, to separate what the customer asked for fr
 | Username rule | 3–50 chars, letters/digits/`.` `_` `-` | Assumption | A-06 | **Pending BO** |
 | Page size | 20 per page | Assumption + design decision (Q41: "design and technical decision") | A-05 | Accepted at G1 |
 | Default status on a new asset | Good, pre-selected | Assumption | A-03 | Accepted at G1 |
-| Boundary dataset and sea tolerance | OSM boundary + 500 m | Engineering decision | ADR-008, Q73 | **Asked** |
+| Boundary dataset | OSM country relation as published, no added tolerance | Engineering decision | ADR-008 v2.0, Q73 | **Decided** (BO: engineering decision, 2026-12-13) |
 | Pagination vs infinite scroll, charts on the dashboard | Pagination; bars | Design decision (Q34, Q41) | ui-spec | — |
 | Photo size and types | 5 MB, JPG/PNG | **Customer** | Q4, Q5 | — |
 | Proximity radius | 10 m, fixed | **Customer** | Q28–Q31, C-01 | — |

@@ -31,6 +31,9 @@
 | 2026-12-13 | 03 | Re-review fixes: ADR-007/008/010/011, certificates, data model, API contract, TC-009/038/055/057/064/067/071/073 | 0.75h | D-33; estimated |
 | 2026-12-13 | 00 | Scoped re-reviews (Arabic UX, GIS, G3 pack) and gate re-run, ≈ 279,556 tokens, 19 min; fixes for RV-AR-28, RV-GIS-21, RV-AI-12/13 | 0.5h | D-33 |
 | 2026-12-13 | 00 | Re-review fixes: approval-hash, coverage, backlog-sync and time-share scripts, CI, G3 pack v3.0; gate review (review-01 + review-07, ≈ 228,000 tokens, 8 min) and its fixes | 1.0h | D-33 |
+| 2026-12-13 | 00 | BO feedback 3: analysis, plan of response, time re-study with the AI Lead | 0.5h | D-34 |
+| 2026-12-13 | 03 | Plan v4.0, ADR-003/004/006/007/008/013/014 revisions, architecture §8, data model, API contract, TC-082/083, Q73–Q76 decisions, G3 pack v4.0 | 2.0h | D-34 |
+| 2026-12-13 | 00 | LIFECYCLE v1.1, QR-13/14, risk-based review set, open-findings register, backlog close/sync scripts, run-cycle.sh | 1.0h | D-34 |
 
 ## Note on these figures
 Durations are AI-assisted session time of the AI Lead (estimated from commit times where available). They do **not** include the participant's own reading and decision time outside the session. From Phase 04 each row carries the task id (`T-nn`) so plan vs actual can be computed per slice (implementation plan §7).

@@ -1,24 +1,42 @@
 # Work Item Lifecycle — features, tasks, tests, bugs
 | Version | Date | Status |
 |---|---|---|
-| 1.0 | 2026-12-12 | Proposed with G3 (BO feedback §6 and §8, D-30) |
+| 1.0 | 2026-12-12 | Superseded by 1.1 (D-30) |
+| 1.1 | 2026-12-13 | Proposed with G3 — one completion rule for task, feature, QA and release; priority never excuses a failing required test; bug closure needs the original re-test and the affected regression (BO feedback 3 §4, D-34) |
 
 Project-independent rules; GeoAssets specifics are only the IDs used in examples. **Where each fact lives** (one source of truth per fact, everything else is generated from it):
 | Fact | Source of truth | Copies (generated, never edited by hand) |
 |---|---|---|
 | Scope: what a feature/task/test **is** | Documents in `docs/` (SRS, features, plan, test cases) | GitHub issue bodies (`gen-backlog.py`) |
-| **Status** of a task / feature / bug | **GitHub** issue state + Project board "Status" field | Traceability matrix status column (`gen-matrix.py` from `issue-map.tsv` + GitHub) |
+| **Status** of a task / feature / bug | **GitHub** issue state + Project board "Stage" field (created by `scripts/github/run-cycle.sh`) | Traceability matrix status column (`gen-matrix.py` from `issue-map.tsv` + GitHub) |
 | Test **results** | `docs/05-qa/results/<release>.csv` (CI-generated + manual rows) | Test report (`test-report.py`) and matrix "Result" column |
 | Actual hours | `TIME-LOG.md` | Plan-vs-actual table per slice |
 
 ## 1. Statuses
-| Item | Statuses (GitHub Project "Status") | Who moves it | Rule |
+| Item | Statuses (GitHub Project field "Stage") | Who moves it | Rule |
 |---|---|---|---|
 | **Task** `T-nn` | Backlog → **Design** → In progress → In review → **Done**; or **Blocked** (with a "blocked by #n" comment) | AI Lead | Design = the technical-design section of the issue is filled; In review = PR open; Done = PR merged **and** DoD met |
 | **Feature** `FEAT-nn` | Not started → In progress → **Ready for acceptance** → **Accepted**; or **Reopened** | AI Lead; *Accepted* by the approver of the release (BO, or AI Lead where delegated) | Computed rule below; a feature is never "Accepted" by the author alone |
-| **Bug** `BUG-nn` | New → Confirmed → In progress → Fixed (PR merged) → **Verified** (re-test passed) → Closed; or Rejected (with reason) | AI Lead; Verified by whoever re-runs the TC | A bug is closed only after its regression TC passes |
+| **Bug** `BUG-nn` | New → Confirmed → In progress → Fixed (PR merged) → **Verified** (original problem re-tested and affected regression passed) → Closed; or Rejected (with reason) | AI Lead; Verified by whoever re-runs the TCs | §2: original re-test **and** affected regression must pass on the same build |
 
-## 2. Definition of Done
+## 2. One completion rule (applies to task, feature, QA and release)
+A **required test** is any TC linked to a requirement or acceptance criterion that is not an optional enhancement (OE). Its **priority (H/M) only orders the work; it never makes a failure acceptable.**
+
+| Result of a required TC | Counts as passed? |
+|---|---|
+| Pass (automated in CI, or manual with date, tester, commit and evidence) | **Yes** |
+| Fail | No |
+| Not run, or Blocked | **No** — not run is not passed |
+
+| Level | Complete when |
+|---|---|
+| **Task** | Every required TC listed for it passes (table above) + the rest of the Task DoD below |
+| **Feature** | Every task Done + every required TC of the feature passes on the release build + no open bug of severity Critical or Major on it |
+| **QA (G5)** | Coverage 100 % + execution 100 % + **pass 100 % of required TCs** + no open Critical/Major bug |
+| **Release** | Every feature in it Accepted + QA rule above on the tagged build + run guide checked |
+| **Bug** | Closed only when **(1)** the TC that reproduces the original problem passes and **(2)** the regression TCs of the affected feature(s) pass, on the same build (recorded in the results file) |
+
+## 2a. Definition of Done (details)
 **Task Done** when all hold: technical design written before the first commit · code merged through a PR · every TC listed for the task **passes in CI** (or, for a manual TC, has a recorded Pass with evidence) · architecture test and lint pass · review done as the risk rule requires (plan §8) · hours logged · matrix regenerated.
 
 **Feature Ready for acceptance** when all hold (checked by `test-report.py`): every task of the feature is Done · every **required** TC of the feature has result **Pass** in the current release results file (optional `OE` tests do not count) · no open **Critical/Major** bug linked to the feature · visual conformance (TC-081) has no unaccepted difference on its screens.
@@ -41,7 +59,7 @@ Project-independent rules; GeoAssets specifics are only the IDs used in examples
 | **Coverage** | Is every requirement tested *on paper*? | items with ≥ 1 required TC ÷ items (AC, FR, R, NFR) | `check-coverage.py` (today 100 %) |
 | **Execution** | Have the tests actually been run on this build? | TCs with a result (Pass/Fail/Blocked) ÷ required TCs | `test-report.py` |
 | **Pass rate** | Of those run, how many passed? | Pass ÷ executed | `test-report.py` |
-A release can have 100 % coverage and still be unproven if execution is below 100 %. **G5 requires coverage 100 %, execution 100 % of required TCs and pass 100 % of Critical/High-priority TCs, with no open Critical/Major bug.**
+A release can have 100 % coverage and still be unproven if execution is below 100 %. **G5 requires coverage 100 %, execution 100 % and pass 100 % of required TCs, whatever their priority, with no open Critical/Major bug (§2).**
 
 ## 5. Recording results
 `docs/05-qa/results/<release>.csv` with columns `tc,result,date,commit,by,evidence,notes` (`result` ∈ Pass, Fail, Blocked, NotRun). Automated rows are produced from CI test reports: every automated test is named with its TC id (e.g. `TC038_Boundary_rejects_point_in_Red_Sea`), and `test-report.py --junit <files>` turns JUnit XML into rows. Manual rows are added by the tester. The report prints coverage/execution/pass rate per feature and the list of features that are **not** ready.

@@ -1,5 +1,5 @@
 # ADR-007 — Authentication: secure cookie session (not JWT)
-**Status:** Proposed for G3 · **v1.2 (2026-12-13)**: session table, HTTPS only with certificates from `scripts/dev/setup`, throttling per username+IP without lockout (D-33) · v1.1: JWT comparison expanded at participant's request · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Drivers:** FR-01–FR-08 (esp. FR-08 / C-04), NFR-05, NFR-06, A-04, Q44, Q46–Q48, ADR-012 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **v2.0 (2026-12-13)**: built on **ASP.NET Core Identity** instead of hand-written sign-in code; session lifetime decided as an engineering decision with reasons, risks and verification (Q74 — BO feedback 3 §5) · v1.2 (2026-12-13): session table, HTTPS only with certificates from `scripts/dev/setup`, throttling per username+IP without lockout (D-33) · v1.1: JWT comparison expanded at participant's request · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Drivers:** FR-01–FR-08 (esp. FR-08 / C-04), NFR-05, NFR-06, A-04, Q44, Q46–Q48, ADR-012 · **Date:** 2026-12-11
 
 ## Context — is a cookie session the same as JWT?
 No. They answer two different questions:
@@ -23,6 +23,24 @@ No. They answer two different questions:
 
 **When we would add JWT:** if a mobile app or an external system needs the API later, ASP.NET Core can accept a JWT bearer scheme **alongside** the cookie for those clients — no rewrite.
 
+### Built on ASP.NET Core Identity (v2.0)
+| Need | Provided by | Our code |
+|---|---|---|
+| Password hashing (PBKDF2), password rules, security stamp | Identity `PasswordHasher`, `UserManager` | Identity's user store mapped onto the existing `users` table (no e-mail, no 2FA, no external logins enabled) |
+| Cookie sign-in / sign-out | Identity `SignInManager` + cookie authentication | — |
+| **Server-side session** (sign-out ends the session on the server) | Cookie authentication `SessionStore` (`ITicketStore`) | A small store on the `user_sessions` table: create, read (checks revoked/expired/user active/stamp), renew, remove |
+| Revoke all sessions on role change, deactivation, password set | Security stamp update | Revoke the user's rows in `user_sessions` in the same transaction |
+| Lockout | Identity lockout **disabled** (would let an attacker lock an admin out, RV-SEC-29) | Rate limiting per username + IP (ASP.NET Core rate limiter) |
+**Why:** the security-critical parts (hashing, stamp, cookie protection) are maintained and reviewed by Microsoft instead of written by us; ≈ 5 h less work (plan §0a, **estimate**). Everything in the table "Changes after independent review" below still applies and is still tested by the same TCs.
+
+### Session lifetime — engineering decision (Q74)
+The BO answered that session length is an engineering decision (feedback 3 §5). **Decision: 8 hours without activity, and 12 hours after sign-in at most.**
+| | |
+|---|---|
+| **Why** | Field staff work a shift (≈ 8–10 h) on shared or personal phones; 8 h idle keeps them signed in through a shift, 12 h absolute guarantees a stolen cookie stops working within a working day even if it is used. Shorter (e.g. 30 min) would force repeated sign-ins in the field; longer leaves stolen sessions valid overnight. |
+| **Risks** | A phone left unlocked stays signed in up to 8 h idle → mitigated by sign-out on every screen, immediate server-side revocation by an admin (deactivate the user), and `HttpOnly` cookies (not readable by scripts). Values are configuration, so they can change without code. |
+| **How it is verified** | TC-078: a session idle for 8 h + 1 min → 401; a session active continuously for 12 h + 1 min → 401 (test clock); TC-005: sign-out → old cookie refused. |
+
 ## Consequences
 + FR-08 met simply and exactly. + Tokens are never exposed to JavaScript. − CSRF protection is mandatory (built in, tested in Phase 05).
 
@@ -35,10 +53,10 @@ Findings from `docs/reviews/phase-03/04-security-2026-12-12.md` and how they are
 |---|---|---|
 | RV-SEC-01 (Blocker) sign-out did not invalidate on the server | **Server-side session table** `user_sessions(id, user_id, created_at, last_seen_at, expires_at, revoked_at)`. The cookie carries the session id (in the encrypted ticket). Every request checks: session exists, not revoked, not expired, user active, security stamp unchanged. Sign-out sets `revoked_at` for that session. | TC-005 (replay the old cookie after sign-out → 401) |
 | RV-SEC-05 next-request effect | Role change, deactivation and password reset change the security stamp **and revoke all sessions of that user** → next request 401; after signing in again the new role applies. The per-request check is never cached. | TC-015, TC-018, TC-019 |
-| RV-SEC-23 lifetime | Sliding 8 h of inactivity (A-04) **and** an absolute maximum of 12 h per session (engineering default, listed for BO confirmation in the G3 pack). | TC-078 |
+| RV-SEC-23 lifetime | Sliding 8 h of inactivity (A-04) **and** an absolute maximum of 12 h per session (engineering decision, Q74 — see "Session lifetime" above). | TC-078 |
 | RV-SEC-03 antiforgery | `GET /api/auth/antiforgery` (anonymous) issues the request token in a readable `XSRF-TOKEN` cookie (double-submit, ASP.NET Core `IAntiforgery`); the SPA sends it as `X-XSRF-TOKEN` on every POST/PUT/DELETE, multipart included. Tokens are bound to the identity, so **sign-in returns a fresh token** and the SPA re-reads it. `POST /auth/login` is exempt (no identity yet) but protected by `SameSite=Strict` and an Origin check; `POST /auth/logout` requires the token. | TC-010 (missing token, token from before sign-in, token of another user → rejected) |
-| RV-SEC-02 HTTPS | The app runs on **HTTPS** in all environments: Kestrel with a local certificate (`https://localhost:8443`, created by `scripts/dev/setup` — T-36; plain HTTP is **not exposed**). The `Secure` flag and HSTS stay on. Phone testing uses the same certificate trusted on the device (guide in T-36). | TC-067 |
-| RV-SEC-04 last active admin race | Admin-changing operations (role change, deactivation) run in one transaction holding an application lock (`pg_advisory_xact_lock`, behind `IAdminChangeLock` so another DB provider implements its own lock — ADR-013 v2.0), then re-count active admins before commit. | TC-017 (two concurrent deactivations → exactly one succeeds) |
+| RV-SEC-02 HTTPS | The app runs on **HTTPS** in all environments: Kestrel with a local certificate (`https://localhost:8443`, created by `scripts/dev/setup` — T-01; plain HTTP is **not exposed**). The `Secure` flag and HSTS stay on. Phone testing uses the same certificate trusted on the device (guide in T-01). | TC-067 |
+| RV-SEC-04 last active admin race | Admin-changing operations (role change, deactivation) run in one transaction holding an application lock (`pg_advisory_xact_lock`, in one query of `Features/Users` so another DB provider replaces only that query — ADR-013 v3.0), then re-count active admins before commit. | TC-017 (two concurrent deactivations → exactly one succeeds) |
 | RV-SEC-17 throttling | Sign-in limited to 5 failures per **username + client IP** per 15 min and 20 attempts per client IP per minute → 429 for that client only; the account is never locked, so an attacker cannot lock an admin out (RV-SEC-29); unknown usernames get the same generic error. | TC-002, TC-009 (now High) |
 | RV-SEC-18 deny by default | `FallbackPolicy = RequireAuthenticatedUser`. Anonymous endpoints are listed explicitly: `POST /auth/login`, `GET /auth/antiforgery`, `GET /health`. OpenAPI document only in Development. | TC-007, TC-008 |
 | RV-SEC-11 first admin | `GEOASSETS_ADMIN_USERNAME` / `GEOASSETS_ADMIN_PASSWORD` come from `.env` (copied from `.env.example`, never committed). If no admin exists and they are missing or the password is < 8 characters, the app **refuses to start** with a clear message (fail closed). They are used only when no admin exists. | TC-004 |
@@ -49,6 +67,6 @@ Findings from `docs/reviews/phase-03/04-security-2026-12-12.md` and how they are
 ### Certificates (RV-SEC-26, 2026-12-13)
 | Certificate | Created by | Covers | Stored |
 |---|---|---|---|
-| HTTPS (Kestrel) | `scripts/dev/setup` with **mkcert** (BSD-3, local CA): names `localhost`, `geoassets.test` **and the machine's LAN IP**, so a phone on the same network can open it once the local CA is trusted on the phone (guide in T-36) | Development and demo | `certs/` (git-ignored), mounted read-only |
+| HTTPS (Kestrel) | `scripts/dev/setup` with **mkcert** (BSD-3, local CA): names `localhost`, `geoassets.test` **and the machine's LAN IP**, so a phone on the same network can open it once the local CA is trusted on the phone (guide in T-01) | Development and demo | `certs/` (git-ignored), mounted read-only |
 | Data Protection key protection | `scripts/dev/setup` (self-signed, `openssl`), once per environment | Encrypting the key ring in the DB | Docker secret, git-ignored |
 Production certificates come from the hosting environment (outside the current task, Q53). `.gitignore` excludes `*.pfx`, `*.pem`, `*.key`, `certs/`.

@@ -26,3 +26,7 @@ python3 scripts/trace/check-coverage.py   # fails if an acceptance criterion, FR
 python3 scripts/trace/impact.py FR-26     # everything a change to FR-26 (or Qnn, C-nn, A-nn, R-nn, US-nn …) touches
 python3 scripts/github/gen-plan-coverage.py  # plan §4 totals and §5 coverage
 ```
+
+## Proving the work cycle (`run-cycle.sh`)
+`bash scripts/github/run-cycle.sh` runs the real cycle once with the plan-v4 change (BO feedback 3 §7): project board with a **Stage** field → task issue → branch → PR → CI → merge (issue closed by the PR) → CI on `main` detects that the issues no longer match the plan → **BUG** issue → fix with `create-backlog.sh` → re-run of the check → bug closed with the run as evidence. It prints every URL; they are the evidence recorded in DECISION-LOG. Needs `gh auth refresh -s project` once.
+

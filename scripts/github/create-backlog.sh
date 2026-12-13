@@ -3,6 +3,7 @@
 # Labels, release milestones, one issue per FEAT and per T; each task links its feature, each feature's task list links
 # its tasks. Safe to re-run: an issue that already exists (matched by its "ID:" title prefix) is UPDATED to the current
 # title, body and milestone instead of duplicated (set SKIP_UPDATE=1 to leave existing issues untouched).
+# Open T-/FEAT- issues whose ID is no longer in the backlog are closed as "not planned" with a comment.
 # Requirements: GitHub CLI (`winget install GitHub.cli`), then `gh auth login`. Run from the repo root in Git Bash:
 #   bash scripts/github/create-backlog.sh            (or with DRY_RUN=1 to only print what it would do)
 set -euo pipefail
@@ -86,6 +87,19 @@ while IFS=$'\t' read -r kind id title ms file slice parents; do
   done
   run gh issue edit "${NUM[$id]}" -R "$REPO" --body-file "$tmp" >/dev/null; rm -f "$tmp"
 done < "$DIR/index.tsv"
+
+echo "== Closing issues of tasks/features no longer in the plan (superseded)"
+if [ "${DRY_RUN:-0}" != 1 ]; then
+  ids_now="$(cut -f2 "$DIR/index.tsv")"
+  gh api "repos/$REPO/issues?state=open&per_page=100" --paginate --jq '.[] | select(.pull_request == null) | "\(.number)\t\(.title)"' |
+  while IFS=$'\t' read -r n t; do
+    id="${t%%:*}"
+    [[ "$id" =~ ^(T|FEAT)-[0-9]{2}$ ]] || continue
+    grep -qx "$id" <<<"$ids_now" && continue
+    gh issue close "$n" -R "$REPO" --reason "not planned" --comment "Superseded by the current implementation plan (${PLAN_NOTE:-see docs/03-engineering/implementation-plan.md}). Its work and test cases are now inside the tasks listed there." >/dev/null
+    echo "  closed: #$n $t"
+  done
+fi
 
 echo "== Writing scripts/github/issue-map.tsv (ID -> issue number) for the traceability matrix"
 [ "${DRY_RUN:-0}" = 1 ] && { echo "DRY: issue-map.tsv not written"; exit 0; }
