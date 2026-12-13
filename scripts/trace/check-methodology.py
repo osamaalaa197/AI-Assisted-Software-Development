@@ -7,7 +7,7 @@ Fails (exit 1) when skills, workflow and instructions disagree in ways a script 
  4. every skill is listed in the skills index and every skill linked from WORKFLOW.md / the index exists
  5. every quality rule QR-nn is applied somewhere (skills, WORKFLOW, LIFECYCLE)
  6. CLAUDE.md defines Business Owner and AI Lead as different roles
- 7. relative Markdown links in methodology files, skills and reviews resolve
+ 7. relative Markdown links in every document (except archived review reports), skills and READMEs resolve
  8. every report in the review log exists"""
 import re, os, glob, sys
 fails=[]
@@ -37,7 +37,7 @@ for q in sorted(qr):
 c=open('CLAUDE.md',encoding='utf-8').read()
 if not re.search(r'\*\*Business Owner',c) or not re.search(r'\*\*AI Lead',c): fails.append('CLAUDE.md: roles table must define Business Owner and AI Lead')
 if re.search(r'Business Owner \(BO\):\*\*\s*Osama',c): fails.append('CLAUDE.md: the AI Lead is named as Business Owner (QR-01)')
-files=glob.glob('docs/00-methodology/*.md')+glob.glob('.claude/skills/**/*.md',recursive=True)+['docs/reviews/README.md','docs/reviews/review-log.md','CLAUDE.md']
+files=[f for f in glob.glob('docs/**/*.md',recursive=True) if '/reviews/phase-' not in f]+glob.glob('.claude/skills/**/*.md',recursive=True)+['CLAUDE.md','README.md']
 for f in files:
     for link in re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)',open(f,encoding='utf-8').read()):
         if re.match(r'[a-z]+:',link): continue

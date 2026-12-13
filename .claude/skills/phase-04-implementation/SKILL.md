@@ -22,7 +22,7 @@ description: Use when writing code from the approved implementation plan, task b
 1. Restate the task and its acceptance criteria.
 2. Implement + tests.
 3. Run lint and the test suite.
-4. Self-check, then the independent review the risk rule requires (WORKFLOW "Choosing reviews by risk"); log the run in `docs/reviews/review-log.md`.
+4. Self-check, then the review due at this point per WORKFLOW "Independent reviews — lean set" (a sampled review-07 if this PR is picked); log the run in `docs/reviews/review-log.md`.
 5. Commit `feat(<area>): <summary> (T-nn, FR-nn)`; merge via PR.
 6. Move the issue to Done on the Project board; log hours with the task id in TIME-LOG.md (the plan is not edited by hand).
 

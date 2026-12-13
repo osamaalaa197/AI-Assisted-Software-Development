@@ -1,6 +1,6 @@
 ---
 name: review-07-ai-output
-description: Use on AI-produced deliverables selected by the risk rule in WORKFLOW.md ("Choosing reviews by risk") — gate documents, and PRs that touch rules, security, spatial logic or the data model, plus a sample of ordinary PRs — to check them independently against acceptance criteria, test cases and evidence.
+description: Use on gate packs and on a sample of ordinary PRs (1 in 6) as set in WORKFLOW.md ("Independent reviews — lean set") — to check AI-produced output independently against acceptance criteria, test cases and evidence.
 ---
 # Review 07 — AI Output Independent Reviewer
 

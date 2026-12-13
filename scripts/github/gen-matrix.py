@@ -53,7 +53,9 @@ for l in open('docs/05-qa/test-cases.md',encoding='utf-8'):
 closed=set()
 for t in tasks: closed|=ids(t[5],'TC',3)
 L=lambda i,url:f'[{i}]({url})'
-iss=lambda i:L(i,f'{GH}/issues?q=is%3Aissue+in%3Atitle+%22{i}%3A%22')
+import os
+MAP=dict(l.rstrip('\n').split('\t') for l in open('scripts/github/issue-map.tsv',encoding='utf-8') if '\t' in l) if os.path.exists('scripts/github/issue-map.tsv') else {}
+iss=lambda i:L(f'{i} #{MAP[i]}',f'{GH}/issues/{MAP[i]}') if i in MAP else L(i,f'{GH}/issues?q=is%3Aissue+in%3Atitle+%22{i}%3A%22')
 out=[]
 for f,c in feats.items():
     ts=[t for t in tasks if f in re.findall(r'FEAT-\d\d',t[3])]

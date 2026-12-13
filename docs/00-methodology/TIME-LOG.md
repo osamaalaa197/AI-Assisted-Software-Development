@@ -23,6 +23,7 @@
 | 2026-12-12 | 00–01 | BO feedback analysis and response plan; roles and approvals corrected; requirement source types, optional enhancements, AC IDs, coverage and impact scripts | 0.5h | D-25…D-27 |
 | 2026-12-12 | 03 | Technology research with official sources (DB, map, .NET); ADR-002/003/004/006/008/011/012/013 revised, ADR-014/015 new | 0.5h | D-28 |
 | 2026-12-12 | 03 | Implementation plan v3.0: dependencies, critical path, review/fix allowances, estimation basis, tracking, AI cost | 0.25h | D-29 |
+| 2026-12-13 | 00 | BO second review: response draft; lean review set, QR-12, plan v3.1 with pilot calibration; backlog sync and issue map; technical plan reduced to a summary | 0.5h | D-32 (methodology time) |
 
 ## Note on these figures
 Durations are AI-assisted session time of the AI Lead (estimated from commit times where available). They do **not** include the participant's own reading and decision time outside the session. From Phase 04 each row carries the task id (`T-nn`) so plan vs actual can be computed per slice (implementation plan §7).

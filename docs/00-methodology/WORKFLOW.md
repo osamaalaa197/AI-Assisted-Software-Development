@@ -1,7 +1,7 @@
 # GeoAssets Delivery Workflow
 | Version | Date | Status |
 |---|---|---|
-| 1.3 | 2026-12-12 | Current — risk-based review selection, re-review rule, review log, precedence (D-31) |
+| 1.4 | 2026-12-13 | Current — lean review set (4 active reviewers, 8 planned runs), automation replaces reading, methodology-time target ≤ 15 % (D-32) |
 
 A gated, six-phase lifecycle. Each phase has a skill that tells the AI exactly how to work, what to produce, and how to check its own output. A phase closes only when its **exit gate** passes.
 
@@ -28,32 +28,25 @@ BRD ─► 01 Business Analysis ─[G1 BO approval]─► 02 Product Design ─[
 - Delivery is **feature by feature** (vertical slices S0–S10) with releases v0.1…v1.0.
 Full model and GitHub mapping: [TRACEABILITY.md](TRACEABILITY.md); BO-facing explanation: [technical-plan.md](../03-engineering/technical-plan.md).
 
-## Independent reviews (added 2026-12-11, proposed by the participant)
-Seven reviewer skills (six proposed by the participant + review-07 added after an external review; Documentation Consistency and GitHub Traceability were merged into review-02) check the work **independently of the author** (fresh context, written criteria, evidence, recomputed numbers). Each has inputs, outputs, a checklist and pass/fail criteria. Shared standard and report template: [docs/reviews/README.md](../reviews/README.md).
+## Independent reviews — lean set (v1.4, 2026-12-13, D-32)
+Reviews found real defects (review log: 10 Blockers, 40 Majors in 5 runs), but running seven reviewers on everything costs more than it returns. Since most of what the traceability and AI-output reviewers checked by reading is now **checked automatically in CI**, the set is reduced:
 
-| Skill | Priority | 01 BA | 02 Design | 03 Engineering | 04 Implementation | 05 QA | 06 Release |
-|---|---|---|---|---|---|---|---|
-| [review-01-gate](../../.claude/skills/review-01-gate/SKILL.md) Project Manager & Gate | Very high | ✔ G1 | ✔ G2 | ✔ G3 | ✔ G4 | ✔ G5 | ✔ G6 |
-| [review-02-traceability](../../.claude/skills/review-02-traceability/SKILL.md) | Very high | ✔ | ✔ | ✔ | ✔ per release | ✔ | ✔ |
-| [review-03-gis](../../.claude/skills/review-03-gis/SKILL.md) | High | ✔ | | ✔ | ✔ S4, S5, S8 | ✔ | |
-| [review-04-security](../../.claude/skills/review-04-security/SKILL.md) | High | | ✔ | ✔ | ✔ S1, S3, S4 | ✔ | |
-| [review-05-arabic-ux](../../.claude/skills/review-05-arabic-ux/SKILL.md) | High | | ✔ | | ✔ each UI slice | ✔ | |
-| [review-06-release](../../.claude/skills/review-06-release/SKILL.md) | High | | | | ✔ each v0.n tag | ✔ G5 | ✔ G6 |
-| [review-07-ai-output](../../.claude/skills/review-07-ai-output/SKILL.md) | Very high | ✔ SRS + G1 pack | ✔ design pack | ✔ ADRs, plan, G3 pack | ✔ **by risk** (below) | ✔ test report | ✔ release notes |
-
-**Order at a gate:** domain reviews (02–06 as marked) → fixes / bugs / conditions → **review-01-gate last**, which reads the other reports → recommendation to the BO → BO decision recorded (`D-nn`) → tag.
-**Rule:** a gate is not presented to the BO while any required review is missing or has an open Blocker.
-
-### Choosing reviews by risk (QR-08)
-Reviews cost time and tokens (measured: a gate review ≈ 215 k tokens, 7 min). They are chosen by what a change touches, not run on everything:
-| A change touches… | Required review | Otherwise |
+| Check | How it runs now | When |
 |---|---|---|
-| Business rules, roles/permissions, authentication, data model, migrations | review-07 + review-04 (security) | — |
-| Spatial rules or coordinates | review-07 + review-03 (GIS) | — |
-| Screens, text, language, accessibility | review-05 (Arabic UX) per UI slice | — |
-| Ordinary code following an existing pattern | AI Lead review + automated checks (tests, lint, architecture test, `traceability`) | review-07 on a sample: 1 PR in 3 |
-| Documents submitted for a gate | review-02 + review-07, then review-01 last | — |
-| Cost, licences, external services | review-07 + BO question (Q71) | — |
+| Requirement chain, numbers, stale generated files, methodology consistency (was review-02) | **Automated**: CI job `traceability` (`check-coverage.py`, generators, `check-methodology.py`) | Every PR |
+| Each AI output against its criteria (was review-07 on every item) | AI Lead's PR checklist + automated checks; [review-07](../../.claude/skills/review-07-ai-output/SKILL.md) on a **sample of 1 ordinary PR in 6** and on every gate pack | Per PR / gate |
+| Release readiness (was review-06) | Its checklist is run inside the G6 gate review | G6 |
+| **[review-04-security](../../.claude/skills/review-04-security/SKILL.md)** | Independent agent | Twice: after S3 (auth, roles, users — tag v0.2) and in S10 (hardening) |
+| **[review-03-gis](../../.claude/skills/review-03-gis/SKILL.md)** | Independent agent | Twice: after S5 (boundary, proximity — v0.3) and after S8 (map — v0.4) |
+| **[review-05-arabic-ux](../../.claude/skills/review-05-arabic-ux/SKILL.md)** | Independent agent | Twice: after S6 (first full forms and lists — v0.3) and before v1.0 |
+| **[review-01-gate](../../.claude/skills/review-01-gate/SKILL.md)** | Independent agent, last | G3, G5, G6 (G4 = CI green, automatic) |
+
+**Planned for Phases 04–06: 8 independent reviews + ≈ 4 sampled review-07 runs ≈ 2 M tokens** (measured basis: ≈ 215 k per gate review). The review log tracks the actual figure; if a review finds nothing for two runs in a row, its next run is skipped and the decision logged.
+**Order at a gate:** domain reviews due at that point → fixes → re-review of failed findings → **review-01 last** → BO decision → tag.
+**Rule:** a gate is not presented while a due review is missing or has an open Blocker.
+
+### Keeping the method proportionate (QR-12)
+Time spent on methodology (reviews, gate packs, process documents, re-work of documents) is logged with phase `00` in TIME-LOG. Phases 00–03 spent ≈ 30 % of logged time on it; the target from Phase 04 is **≤ 15 %**, checked at each slice calibration. Above target → drop or automate a step, never skip tests.
 Risk areas of the current project: PROJECT-PROFILE.md.
 
 ### After a FAIL (QR-07)

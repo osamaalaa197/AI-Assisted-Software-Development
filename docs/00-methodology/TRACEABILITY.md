@@ -38,7 +38,7 @@ Order agreed with the participant on 2026-12-11 (replaces the earlier order wher
 ## GitHub mapping
 | Concept | GitHub object |
 |---|---|
-| Release | Milestone `v0.n` per release (slices grouped, see technical-plan §6) |
+| Release | Milestone `v0.n` per release (slices grouped: technical-plan §6, hours: implementation-plan §9) |
 | Feature | Issue labelled `feature`, title `FEAT-nn: …` |
 | Task | Issue labelled `task`, body "Part of FEAT-nn", linked to the feature |
 | Bug | Issue labelled `bug`, body "Affects FEAT-nn, found by TC-nnn" |

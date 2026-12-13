@@ -17,12 +17,12 @@ Standard (severity, verdicts, template, independence): [docs/reviews/README.md](
 | Skill | Priority | Checks | Checklist IDs | Fails when (summary) | Output |
 |---|---|---|---|---|---|
 | [review-01-gate](review-01-gate/SKILL.md) | Very high | Phase complete, decisions, time, risks, other reviews | GR-01…12 | Missing deliverable, self-approval, open Blocker in any review | `docs/reviews/phase-0N/01-gate-*.md` |
-| [review-02-traceability](review-02-traceability/SKILL.md) | Very high | Requirement chain, document consistency, GitHub links | TR-01…15, DC-01…04, GH-01…06 | Must FR unlinked, invented item, wrong/contradictory number, missing approval record or GitHub artefact | `02-traceability-*.md` |
+| [review-02-traceability](review-02-traceability/SKILL.md) | Automated (CI) — manual run only on request | Requirement chain, document consistency, GitHub links | TR-01…15, DC-01…04, GH-01…06 | Must FR unlinked, invented item, wrong/contradictory number, missing approval record or GitHub artefact | `02-traceability-*.md` |
 | [review-03-gis](review-03-gis/SKILL.md) | High | CRS, coordinate order, metres, 10 m rule, KSA boundary, indexes, GPS accuracy | GIS-01…15 | Wrong data or rule, missing edge-case tests | `03-gis-*.md` |
 | [review-04-security](review-04-security/SKILL.md) | High | Auth, sessions, roles, IDOR, input/XSS, uploads, privacy, secrets, deps | SEC-01…19 | Core control missing or High/Critical vulnerability | `04-security-*.md` |
 | [review-05-arabic-ux](review-05-arabic-ux/SKILL.md) | High | RTL/LTR, mixed text, digits, dates, plurals, search, a11y, mobile | AR-01…15 | Core flow broken in Arabic or inaccessible | `05-arabic-ux-*.md` |
-| [review-06-release](review-06-release/SKILL.md) | High | Clean install, config, DB, backup, evidence, notes | RR-01…13 | Doesn't run from scratch, no backup, open Critical/Major | `06-release-*.md` |
-| [review-07-ai-output](review-07-ai-output/SKILL.md) | Very high | Each AI output vs acceptance criteria and evidence | AI-01…10 | Invented scope, false reference, wrong number, missing/failing tests | PR comment or `07-ai-output-*.md` |
+| [review-06-release](review-06-release/SKILL.md) | Folded into G6 gate review | Clean install, config, DB, backup, evidence, notes | RR-01…13 | Doesn't run from scratch, no backup, open Critical/Major | `06-release-*.md` |
+| [review-07-ai-output](review-07-ai-output/SKILL.md) | Sampled (1 PR in 6) + gate packs | Each AI output vs acceptance criteria and evidence | AI-01…10 | Invented scope, false reference, wrong number, missing/failing tests | PR comment or `07-ai-output-*.md` |
 
 ## Reusing the method on another project
 | Reuse as is | Rewrite | Keep only if the domain applies |
@@ -31,5 +31,5 @@ Standard (severity, verdicts, template, independence): [docs/reviews/README.md](
 `scripts/trace/check-methodology.py` (also in CI) checks that skills, workflow and instructions stay consistent: names, required sections, links, every quality rule applied, roles defined.
 
 ## Which reviews to run
-Not every review on every change: see WORKFLOW.md "Choosing reviews by risk". Each run is logged with its cost in `docs/reviews/review-log.md`.
+Lean set since 2026-12-13: four active reviewers (01 gate, 03 GIS, 04 security, 05 Arabic UX) at fixed points; 02 is automated in CI, 06 is folded into the G6 gate, 07 is sampled. Schedule: WORKFLOW.md "Independent reviews — lean set". Each run is logged with its cost in `docs/reviews/review-log.md`.
 

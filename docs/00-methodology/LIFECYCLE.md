@@ -53,4 +53,4 @@ A release can have 100 % coverage and still be unproven if execution is below 10
 4. CI `traceability` job on every PR: `check-coverage.py`, then regenerate plan coverage, backlog and matrix and fail if `git diff` is not empty ("you changed a document but did not regenerate").
 
 ## 7. Progress against the plan
-Implementation plan §7: Project board for status; after each slice a plan-vs-actual table from `TIME-LOG.md` and a forecast to v1.0; variance > 20 % or a critical-path task blocked > 1 day is reported to the BO.
+Implementation plan §7 (pilot and calibration) and §7a: Project board for status; after each slice a plan-vs-actual table from `TIME-LOG.md` and a forecast to v1.0; variance > 20 % or a critical-path task blocked > 1 day is reported to the BO.

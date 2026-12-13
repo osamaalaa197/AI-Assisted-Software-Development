@@ -51,7 +51,7 @@ Stop a phase from moving on just because the AI says it is finished. The gate is
 | GR-14 | Every artefact labelled "approved" matches the approved commit/hash in approvals.md; every later change is listed there as pending (QR-02) |
 | GR-15 | Plan states estimation basis and unit, shows review and fix allowances and a generated critical path (QR-06) |
 | GR-16 | Every earlier FAIL of this phase is closed by a re-review report, not by the author's statement (QR-07) |
-| GR-17 | Review log complete for the phase (runs, verdicts, tokens, minutes) (QR-08) |
+| GR-17 | Review log complete for the phase (runs, verdicts, tokens, minutes); methodology time within the QR-12 target or explained (QR-08, QR-12) |
 
 ## Pass / Fail criteria
 - **FAIL** if any of GR-01, GR-02, GR-03, GR-05, GR-08, GR-13, GR-14, GR-16 fails, or any Blocker is open in any review of the phase.
