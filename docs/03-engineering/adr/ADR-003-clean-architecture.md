@@ -48,7 +48,7 @@ Architecture test (TC-074): (1) rule classes do not reference ASP.NET Core or Np
 **Libraries:** no MediatR/AutoMapper (commercial licences since 2025, Q71); FluentValidation (Apache-2.0).
 
 ## Consequences
-+ About 12 h less build work (plan §0a — **estimate**), fewer files to read in every PR. + Rules are still tested in milliseconds without a database.
++ About 12 h less hands-on work (plan §0a, v4.0 unit — **estimate**), and simpler PRs for the AI agent to write and the AI Lead to review (plan v5.0), fewer files to read in every PR. + Rules are still tested in milliseconds without a database.
 − The database boundary is EF Core rather than our own interfaces: a change of database needs the EF provider to translate our queries; what does not translate is listed in ADR-013 v3.0. − Feature folders must not grow shared logic silently; the architecture test and PR review guard that.
 
 ## Verification

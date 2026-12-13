@@ -22,7 +22,7 @@ The company also runs SQL Server and Oracle, so a later move must stay possible.
 | **Data migration** (existing data) | — | — | ❌ | Export/import script incl. geometry conversion (WKB/WKT) and sequence restart above the highest number (R-01) |
 | **Indexes & performance** | GiST (spatial), GIN (trigram), B-tree | Migrations | ❌ | Spatial index on the new type; re-run TC-053/TC-060 and tune |
 
-## Estimate for a move to SQL Server — basis (**estimate, not proven**: no move has been done; BO feedback 3 §1)
+## Estimate for a move to SQL Server — basis (**estimate, not proven**: no move has been done; BO feedback 3 §1; hands-on hours if done by hand — with the AI agent of plan v5.0 the AI Lead's own time would be much lower, not estimated)
 | Work item | Hours |
 |---|---|
 | Provider switch, mapping review, new migration set | 3 |

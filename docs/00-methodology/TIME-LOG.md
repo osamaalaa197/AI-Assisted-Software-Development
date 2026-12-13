@@ -34,6 +34,8 @@
 | 2026-12-13 | 00 | BO feedback 3: analysis, plan of response, time re-study with the AI Lead | 0.5h | D-34 |
 | 2026-12-13 | 03 | Plan v4.0, ADR-003/004/006/007/008/013/014 revisions, architecture §8, data model, API contract, TC-082/083, Q73–Q76 decisions, G3 pack v4.0 | 2.0h | D-34 |
 | 2026-12-13 | 00 | LIFECYCLE v1.1, QR-13/14, risk-based review set, open-findings register, backlog close/sync scripts, run-cycle.sh | 1.0h | D-34 |
+| 2026-12-13 | 03 | Plan v5.0 (4–5 h scenario): AI Lead minutes per task, generators in minutes, G3 pack v5.0 | 0.5h | D-35 |
 
 ## Note on these figures
+- From Phase 04 (plan v5.0) each row is **AI Lead time**; the AI agent's run time for the same task is written in the Notes column (machine time, not added to the hours).
 Durations are AI-assisted session time of the AI Lead (estimated from commit times where available). They do **not** include the participant's own reading and decision time outside the session. From Phase 04 each row carries the task id (`T-nn`) so plan vs actual can be computed per slice (implementation plan §7).

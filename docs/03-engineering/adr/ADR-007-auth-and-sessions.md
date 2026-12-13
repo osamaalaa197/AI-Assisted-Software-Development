@@ -31,7 +31,7 @@ No. They answer two different questions:
 | **Server-side session** (sign-out ends the session on the server) | Cookie authentication `SessionStore` (`ITicketStore`) | A small store on the `user_sessions` table: create, read (checks revoked/expired/user active/stamp), renew, remove |
 | Revoke all sessions on role change, deactivation, password set | Security stamp update | Revoke the user's rows in `user_sessions` in the same transaction |
 | Lockout | Identity lockout **disabled** (would let an attacker lock an admin out, RV-SEC-29) | Rate limiting per username + IP (ASP.NET Core rate limiter) |
-**Why:** the security-critical parts (hashing, stamp, cookie protection) are maintained and reviewed by Microsoft instead of written by us; ≈ 5 h less work (plan §0a, **estimate**). Everything in the table "Changes after independent review" below still applies and is still tested by the same TCs.
+**Why:** the security-critical parts (hashing, stamp, cookie protection) are maintained and reviewed by Microsoft instead of written by us; ≈ 5 h less hands-on work (plan §0a, v4.0 unit, **estimate**). Everything in the table "Changes after independent review" below still applies and is still tested by the same TCs.
 
 ### Session lifetime — engineering decision (Q74)
 The BO answered that session length is an engineering decision (feedback 3 §5). **Decision: 8 hours without activity, and 12 hours after sign-in at most.**

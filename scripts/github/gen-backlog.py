@@ -55,4 +55,4 @@ open(f'{OUT}/index.tsv','w',encoding='utf-8').write(''.join('\t'.join(r)+'\n' fo
 stale=sorted(before-{f'{OUT}/{r[4]}' for r in idx})
 if stale: print('Stale files (no longer in the plan, delete them):',stale)
 orph=[t[0] for t in tasks if not re.findall(r'FEAT-\d\d',t[3])]
-print(f"{len(feats)} features, {len(tasks)} tasks, {sum(int(t[6].split()[0]) for t in tasks)} h; tasks without parent: {orph or 'none'}")
+print(f"{len(feats)} features, {len(tasks)} tasks, {sum(int(t[6].split()[0]) for t in tasks)} min of AI Lead time; tasks without parent: {orph or 'none'}")

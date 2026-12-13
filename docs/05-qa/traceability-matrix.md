@@ -24,5 +24,5 @@
 - FR-01…FR-33: 33/33 mapped to a FEAT; 32/33 have a required task (FR-16 is delivered only as optional OE-02) ([plan §5](../03-engineering/implementation-plan.md#5-coverage-check)). NFR-01…NFR-12: carried by FEAT-00, each with ≥ 1 task.
 - US-01…US-15: 15/15 mapped to a FEAT; 15/15 have test cases.
 - TC-001…TC-083: 83 test cases; 80/83 closed by a required task; the rest (TC-035, TC-037, TC-062) are optional-enhancement tests (plan §6.1). A TC is listed under the feature whose section holds it in test-cases.md **and** under every feature whose FRs it verifies (so TC-018/019, written for user management but verifying FR-08, also appear under FEAT-01); TCs in the non-functional section sit under FEAT-00.
-- Tasks: 18, 60 h; tasks without a parent feature: 0.
+- Tasks: 18, 256 min of AI Lead time; tasks without a parent feature: 0.
 - CR-01…CR-05: **not in this matrix** (pending BO decision → treated as deferred, see [change-requests.md](../decisions/change-requests.md)).

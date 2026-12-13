@@ -13,18 +13,19 @@ def ids(txt,pre,w=2):
     return out
 tot=OrderedDict()
 for c in rows:
-    tot.setdefault(c[1],[0,0]);tot[c[1]][0]+=1;tot[c[1]][1]+=int(c[6].split()[0])
+    tot.setdefault(c[1],[0,0]);tot[c[1]][0]+=1;tot[c[1]][1]+=int(c[6].split()[0])   # minutes of AI Lead time
 T=sum(v[0] for v in tot.values());H=sum(v[1] for v in tot.values())
 n_oe=len(re.findall(r'^\| OE-\d\d \|',s,re.M))
-oe=sum(int(m) for m in re.findall(r'\| OE-\d\d \|[^\n]*\| (\d+) h \|',s))
+oe=sum(int(m) for m in re.findall(r'\| OE-\d\d \|[^\n]*\| (\d+) min \|',s))
 import math
-REV,FIX=0.05,0.10   # allowances, see §0 — calibrated by the S0+S1 pilot (§7)
+FIX=0.10   # fix & re-test allowance, see §0 — checked by the v0.1 measurement (§7)
+hm=lambda m: f'{m/60:.1f} h' if m>=60 else f'{m:g} min'
 rowsS=[]
 for k,v in sorted(tot.items(),key=lambda x:int(x[0][1:])):
-    r=round(v[1]*REV,1); f=round(v[1]*FIX,1); rowsS.append((k,v[0],v[1],r,f,round(v[1]+r+f,1)))
-tab=f'| Slice | Tasks | Build + own tests | Code review ({REV:.0%}) | Fix & re-test ({FIX:.0%}) | Slice total |\n|---|---|---|---|---|---|\n'+'\n'.join(f'| {k} | {n} | {h} h | {r:g} h | {f:g} h | {t:g} h |' for k,n,h,r,f,t in rowsS)
-GT=round(sum(x[5] for x in rowsS),1)
-tab+=f'\n| **Total (required)** | **{T}** | **{H} h** | **{round(sum(x[3] for x in rowsS),1):g} h** | **{round(sum(x[4] for x in rowsS),1):g} h** | **{GT:g} h ≈ {GT/8:.1f} working days** |'+(f'\n| Optional enhancements (§6.1) | {n_oe} | {oe} h | | | {oe} h |' if oe else '')
+    f=round(v[1]*FIX); rowsS.append((k,v[0],v[1],0,f,v[1]+f))
+tab=f'| Slice | Tasks | AI Lead time (incl. PR review) | Fix & re-test ({FIX:.0%}) | Slice total |\n|---|---|---|---|---|\n'+'\n'.join(f'| {k} | {n} | {h} min | {f} min | {t} min |' for k,n,h,r,f,t in rowsS)
+GT=sum(x[5] for x in rowsS)
+tab+=f'\n| **Total (required)** | **{T}** | **{hm(H)}** | **{sum(x[4] for x in rowsS)} min** | **{GT} min ≈ {GT/60:.1f} h** |'+(f'\n| Optional enhancements (§6.1) | {n_oe} | {oe} min | | {oe} min |' if oe else '')
 # critical path (longest chain of build hours through 'Depends on')
 dur={c[0]:int(c[6].split()[0]) for c in rows}; dep={c[0]:re.findall(r'T-\d\d',c[7]) if len(c)>7 else [] for c in rows}
 memo={}
@@ -34,13 +35,13 @@ def lp(t):
         memo[t]=(best[0]+dur[t],best[1]+[t])
     return memo[t]
 cp=max((lp(t) for t in dur),key=lambda x:x[0])
-cpt=f'\n\n### 4.1 Critical path (generated)\nLongest chain of dependent tasks by build hours: **{" → ".join(cp[1])}** = **{cp[0]} h** of {H} h. Tasks off this chain can move without delaying v1.0; a delay on it delays the release one-for-one. With one developer the work is sequential anyway, so the critical path matters most for **ordering** (do these first in each slice) and for a second developer, who could take the off-path tasks.'
+cpt=f'\n\n### 4.1 Critical path (generated)\nLongest chain of dependent tasks by AI Lead time: **{" → ".join(cp[1])}** = **{cp[0]} min** of {H} min. Off-path tasks can be given to a second AI agent in parallel (separate branch) while the AI Lead reviews the path; agent run time is not AI Lead time and is logged separately (§0).'
 RELS=[('v0.1',['S0','S1'],'Running system, sign-in, roles'),('v0.2',['S2','S3'],'+ categories and users'),('v0.3',['S4','S5','S6'],'+ field registration with photo, location, duplicate warning, details, archive'),('v0.4',['S7','S8','S9'],'+ search, map, dashboard = **all required functions**'),('v1.0',['S10'],'+ performance proof, backup, full regression, accessibility, release')]
 cum=0;rel_rows=[]
 st={x[0]:x[5] for x in rowsS}
 for r,sl,what in RELS:
-    cum=round(cum+sum(st.get(x,0) for x in sl),1); rel_rows.append(f'| {r} ({sl[0] if len(sl)==1 else sl[0]+"–"+sl[-1]}) | {what} | {cum:g} h |')
-REL_TAB='<!-- generated: release stopping points -->\n| Stop after | What the BO gets | Cumulative (incl. review/fix) |\n|---|---|---|\n'+'\n'.join(rel_rows)+'\n<!-- end generated -->'
+    cum=cum+sum(st.get(x,0) for x in sl); rel_rows.append(f'| {r} ({sl[0] if len(sl)==1 else sl[0]+"–"+sl[-1]}) | {what} | {cum} min |')
+REL_TAB='<!-- generated: release stopping points -->\n| Stop after | What the BO gets | Cumulative AI Lead time (incl. fix) |\n|---|---|---|\n'+'\n'.join(rel_rows)+'\n<!-- end generated -->'
 a=s.index('| Slice | Tasks |');b=s.index('\n\n',a)
 if '### 4.1 Critical path' in s:
     b=s.index('\n\n',s.index('### 4.1 Critical path')+30)
@@ -73,4 +74,4 @@ if '<!-- generated: release stopping points -->' in s:
     i=s.index('<!-- generated: release stopping points -->'); j=s.index('<!-- end generated -->',i)+len('<!-- end generated -->')
     s=s[:i]+REL_TAB+s[j:]
 open(P,'w',encoding='utf-8').write(s)
-print(f'{T} tasks, {H} h required, {oe} h optional; FR {len(fr)}/33, NFR {len(nfr)}/12, TC missing {missing}')
+print(f'{T} tasks, {H} min required, {oe} min optional; FR {len(fr)}/33, NFR {len(nfr)}/12, TC missing {missing}')
