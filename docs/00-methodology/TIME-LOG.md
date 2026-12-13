@@ -37,6 +37,7 @@
 | 2026-12-13 | 03 | Plan v5.0 (4–5 h scenario): AI Lead minutes per task, generators in minutes, G3 pack v5.0 | 0.5h | D-35 |
 | 2026-12-13 | 00 | Gate review of plan v5.0 (≈ 225,598 tokens, 10 min) and its fixes: honest re-costing, agent cost, task log and build-time.py, skills/templates/TC-074, completion rule in scripts, TC-084 (D-36) | 1.0h | D-36 |
 | 2026-12-13 | 00 | Scoped re-reviews of plan v5.0 + security and GIS delta reviews (≈ 231,996 tokens, 10 min) and their fixes: land-only boundary, TC-085, Identity settings, TC-072 in full, open-findings register (D-36) | 0.75h | D-36 |
+| 2026-12-13 | 00 | Final scoped re-review of pack v5.2 and gate (≈ 142,422 tokens, 4 min) and its text fixes (versions, land-only wording in secondary records) | 0.25h | D-36 |
 
 ## Build (Phase 04–06) — one row per task, from S0
 Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio) and `time-share.py` (AI Lead minutes counted as phase 04). **Fix ratio** = (send-back review min + hand-fix min) ÷ AI Lead min; the plan allows 20 % (plan §0).

@@ -38,7 +38,7 @@ A + A. Locations stored as `geography(Point, 4326)` (WGS84) for distances; the b
 + Both rules are single, testable queries. − Boundary file must be loaded by a migration (automated).
 
 ## Verification
-How this decision is proven in practice: **TC-038** calls `POST` **and** `PUT /api/assets` (and `/nearby`) directly with the real coordinates listed in test-cases.md (Riyadh, Jeddah, Dammam, Farasan accepted; Red Sea, Amman, Manama, Kuwait City, Dubai and a swapped Riyadh refused; points 50 m either side of **every** land border and one exactly on a vertex). **TC-040–TC-045** use fixtures generated with `ST_Project` at 0 / 9.9 / 10.0 / 10.1 / 11 m, other category, archived and self-exclusion. Coastal fixtures: points just inside and just outside the outer sea limit of the pinned boundary. review-03 GIS-02…GIS-06.
+How this decision is proven in practice: **TC-038** calls `POST` **and** `PUT /api/assets` (and `/nearby`) directly with the real coordinates listed in test-cases.md (Riyadh, Jeddah, Dammam, Farasan accepted; Red Sea, Amman, Manama, Kuwait City, Dubai and a swapped Riyadh refused; points 50 m either side of **every** land border and one exactly on a vertex). **TC-040–TC-045** use fixtures generated with `ST_Project` at 0 / 9.9 / 10.0 / 10.1 / 11 m, other category, archived and self-exclusion. Coastal fixtures: points 200 m inland and 200 m out to sea (land only, v2.1). review-03 GIS-02…GIS-06.
 
 ## Changes after independent review (v1.1 · 2026-12-12)
 Findings from `docs/reviews/phase-03/03-gis-2026-12-12.md`:

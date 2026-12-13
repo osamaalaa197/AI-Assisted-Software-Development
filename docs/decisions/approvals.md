@@ -25,10 +25,10 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 
 | File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
 |---|---|---|---|---|---|---|
-| SRS.md | `7ec6e9f33f12` | `68f58814f345` | Approval table at the top; §11 origin table BRD → BR → FR/NFR → FEAT; BR-07 added for the bilingual/multi-device requirements | Editorial (traceability). No FR, NFR, priority or rule changed | None on scope, design or plan | **Pending BO acceptance** |
+| SRS.md | `7ec6e9f33f12` | `67805e7fd2c1` | Approval table at the top; §11 origin table BRD → BR → FR/NFR → FEAT; BR-07 added for the bilingual/multi-device requirements | Editorial (traceability). No FR, NFR, priority or rule changed | None on scope, design or plan | **Pending BO acceptance** |
 | features.md | `b12e6000dd20` | `762e8201515f` | FEAT-00 "Platform foundation & non-functional quality" added as the parent of cross-cutting tasks; version header; 2026-12-13: no further content change (hash differs only by later header edits) | Editorial (no new function) | Backlog gains one parent issue | **Pending BO acceptance** |
 | SRS.md (same file, 2026-12-12 evening) | | | §12 source types; GPS button, camera and drill-down marked **optional enhancements OE-01…03**; FR-16/21/31 wording notes; new assumption **A-06** (username rule) | **Classification correction** + new assumption (D-26) | Required plan −2 h (OE moved to §6.1); 3 TCs no longer part of acceptance | **Pending BO decision** |
-| SRS.md (same file, 2026-12-13) | | | §12 sources table: boundary dataset row now "Decided" (BO: engineering decision, Q73 → ADR-008 v2.0) | Status update of an engineering item | None on scope | Pending BO acceptance |
+| SRS.md (same file, 2026-12-13) | | | §12 sources table: boundary dataset row now "Decided" (BO: engineering decision, Q73 → ADR-008 v2.1, land only) | Status update of an engineering item | None on scope | Pending BO acceptance |
 | SRS.md (same file, 2026-12-13, D-36) | | | §assumptions: A-07 added (no SQL Server/Oracle licence assigned; RV-GT-65) | New assumption, pending BO | None on scope | Pending BO acceptance |
 | user-stories.md | `309c5488c34b` | `39601e408442` | Criteria numbered `AC-nn.k` and linked to TCs; OE-01/OE-02 marked optional | Editorial + classification (D-26, D-27) | None on scope | Pending BO acceptance |
 | glossary.md | `58403e8f7603` | `efaf304251e5` | Version header only | Editorial | None | Pending BO acceptance |
