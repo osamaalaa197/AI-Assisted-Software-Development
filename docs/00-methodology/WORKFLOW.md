@@ -33,7 +33,7 @@ Reviews found real defects (review log: 10 Blockers, 40 Majors in 5 runs), but r
 
 | Check | How it runs now | When |
 |---|---|---|
-| Requirement chain, numbers, stale generated files, methodology consistency (was review-02) | **Automated**: CI job `traceability` (`check-coverage.py`, generators, `check-methodology.py`) | Every PR |
+| Requirement chain, numbers, stale generated files, methodology consistency (was review-02) | **Automated**: CI job `traceability` — `check-methodology.py` (skills, workflow, links), `check-coverage.py` (AC/FR/BR/NFR → required TC, coverage block), generators must leave no diff (plan coverage, critical path, totals, stopping points, backlog, matrix), `approvals-hashes.py --check` (approved files changed after approval are recorded); on `main` also `check-backlog-sync.py` (GitHub issues = backlog). **Not automated:** figures typed in prose (e.g. in BO-facing summaries) — review-01 checks them at each gate (GR-17) | Every PR |
 | Each AI output against its criteria (was review-07 on every item) | AI Lead's PR checklist + automated checks; [review-07](../../.claude/skills/review-07-ai-output/SKILL.md) on a **sample of 1 ordinary PR in 6** and on every gate pack | Per PR / gate |
 | Release readiness (was review-06) | Its checklist is run inside the G6 gate review | G6 |
 | **[review-04-security](../../.claude/skills/review-04-security/SKILL.md)** | Independent agent | Twice: after S3 (auth, roles, users — tag v0.2) and in S10 (hardening) |
@@ -46,7 +46,7 @@ Reviews found real defects (review log: 10 Blockers, 40 Majors in 5 runs), but r
 **Rule:** a gate is not presented while a due review is missing or has an open Blocker.
 
 ### Keeping the method proportionate (QR-12)
-Time spent on methodology (reviews, gate packs, process documents, re-work of documents) is logged with phase `00` in TIME-LOG. Phases 00–03 spent ≈ 30 % of logged time on it; the target from Phase 04 is **≤ 15 %**, checked at each slice calibration. Above target → drop or automate a step, never skip tests.
+Time spent on methodology (reviews, gate packs, process documents, re-work of documents) is logged with phase `00` in TIME-LOG. The current share is computed by `python3 scripts/trace/time-share.py` (never typed by hand, QR-04); phases 00–03 were well above target. The target from Phase 04 is **≤ 15 %**, checked at each slice calibration. Above target → drop or automate a step, never skip tests.
 Risk areas of the current project: PROJECT-PROFILE.md.
 
 ### After a FAIL (QR-07)

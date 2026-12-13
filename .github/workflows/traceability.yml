@@ -1,5 +1,5 @@
-# Fails a PR when requirements lose test coverage or when generated files are stale
-# (LIFECYCLE.md §6). Uses only Python from the runner image; no secrets.
+# Fails a PR when requirements lose test coverage, generated files are stale or an approved file
+# changed without record (LIFECYCLE.md §6). On main it also checks that GitHub issues match the backlog. Uses only Python from the runner image; no secrets.
 name: traceability
 on:
   pull_request:
@@ -16,11 +16,14 @@ jobs:
         run: python3 scripts/trace/check-methodology.py
       - name: Requirement coverage (AC, FR, rules, NFR)
         run: python3 scripts/trace/check-coverage.py
+      - name: Approved files changed after approval are recorded (approvals.md hashes)
+        run: python3 scripts/trace/approvals-hashes.py --check
       - name: Regenerate plan coverage, backlog and matrix
         run: |
           python3 scripts/github/gen-plan-coverage.py
           python3 scripts/github/gen-backlog.py
           python3 scripts/github/gen-matrix.py > /dev/null
+          python3 scripts/trace/check-coverage.py --write > /dev/null
       - name: Generated files must be committed
         run: |
           if ! git diff --quiet; then
@@ -28,3 +31,17 @@ jobs:
             git --no-pager diff --stat
             exit 1
           fi
+
+  # GitHub issues must match the generated backlog (RV-TR-22). Read-only token.
+  backlog-sync:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Issues match scripts/github/backlog (title, milestone, body)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/github/check-backlog-sync.py

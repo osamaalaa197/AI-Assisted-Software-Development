@@ -17,7 +17,7 @@ Each rule exists because a real problem happened on this project. Every skill ap
 | QR-08 | Required reviews run **before** a gate is presented, chosen by risk; each run is logged with tokens and minutes. | Reviews added after phases 01–03; no cost data (BO feedback 1.4, 9.5) | WORKFLOW | review-01 GR-17 |
 | QR-09 | When a body section is superseded, the body is updated (not only an appended "changes" section). | ADR-008/011/013 contradicted their own v1.1 sections (RV-GT-07) | phase-03 | review-02 DC-01 |
 | QR-10 | The AI never decides a business rule or overrides the decision owner; a different AI recommendation is recorded next to the decision. | Needed to show who decides (BO feedback §10; ADR-004 v2.0) | all | review-07 |
-| QR-12 | Keep the method proportionate: methodology time ≤ 15 % of delivery time, measured per slice; automate a check before adding a reviewer. | Plan grew 98 → 156 h and ≈ 30 % of phases 00–03 went to methodology (BO feedback 2026-12-13 §6) | WORKFLOW | review-01 GR-17 |
+| QR-12 | Keep the method proportionate: methodology time ≤ 15 % of delivery time, measured per slice; automate a check before adding a reviewer. | Plan grew 98 → 156 h and a large share of phases 00–03 went to methodology (BO feedback 2026-12-13 §6; figure from `time-share.py`) | WORKFLOW | review-01 GR-17 |
 | QR-11 | UI is composed only from the design system; visual conformance is tested. | AI redesign risk (BO feedback 3.2); Arabic UX defects in the approved prototype (review-05) | phase-02, phase-04 | review-05, TC-081 |
 
 ## Order of precedence when instructions disagree

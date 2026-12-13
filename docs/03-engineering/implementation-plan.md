@@ -1,4 +1,4 @@
-# Implementation Plan (v3.0 — feature by feature)
+# Implementation Plan (v3.1 — feature by feature)
 | Version | Date | Status | Summary | Decision |
 |---|---|---|---|---|
 | 1.0 | 2026-12-11 | Superseded | Back-end first, feature folders, 30 tasks, 98 h (final v1.0 commit 75aeadb) | D-17, D-18 |
@@ -208,7 +208,7 @@ After G3 approval, S0 and S1 (11 tasks, ≈ 41 h with allowances, release v0.1) 
 The full lifecycle (statuses, Definition of Done, bugs, reopening) is defined in the methodology documents (rework step 5).
 
 ## 8. Cost of AI reviews
-Measured on this project: one gate review ≈ 215,000 tokens and 7 minutes. Phases 04–06 use the **lean review set** (WORKFLOW v1.4): 8 independent reviews at fixed points (security ×2, GIS ×2, Arabic UX ×2, gates G5 and G6) plus ≈ 4 sampled AI-output reviews ≈ **2 M tokens** and ≈ 3 hours of reading and fixing findings, inside the review allowance (§0). Everything the traceability reviewer used to read is checked by CI on every PR. Actual tokens and minutes are logged per run in `docs/reviews/review-log.md`.
+Measured on this project: one gate review ≈ 215,000 tokens and 7 minutes. Phases 04–06 use the **lean review set** (WORKFLOW v1.4): 8 independent reviews at fixed points (security ×2, GIS ×2, Arabic UX ×2, gates G5 and G6) plus ≈ 4 sampled AI-output reviews ≈ **2 M tokens** and ≈ 3 hours of reading and fixing findings, inside the review allowance (§0). What CI checks on every PR is listed in WORKFLOW (lean review set, first row); figures typed in prose are not machine-checked and are verified by review-01 at each gate. Actual tokens and minutes are logged per run in `docs/reviews/review-log.md`.
 
 ## 9. Fitting the available time
 No fixed deadline has been given (Q69: "the task's set duration"). The plan is ordered so that **every release is usable on its own**:

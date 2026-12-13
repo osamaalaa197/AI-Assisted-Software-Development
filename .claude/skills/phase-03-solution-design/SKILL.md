@@ -26,7 +26,7 @@ The simplest architecture that satisfies the approved SRS and design, with every
 `architecture.md`, `adr/`, `data-model.md`, `api-contract.md`, `implementation-plan.md`, `test-strategy.md`.
 
 ## Self-review checklist
-- [ ] Every FR → ≥1 task; every task → ≥1 FR.
+- [ ] Every required FR → ≥1 task; every task → ≥1 FR, NFR or ADR **and** a parent FEAT (FEAT-00 for platform work). Checked by `gen-plan-coverage.py`.
 - [ ] Every NFR has a design response.
 - [ ] Each dependency is justified; nothing added "just in case".
 - [ ] Setup can be run by a reviewer with ≤3 commands.
