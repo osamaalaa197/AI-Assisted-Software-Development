@@ -1,5 +1,5 @@
 # ADR-007 — Authentication: secure cookie session (not JWT)
-**Status:** Proposed for G3 (v1.1 — JWT comparison expanded at participant's request) · **Drivers:** FR-01–FR-08 (esp. FR-08 / C-04), NFR-05, NFR-06, A-04, Q44, Q46–Q48, ADR-012 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **v1.2 (2026-12-13)**: session table, HTTPS only with certificates from `scripts/dev/setup`, throttling per username+IP without lockout (D-33) · v1.1: JWT comparison expanded at participant's request · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Drivers:** FR-01–FR-08 (esp. FR-08 / C-04), NFR-05, NFR-06, A-04, Q44, Q46–Q48, ADR-012 · **Date:** 2026-12-11
 
 ## Context — is a cookie session the same as JWT?
 No. They answer two different questions:

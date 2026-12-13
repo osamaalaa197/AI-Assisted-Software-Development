@@ -27,7 +27,9 @@
 | 2026-12-12 | 00 | Quality rules QR-01…11, project profile, risk-based review set | 0.25h | D-31 (estimated; commit 17:49 UTC) |
 | 2026-12-13 | 00 | BO second review: response draft; lean review set, QR-12, plan v3.1 with pilot calibration; backlog sync and issue map; technical plan reduced to a summary | 0.5h | D-32 (methodology time) |
 | 2026-12-13 | 00 | Re-reviews of the fixes: security + GIS, traceability + Arabic UX (2 agent runs) | 0.35h | Agent run time 7 + 13 min; ≈ 505,000 tokens (review-log) |
-| 2026-12-13 | 00 | Re-review fixes (D-33): prototype v1.4.4 accessibility, ADR-007/008/010/011, certificates, TCs, hash/coverage/backlog generators and CI checks, G3 pack rewritten | 2.5h | Between commits ed37d0c (08:25 UTC) and 48fd306 (13:45 UTC), with breaks; estimated |
+| 2026-12-13 | 02 | Re-review fixes: prototype v1.4.4 (keyboard photo picker, focus, targets, dates, titles) and its QA scripts | 1.0h | D-33; estimated from the 08:25–13:45 UTC window with breaks |
+| 2026-12-13 | 03 | Re-review fixes: ADR-007/008/010/011, certificates, data model, API contract, TC-009/038/055/057/064/067/071/073 | 0.75h | D-33; estimated |
+| 2026-12-13 | 00 | Re-review fixes: approval-hash, coverage, backlog-sync and time-share scripts, CI, G3 pack v3.0; gate review (review-01 + review-07, ≈ 228,000 tokens, 8 min) and its fixes | 1.0h | D-33 |
 
 ## Note on these figures
 Durations are AI-assisted session time of the AI Lead (estimated from commit times where available). They do **not** include the participant's own reading and decision time outside the session. From Phase 04 each row carries the task id (`T-nn`) so plan vs actual can be computed per slice (implementation plan §7).

@@ -1,0 +1,24 @@
+# Run of rr-fixes.py and reg.py on prototype bec0ebd68738 — 2026-12-13 (Chromium headless, Leaflet stub, no network)
+{
+ "AR-23 photo button focusable": true,
+ "AR-23 Enter opens file chooser": true,
+ "AR-13 aria-invalid on name/category": [
+  "true",
+  "true"
+ ],
+ "AR-02 focus at last page": "pp",
+ "AR-02 focus after dialog save": "addC",
+ "AR-25 8 digits parsed": "2026-03-01",
+ "AR-25 dots parsed": "2026-12-31",
+ "duplicate ids on page": [],
+ "AR-10 smallest target #/asset/1": 44,
+ "AR-10 smallest target #/new": 44,
+ "AR-10 smallest target #/assets": 44,
+ "AR-14 title #/login ar": "تسجيل الدخول · الأصول الجغرافية",
+ "AR-14 title #/asset/1 ar": "AST-000001 · الأصول الجغرافية",
+ "AR-14 title #/asset/99999 ar": "الصفحة أو الأصل غير موجود · الأصول الجغرافية",
+ "AR-14 title #/login en": "Sign in · GeoAssets",
+ "AR-19 updated time": "آخر تحديث\n١٦:٥٩"
+}
+ERRORS: none
+72 screens; NO PAGE ERRORS

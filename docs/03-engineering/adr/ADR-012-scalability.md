@@ -1,5 +1,5 @@
 # ADR-012 — Scalability: start simple, grow without a rewrite
-**Status:** Proposed for G3 · **v2.0 (2026-12-12)**: basis of the stages, proven vs expected, limits and how they are measured (BO feedback §5) · **Requested by:** AI Lead (2026-12-11) · **Drivers:** NFR-03 (no hard upper limit, Q51), NFR-04, Q50 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **v2.0 (2026-12-12)**: basis of the stages, proven vs expected, limits and how they are measured (BO feedback §5) · **Requested by:** AI Lead (2026-12-11) · **Drivers:** NFR-03 (no hard upper limit, Q51), NFR-04, Q50 · **Date:** 2026-12-11
 
 ## Context
 Today: 50 accounts, ~10,000 assets. Q51 says this is the *initial* size, not a ceiling. "Scalable" here means: **the same design handles 10× and 100× by adding resources or swapping one component, without rewriting the application.** Building for 100× on day one (microservices, queues, caches) would add cost and risk with no user today (CLAUDE.md simplicity rule) — so we build the cheap enablers now and document the next steps.

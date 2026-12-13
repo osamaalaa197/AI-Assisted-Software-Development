@@ -1,5 +1,5 @@
 # ADR-010 — Photo storage
-**Status:** Proposed for G3 · **Drivers:** FR-13, NFR-05, NFR-09 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Drivers:** FR-13, NFR-05, NFR-09 · **Date:** 2026-12-11
 
 ## Context
 One optional photo per asset, JPG/PNG, ≤ 5 MB (FR-13, Q5); uploads must be checked by real file type (NFR-05); photos must be included in backup (NFR-09); photos are visible only to signed-in users.

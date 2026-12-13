@@ -1,5 +1,5 @@
 # ADR-002 — Back-end: ASP.NET Core on .NET 10 (LTS)
-**Status:** Proposed for G3 · **v1.1 (2026-12-12)**: team and company context added (BO feedback 4.1) · **Drivers:** Q72, NFR-05, NFR-11 · **Date:** 2026-12-11 · **Evidence:** [technology research §3](../research/2026-12-12-technology-research.md)
+**Status:** Proposed for G3 · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **v1.1 (2026-12-12)**: team and company context added (BO feedback 4.1) · **Drivers:** Q72, NFR-05, NFR-11 · **Date:** 2026-12-11 · **Evidence:** [technology research §3](../research/2026-12-12-technology-research.md)
 
 ## Context
 The participant works daily with Visual Studio, .NET and SQL tooling; Node.js and Python are also installed. The BO left the stack to us with a justified choice (Q72). Today (Dec 2026) .NET 8 and .NET 9 are **out of support since 10 Nov 2026**; .NET 10 is the current LTS, supported to **Nov 2028**.

@@ -1,5 +1,5 @@
 # ADR-011 — Run, build and CI
-**Status:** Proposed for G3 · **Current version: v1.1** (body updated to match) · **Drivers:** NFR-11, Q70, GitHub requirement of the assignment · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Current version: v1.1** (body updated to match) · **Drivers:** NFR-11, Q70, GitHub requirement of the assignment · **Date:** 2026-12-11
 
 ## Context
 The hand-over must be runnable and testable by a reviewer with a few commands (Q70, NFR-11), and the assignment requires GitHub for project management and history.

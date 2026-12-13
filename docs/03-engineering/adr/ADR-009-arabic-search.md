@@ -1,5 +1,5 @@
 # ADR-009 — Arabic-aware partial search
-**Status:** Proposed for G3 · **Drivers:** FR-27, FR-28, NFR-04 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Drivers:** FR-27, FR-28, NFR-04 · **Date:** 2026-12-11
 
 ## Context
 Users search by part of a name or asset number (FR-27). Arabic text must match regardless of diacritics, tatweel and letter variants (FR-28, Q39) without changing stored data, within 2 s at 10,000 assets (NFR-04).

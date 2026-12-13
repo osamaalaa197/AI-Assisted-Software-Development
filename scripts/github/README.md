@@ -9,7 +9,7 @@ bash scripts/github/create-backlog.sh     # in Git Bash, from the repo root (DRY
 python scripts/github/link-matrix.py      # switch the traceability matrix to direct issue links
 git add scripts/github/issue-map.tsv docs/05-qa/traceability-matrix.md && git commit -m "chore(github): create backlog issues and link traceability matrix" && git push
 ```
-Creates or updates: 18 labels (feature, task, bug, severities, change-request, slice:S0…S10), 5 milestones (v0.1…v1.0), one issue per feature and per task in `backlog/index.tsv`. Each task issue names its parent feature issue, its requirements, its test cases, and an empty **Technical design** section that must be filled before coding. Each feature issue's task list links its task issues. Re-running skips anything that already exists.
+Creates or updates: labels (feature, task, bug, severities, change-request, slice:S0…S10), 5 milestones (v0.1…v1.0), one issue per feature and per task in `backlog/index.tsv`. Each task issue names its parent feature issue, its requirements, its test cases, and an empty **Technical design** section that must be filled before coding. Each feature issue's task list links its task issues. Re-running updates existing issues to the current backlog (`SKIP_UPDATE=1` leaves them untouched); CI checks they match (`check-backlog-sync.py`).
 Templates for new issues and PRs: `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`.
 
 ## Regenerating from the documents

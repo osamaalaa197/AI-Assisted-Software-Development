@@ -1,5 +1,5 @@
 # Test Cases (designed before implementation)
-**Version 1.1 — 2026-12-12 · Status: designed, not executed; submitted for Gate G3.** (1.1: strengthened and new cases after the independent reviews of phase 03.) Written in the planning stage so every task knows its "done" criteria before code exists (process: … Tasks ➔ Design ➔ **Testing** ➔ Implementation …). Each TC traces to a user-story acceptance criterion (US), an NFR or an ADR, and to its feature (FEAT). Execution results are added in Phase 05.
+**Version 1.3 — 2026-12-13 · Status: designed, not executed; submitted for Gate G3.** (1.1: strengthened and new cases after the independent reviews of phase 03; 1.2: optional cases marked, AC links — D-26/D-29; 1.3: re-review fixes TC-009/038/055/057/064/067/071/073, coverage block generated — D-33.) Written in the planning stage so every task knows its "done" criteria before code exists (process: … Tasks ➔ Design ➔ **Testing** ➔ Implementation …). Each TC traces to a user-story acceptance criterion (US), an NFR or an ADR, and to its feature (FEAT). Execution results are added in Phase 05.
 
 **Levels:** U = unit (Domain/Application) · I = integration (API/persistence against real PostGIS) · E = end-to-end browser (Playwright) · P = performance · M = manual · A = architecture test.
 **Priority:** H = must pass for release · M = should pass.

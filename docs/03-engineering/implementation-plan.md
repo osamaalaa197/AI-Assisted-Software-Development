@@ -24,7 +24,7 @@
 | **Dependencies / critical path** | "Depends on" column in §3; critical path in §4.1 (generated). |
 | **Fitting the available time** | §9: release order and what can be cut without touching required requirements. |
 
-**Why the total moved: 98 → 110 → 116 → 114 → 156 → 137 h.** v1.0 (98 h) had no per-slice E2E tests and fewer security tasks. v2.0 (110 h) added test-first E2E per slice and Clean Architecture layers. v2.1 (116 h) added the security fixes found by the independent reviews (session revocation, supply-chain CI, HTTPS). v2.2 (114 h) moved GPS, camera and drill-down to optional. v3.0 (156 h) showed review and fix time (30 %) that earlier versions left out. v3.1 (≈ 138 h) cuts that overhead by automating checks and running fewer, targeted reviews. **Build work grew by 16 h (≈ 16 %), all of it tests and security; the rest is review/fix time, now made visible and then reduced.**
+**Why the total moved: 98 → 110 → 116 → 114 → 156 → 138 h.** v1.0 (98 h) had no per-slice E2E tests and fewer security tasks. v2.0 (110 h) added test-first E2E per slice and Clean Architecture layers. v2.1 (116 h) added the security fixes found by the independent reviews (session revocation, supply-chain CI, HTTPS). v2.2 (114 h) moved GPS, camera and drill-down to optional. v3.0 (156 h) showed review and fix time (30 %) that earlier versions left out. v3.1 (≈ 138 h) cuts that overhead by automating checks and running fewer, targeted reviews. **Build work grew from 98 h to 115 h (+17 h, ≈ 17 %), all of it tests, security and certificates; the rest is review/fix time, now made visible and then reduced.**
 
 ## 1. Rules for every task
 - ≤ 4 h (AI-assisted), one GitHub issue `T-nn`, linked to its feature issue `FEAT-nn`.
@@ -192,7 +192,7 @@ Kept as future proposals (BO direction 2026-12-12). Not in the current plan; eac
 | CR-05 Map layers | viewport stats endpoint, layers panel, legend | 12 h |
 
 ## 7. Pilot and calibration (S0 + S1)
-After G3 approval, S0 and S1 (11 tasks, ≈ 41 h with allowances, release v0.1) are run as a **measured pilot**:
+After G3 approval, S0 and S1 (11 tasks, ≈ 42 h with allowances — §9, release v0.1) are run as a **measured pilot**:
 1. Every task logs actual hours (TIME-LOG, task id) and methodology time (phase `00`).
 2. At the end of S1: actual vs planned per task and per kind of work (back-end, front-end, tests, review/fix); the ratio is applied to the remaining slices to forecast v1.0.
 3. The forecast, the methodology share (target ≤ 15 %, QR-12) and any change to the allowances are sent to the BO **before S2 starts**. A variance above 20 % changes the plan, not just the report.
@@ -208,7 +208,7 @@ After G3 approval, S0 and S1 (11 tasks, ≈ 41 h with allowances, release v0.1) 
 The full lifecycle (statuses, Definition of Done, bugs, reopening) is defined in the methodology documents (rework step 5).
 
 ## 8. Cost of AI reviews
-Measured on this project: one gate review ≈ 215,000 tokens and 7 minutes. Phases 04–06 use the **lean review set** (WORKFLOW v1.4): 8 independent reviews at fixed points (security ×2, GIS ×2, Arabic UX ×2, gates G5 and G6) plus ≈ 4 sampled AI-output reviews ≈ **2 M tokens** and ≈ 3 hours of reading and fixing findings, inside the review allowance (§0). What CI checks on every PR is listed in WORKFLOW (lean review set, first row); figures typed in prose are not machine-checked and are verified by review-01 at each gate. Actual tokens and minutes are logged per run in `docs/reviews/review-log.md`.
+Measured on this project: one gate review ≈ 215,000 tokens and 7 minutes. Phases 04–06 use the **lean review set** (WORKFLOW v1.4): 8 independent reviews at fixed points (security ×2, GIS ×2, Arabic UX ×2, gates G5 and G6) plus ≈ 4 sampled AI-output reviews ≈ **2 M tokens** (basis: 8 runs × ≈ 215,000 tokens measured for one gate review ≈ 1.7 M, plus ≈ 4 sampled reviews of smaller scope) and ≈ 3 hours of reading and fixing findings, inside the review allowance (§0). What CI checks on every PR is listed in WORKFLOW (lean review set, first row); figures typed in prose are not machine-checked and are verified by review-01 at each gate. Actual tokens and minutes are logged per run in `docs/reviews/review-log.md`.
 
 ## 9. Fitting the available time
 No fixed deadline has been given (Q69: "the task's set duration"). The plan is ordered so that **every release is usable on its own**:

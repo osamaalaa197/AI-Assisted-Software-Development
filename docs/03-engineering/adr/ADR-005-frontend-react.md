@@ -1,5 +1,5 @@
 # ADR-005 — Front-end: React + TypeScript + Vite (not Angular)
-**Status:** Proposed for G3 (v1.1 — comparison expanded at participant's request) · **Drivers:** FR-21–FR-26, FR-32, NFR-01, NFR-11, approved prototype, AI-assisted delivery · **Date:** 2026-12-11
+**Status:** Proposed for G3 (v1.1 — comparison expanded at participant's request) · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Drivers:** FR-21–FR-26, FR-32, NFR-01, NFR-11, approved prototype, AI-assisted delivery · **Date:** 2026-12-11
 
 ## Context
 11 screens; the hardest parts are interactive map components (map with clusters and layers, location picker, live proximity panel). The approved prototype is plain JavaScript where each screen is a function that renders from state. One developer, working with AI, under a deadline.

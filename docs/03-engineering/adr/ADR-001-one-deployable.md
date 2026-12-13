@@ -1,5 +1,5 @@
 # ADR-001 — One deployable application (modular monolith)
-**Status:** Proposed for G3 · **Drivers:** NFR-03, NFR-11, Q52, Q69, Q70 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **Decision owner:** Osama Alaa (AI Lead) — AI proposal, confirmed by the AI Lead when the G3 pack is sent (RV-GT-21) · **Drivers:** NFR-03, NFR-11, Q52, Q69, Q70 · **Date:** 2026-12-11
 
 ## Context
 50 accounts, ~10,000 assets, one team member, fixed deadline, a runnable hand-over (not enterprise hosting).

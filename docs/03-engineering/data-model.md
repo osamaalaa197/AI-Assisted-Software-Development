@@ -1,5 +1,5 @@
 # Data Model
-**Version 1.1 · 2026-12-12 · Status: submitted for Gate G3** (1.1: independent-review fixes — sessions table, boundary as geometry, no created_by/updated_by, coordinate rules)
+**Version 1.2 · 2026-12-13 · Status: submitted for Gate G3** (1.2: `boundary_source` table for the precise default boundary — D-33; 1.1: independent-review fixes — sessions table, boundary as geometry, no created_by/updated_by, coordinate rules)
 
 Source: SRS §6–7 (R-01…R-07), ADR-004, ADR-008, ADR-009, ADR-010. Database: PostgreSQL 17 + PostGIS. All timestamps `timestamptz` stored in UTC, shown in Riyadh time (FR-33).
 

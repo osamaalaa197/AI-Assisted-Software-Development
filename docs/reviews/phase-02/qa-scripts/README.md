@@ -6,4 +6,5 @@ The scripts behind `visual-qa-2026-12-12.md` and the 2026-12-13 fix checks, kept
 - `lstub6.js` — a minimal Leaflet stand-in so the page runs without network.
 
 Run (Python + Playwright + Chromium): copy `../../../02-product-design/prototype/index.html` to `ux.html` next to the scripts, replace the two `unpkg.com` `<script>` tags with `<script src="lstub6.js"></script>`, set the file URL at the top of each script, then `python3 reg.py`. The independent reviewer's own scripts are in `../rereview-scripts/`.
+Last run output: [run-2026-12-13.txt](run-2026-12-13.txt).
 Limits: no real map tiles, real phone or screen reader (TC-071/TC-072 are manual in Phase 05).

@@ -16,7 +16,7 @@ Standard (severity, verdicts, template, independence): [docs/reviews/README.md](
 
 | Skill | Priority | Checks | Checklist IDs | Fails when (summary) | Output |
 |---|---|---|---|---|---|
-| [review-01-gate](review-01-gate/SKILL.md) | Very high | Phase complete, decisions, time, risks, other reviews | GR-01…12 | Missing deliverable, self-approval, open Blocker in any review | `docs/reviews/phase-0N/01-gate-*.md` |
+| [review-01-gate](review-01-gate/SKILL.md) | Very high | Phase complete, decisions, time, risks, other reviews | GR-01…17 | Missing deliverable, self-approval, open Blocker in any review | `docs/reviews/phase-0N/01-gate-*.md` |
 | [review-02-traceability](review-02-traceability/SKILL.md) | Automated (CI) — manual run only on request | Requirement chain, document consistency, GitHub links | TR-01…15, DC-01…04, GH-01…06 | Must FR unlinked, invented item, wrong/contradictory number, missing approval record or GitHub artefact | `02-traceability-*.md` |
 | [review-03-gis](review-03-gis/SKILL.md) | High | CRS, coordinate order, metres, 10 m rule, KSA boundary, indexes, GPS accuracy | GIS-01…15 | Wrong data or rule, missing edge-case tests | `03-gis-*.md` |
 | [review-04-security](review-04-security/SKILL.md) | High | Auth, sessions, roles, IDOR, input/XSS, uploads, privacy, secrets, deps | SEC-01…19 | Core control missing or High/Critical vulnerability | `04-security-*.md` |
