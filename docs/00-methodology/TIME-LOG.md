@@ -38,12 +38,14 @@
 | 2026-12-13 | 00 | Gate review of plan v5.0 (≈ 225,598 tokens, 10 min) and its fixes: honest re-costing, agent cost, task log and build-time.py, skills/templates/TC-074, completion rule in scripts, TC-084 (D-36) | 1.0h | D-36 |
 | 2026-12-13 | 00 | Scoped re-reviews of plan v5.0 + security and GIS delta reviews (≈ 231,996 tokens, 10 min) and their fixes: land-only boundary, TC-085, Identity settings, TC-072 in full, open-findings register (D-36) | 0.75h | D-36 |
 | 2026-12-13 | 00 | Final scoped re-review of pack v5.2 and gate (≈ 142,422 tokens, 4 min) and its text fixes (versions, land-only wording in secondary records) | 0.25h | D-36 |
+| 2026-12-14 | 03 | BO feedback 4: task-level technical specs for 18 tasks, dependency review, boundary per approved extent (ADR-008 v3.0, A-02) | 1.5h | D-37, D-38 |
+| 2026-12-14 | 00 | Recording BO decisions (approvals, SRS v1.0.2, CRs), review-08 skill, task-spec template, check-task-specs.py, time categories, G2 visual review pack, G3 pack v6.0 | 1.0h | D-37, D-38 |
 
 ## Build (Phase 04–06) — one row per task, from S0
-Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio) and `time-share.py` (AI Lead minutes counted as phase 04). **Fix ratio** = (send-back review min + hand-fix min) ÷ AI Lead min; the plan allows 20 % (plan §0).
+Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio, the five time categories of plan §0e) and `time-share.py` (Human Active Time counted as phase 04). Started/Merged = local time `YYYY-MM-DD HH:MM`. **Fix ratio** = (send-back review min + hand-fix min) ÷ AI Lead min; the plan allows 20 % (plan §0).
 
-| Date | Task | Slice | AI Lead min | Agent min | Send-backs | Send-back review min | Hand-fix min | Tokens | Notes |
-|---|---|---|---|---|---|---|---|---|---|
+| Date | Task | Slice | Started | Merged | AI Lead min | Agent min | CI min | Send-backs | Send-back review min | Hand-fix min | Defects after merge | Tests added | Tokens | Cost USD | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Note on these figures
 - From Phase 04 (plan v5.0) each row is **AI Lead time**; the AI agent's run time and tokens go in their own columns of the §Build table (machine cost, not added to the AI Lead's time).

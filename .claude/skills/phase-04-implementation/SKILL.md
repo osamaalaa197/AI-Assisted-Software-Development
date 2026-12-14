@@ -22,7 +22,7 @@ You (the AI agent) build each task end to end; the AI Lead directs and reviews a
 - Statuses, Definition of Done, bugs and reopening follow `docs/00-methodology/LIFECYCLE.md`.
 
 ## Per-task loop (plan v5.0 §0b)
-1. **Design note:** fill the issue's "Technical design" (feature folders, endpoints, tables/migration, prototype screen, risks) and ask the AI Lead to check it. Do not code before he does.
+1. **Read the task spec** (`docs/03-engineering/task-specs.md`, linked from the issue — QR-15) and the sources it points to. If a choice that changes behaviour, data, security, cost or the UI is not fixed there, **ask in the issue and wait** — never invent it; the AI Lead adds the answer to the spec (and review-08 runs scoped on that task). Build the parts in order; each ends with its check.
 2. **Tests first** from the TCs listed in the issue (named `TCnnn_…`), then rules → endpoint → screen.
 3. Run lint, unit, integration (real PostGIS) and the E2E of the slice until green locally and in CI.
 4. **Open one PR** (template): summary, TCs now passing, the risky parts for the AI Lead to read (rules, security, queries, migrations), agent minutes and tokens used.

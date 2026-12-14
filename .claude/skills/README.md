@@ -22,7 +22,8 @@ Standard (severity, verdicts, template, independence): [docs/reviews/README.md](
 | [review-04-security](review-04-security/SKILL.md) | High | Auth, sessions, roles, IDOR, input/XSS, uploads, privacy, secrets, deps | SEC-01…19 | Core control missing or High/Critical vulnerability | `04-security-*.md` |
 | [review-05-arabic-ux](review-05-arabic-ux/SKILL.md) | High | RTL/LTR, mixed text, digits, dates, plurals, search, a11y, mobile | AR-01…15 | Core flow broken in Arabic or inaccessible | `05-arabic-ux-*.md` |
 | [review-06-release](review-06-release/SKILL.md) | Folded into G6 gate review | Clean install, config, DB, backup, evidence, notes | RR-01…13 | Doesn't run from scratch, no backup, open Critical/Major | `06-release-*.md` |
-| [review-07-ai-output](review-07-ai-output/SKILL.md) | Sampled (1 PR in 6) + gate packs | Each AI output vs acceptance criteria and evidence | AI-01…10 | Invented scope, false reference, wrong number, missing/failing tests | PR comment or `07-ai-output-*.md` |
+| [review-07-ai-output](review-07-ai-output/SKILL.md) | BO-facing gate packs (G3, G6) | Each AI output vs acceptance criteria and evidence | AI-01…10 | Invented scope, false reference, wrong number, missing/failing tests | PR comment or `07-ai-output-*.md` |
+| [review-08-task-specs](review-08-task-specs/SKILL.md) | High | Task-level technical specs are enough for an agent to build without inventing decisions | TS-01…08 | A behaviour-, data-, security- or UI-changing choice left to the agent; business decision taken in a spec |
 
 ## Reusing the method on another project
 | Reuse as is | Rewrite | Keep only if the domain applies |

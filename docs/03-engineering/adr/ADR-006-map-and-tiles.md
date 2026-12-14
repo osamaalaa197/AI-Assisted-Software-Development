@@ -21,7 +21,7 @@ The map is the core of the product (FR-21–FR-25). Tiles must be free with good
 ## Options — tiles
 | Environment | Choice | Why |
 |---|---|---|
-| Development / test / demo / **trial (decided, Q75)** | OpenStreetMap standard tiles with attribution | Free, no account or key, good Saudi coverage; the OSM tile usage policy allows low-volume use with a valid Referer and attribution — a trial with a few users is low volume. No service guarantee: if tiles are unavailable the map shows its error state and the rest of the app keeps working |
+| Development / test / demo / **trial (decided, Q75)** | OpenStreetMap standard tiles with attribution — **or the Esri hybrid basemap**, which the BO also allowed on 2026-12-14 (D-37), used within its free tier with attribution; the choice is a configuration value, so either can be used without code changes | Free, no account or key, good Saudi coverage; the OSM tile usage policy allows low-volume use with a valid Referer and attribution — a trial with a few users is low volume. No service guarantee: if tiles are unavailable the map shows its error state and the rest of the app keeps working |
 | Enterprise production (**out of the current scope** — BO feedback 3 §5) | Not decided now. Options kept below for when hosting is planned; any paid option needs BO approval (Q71). The CSP `img-src` lists exactly the chosen tile host | Free, no third-party dependency, no heavy-use policy issue. To confirm when hosting is decided |
 
 ## Decision

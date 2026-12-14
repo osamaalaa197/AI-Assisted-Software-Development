@@ -1,4 +1,4 @@
-# Implementation Plan (v5.1 — feature by feature, AI agent builds)
+# Implementation Plan (v6.0 — feature by feature, AI agent builds from task specs)
 | Version | Date | Status | Summary | Decision |
 |---|---|---|---|---|
 | 1.0 | 2026-12-11 | Superseded | Back-end first, feature folders, 30 tasks, 98 h (final v1.0 commit 75aeadb) | D-17, D-18 |
@@ -9,7 +9,8 @@
 | 3.1 | 2026-12-13 | Superseded by 4.0 | Lean method (WORKFLOW v1.4): most review work automated in CI, 8 independent reviews instead of 15–20 → code-review allowance 8 %, fix/re-test 12 %; S0+S1 run as a measured pilot before S2; release stopping points generated; 115 h build (T-36 +1 h for certificates after the security re-review) + ≈ 23 h review/fix ≈ **138 h** | D-32, D-33 |
 | 4.0 | 2026-12-13 | Superseded by 5.0 | Re-study of the execution method after the BO's third review (§0a): one back-end project with feature folders (ADR-003 v4.0), ASP.NET Core Identity for sign-in (ADR-007 v2.0), React screens converted from the approved prototype (ADR-014 v2.0), one task per feature part instead of per layer, tests unchanged; 18 tasks, review 5 % + fix/re-test 10 % | D-34 |
 | 5.0 | 2026-12-13 | Superseded by 5.1 | Scenario set by the AI Lead (full-stack developer): the build takes **4–5 hours of his time**. The AI agent writes code and tests from each issue; the AI Lead directs, reviews the PR and CI, checks the feature in the browser and merges. Same 18 tasks, same required tests; time counted in AI Lead minutes; agent run time logged separately | D-35 |
-| **5.1** | 2026-12-13 | **Current — submitted for G3** | After the gate reviews of v5.0: AI Lead time re-costed with work outside tasks and a 20 % fix allowance (≈ 7.7 h, range 6.5–9 h; target 4–5 h), agent cost shown, task log; T-02 two-source boundary check (TC-085, land only), T-13 demo seeder + TC-084, T-17 TC-072 in full (Safari on iPhone), T-04 normalised-username counter | D-36 |
+| 5.1 | 2026-12-13 | Superseded by 6.0 | After the gate reviews of v5.0: AI Lead time re-costed with work outside tasks and a 20 % fix allowance (≈ 7.7 h, range 6.5–9 h; target 4–5 h), agent cost shown, task log; T-02 two-source boundary check (TC-085, land only), T-13 demo seeder + TC-084, T-17 TC-072 in full (Safari on iPhone), T-04 normalised-username counter | D-36 |
+| **6.0** | 2026-12-14 | **Current — submitted for G3** | BO feedback 4: **task-level technical specifications completed before G3** ([task-specs.md](task-specs.md)) — the agent no longer drafts the design note; large tasks split into parts; dependencies reviewed (`Shared/ArabicText` moved into T-08); five time categories defined and measured from the first task (§0e); boundary per ADR-008 v3.0. Estimates **not** re-done (BO) | D-37, D-38 |
 
 **Approach** (since v2.0, decided by the AI Lead): build **one feature at a time from database to screen, with its tests**. Since v4.0 the back-end is one project organised by feature (ADR-003 v4.0).
 
@@ -19,7 +20,7 @@
 | Question (BO feedback §7) | Answer |
 |---|---|
 | **Scenario (v5.0)** | The AI Lead is a full-stack developer; the **target** is 4–5 hours of his time for the build (D-35). The **estimate** in §4, costed bottom-up with every activity he does, is **higher (≈ 7.7 h, range 6.5–9 h)** — the target holds only if the agent's PRs need almost no send-backs and the independent reviews find no Major (D-36). This is possible only because the **AI agent does the building**: for each task it reads the issue (design note, TCs, prototype screen), writes the code **and** the tests, opens one PR and makes CI green. The AI Lead does **not** hand-code. |
-| **Method** | Bottom-up per task, plus the activities outside tasks (§0c): minutes the AI Lead needs to (1) check the AI-drafted design note in the issue, (2) start the agent, (3) read the PR summary, diff hot-spots and CI result, (4) try the feature once in the browser, (5) merge or send it back. Each task is one PR. Slice totals and the critical path are computed by `scripts/github/gen-plan-coverage.py`, never typed. |
+| **Method** | Bottom-up per task, plus the activities outside tasks (§0c): minutes the AI Lead needs to (1) check the task's spec section ([task-specs.md](task-specs.md)) is still right, (2) start the agent, (3) read the PR summary, diff hot-spots and CI result, (4) try the feature once in the browser, (5) merge or send it back. Each task is one PR. Slice totals and the critical path are computed by `scripts/github/gen-plan-coverage.py`, never typed. |
 | **Unit** | **Minutes of the AI Lead's own time** (v5.0). The AI agent's run time is machine time: it runs while the AI Lead reviews the previous PR, and it is logged separately in TIME-LOG, not counted here. *(Until v4.0 the unit was hours of the AI Lead working alongside the AI: writing prompts, reading and correcting AI output, running and fixing tests. The AI's own generation time is minutes and is not counted separately; machine time (CI, containers) counts only when someone waits for it.)* |
 | **Based on past measurements?** | **Partly.** No build has been measured yet. This project's own history is used for the fix allowance: the AI-built prototype needed ≈ 1 h of fixes after ≈ 8 h of building, and its first independent review found 4 Blockers and 9 Majors (TIME-LOG, review-log) → **20 %**, not 10 %. After G3 approval the first slices are measured and the forecast is reported (§7); the plan itself is complete without that measurement. |
 | **Code review** | Inside each task's minutes: the AI Lead reads every PR (one PR per task, 18 in all); CI checks coverage, traceability, architecture, lint, accessibility rules and design-system rules automatically; independent reviews only where the risk is (§8). |
@@ -49,7 +50,7 @@ Where the 138 h of v3.1 went (build 115 h): back-end 41 h, screens 36 h, platfor
 ### 0b. Who does what in v5.0
 | Step of a task | AI agent | AI Lead |
 |---|---|---|
-| Design note in the issue (endpoints, tables, screen) | drafts it from the plan, API contract and prototype | checks it (1–2 min) |
+| Technical spec of the task — **written before G3** in [task-specs.md](task-specs.md) (parts, fixed decisions, sources) | reads it; asks the AI Lead in the issue about anything it does not fix — never guesses | answers questions; adds the answer to the spec |
 | Tests from the listed TCs, code, screen conversion | writes them, runs them locally and in CI until green | — |
 | PR | opens it with a summary and the TC list | reads the summary and the risky parts (rules, security, queries) |
 | Check | — | opens the feature once in the browser (AR and EN) |
@@ -74,9 +75,19 @@ The AI Lead's minutes per task are in §3. Several agents can work on independen
 | Calendar time | ≈ 2–3 working days with one agent at a time; less with parallel agents on independent tasks | Dates in the task log |
 All three are **estimates**; they are reported with the v0.1 measurement (§7).
 
+### 0e. Time categories (BO feedback 4 §5) — measured from the first task
+| Category | Meaning | Logged in TIME-LOG §Build as |
+|---|---|---|
+| **Human Active Time** | Minutes the AI Lead actively spends: reading the spec, answering questions, reviewing the PR, trying the feature, fixing by hand, logging | `AI Lead min` + `Send-back review min` + `Hand-fix min` |
+| **AI Agent Run Time** | Minutes the agent is working on the task (reading, writing, running tests locally) | `Agent min` |
+| **Machine Time** | CI and test minutes not attended by anyone (GitHub Actions run minutes, Testcontainers, E2E) | `CI min` |
+| **Total Elapsed Time** | From the first commit of the task to its merge | `Started` → `Merged` |
+| **Calendar Delivery Time** | From the start of the first task of a release to its tag, in working days | per release, in the v0.1 report |
+Also logged per task when available: send-backs, **defects found after merge** (quality), re-work minutes, tests added/passing, tokens and their **cost** (at the provider's published price). The estimates in §4 are **not** re-done before implementation (BO); they are re-calibrated after v0.1 (§7).
+
 ## 1. Rules for every task
 - Built by the AI agent; one GitHub issue `T-nn`, linked to its feature issue `FEAT-nn`, **one PR**; AI Lead time as in §3.
-- Before coding: a short **technical design note** in the issue (endpoints, tables touched, screens) — the "Design" step of the process; for a screen it names the prototype screen it is converted from.
+- Before coding: the task's section in [task-specs.md](task-specs.md) is the design (written and reviewed before G3); a choice it does not fix is asked in the issue, never invented.
 - The task is **done** only when its listed test cases (written in [test-cases.md](../05-qa/test-cases.md) before implementation) **pass** in CI — a failed or not-run test is not done (LIFECYCLE §3) — and the traceability row is updated.
 - Inside a task: tests from the listed TCs first, then rules → endpoint → screen (ADR-003 v4.0).
 
@@ -99,17 +110,17 @@ All three are **estimates**; they are reported with the v0.1 measurement (§7).
 | T | Slice | Task | FEAT | FR / NFR | TC closed | AI Lead time | Depends on |
 |---|---|---|---|---|---|---|---|
 | T-01 | S0 | Platform: one API project with feature folders + one test project (Testcontainers PostGIS), architecture test; Docker Compose (app + PostGIS), multi-stage Dockerfile, health check, security headers incl. CSP; HTTPS certificates by `scripts/dev/setup` (mkcert incl. LAN IP + Data Protection certificate, ADR-007); CI: build, tests, traceability checks, gitleaks, dependency + image scan, Dependabot, licence list | FEAT-00 | NFR-05, NFR-08, NFR-11, ADR-001/003/011 | TC-073 (partial), TC-074, TC-079, TC-067 (partial) | 30 min | — |
-| T-02 | S0 | Database: EF Core + NetTopologySuite, migrations (PostGIS, pg_trgm, number sequence), KSA boundary load from the pinned source (Q73) (OSM relation ∩ land polygons, ADR-008 v2.1) **with the two-source check** (geoBoundaries ADM0, pass rule of ADR-008), fixed TC-038 points asserted, seed categories, Data Protection keys | FEAT-06, FEAT-07 | FR-19, FR-22, ADR-004/008/013 | TC-025, TC-085 | 20 min | T-01 |
+| T-02 | S0 | Database: EF Core + NetTopologySuite, migrations (PostGIS, pg_trgm, number sequence), KSA boundary load from the pinned source (Q73) (OSM relation as published incl. maritime extent, ADR-008 v3.0) **with the source check** (geoBoundaries ADM0 on land borders + maritime-limit plausibility, pass rule of ADR-008), fixed TC-038 points asserted, seed categories, Data Protection keys | FEAT-06, FEAT-07 | FR-19, FR-22, ADR-004/008/013 | TC-025, TC-085 | 20 min | T-01 |
 | T-03 | S0 | Web shell converted from the prototype: Vite + React + TS, layout, header/tab bar, tokens, AR/EN strings, RTL/LTR, digits rule, router, OpenAPI client generation; ESLint boundaries, "no raw colours", `react/no-danger`; visual baseline of the approved screens; axe in Playwright | FEAT-12, FEAT-00 | FR-32, FR-33, NFR-10, ADR-005/014 | TC-063, TC-064, TC-081 | 20 min | T-01 |
 | T-04 | S1 | Sign-in with ASP.NET Core Identity: cookie, server-side session store (revoked on sign-out, deactivation, password change), 8 h idle / 12 h absolute, antiforgery, rate limit per normalised username + client IP (RV-SEC-31), first admin, auth logs; role matrix test over every endpoint | FEAT-01 | FR-01–FR-03, FR-08, NFR-05, NFR-06, NFR-07 | TC-001–TC-005, TC-007–TC-010, TC-068, TC-076, TC-078 | 20 min | T-02 |
 | T-05 | S1 | Sign-in screens converted: sign-in page, session guard, sign-out, 401/403/404, role-based navigation + E2E | FEAT-01 | FR-01, FR-02 | TC-005, TC-006 | 10 min | T-03, T-04 |
 | T-06 | S2 | Categories end to end: rules, API (CRUD, uniqueness, delete guard), screen + dialogs, E2E | FEAT-06 | FR-17, FR-18 | TC-020–TC-024 | 10 min | T-05 |
 | T-07 | S3 | Users end to end: `AdminPolicy` (R-05), create, edit, (de)activate, set password, API, screen + dialogs, self-row rules, E2E | FEAT-02 | FR-04–FR-08 | TC-011–TC-019, TC-077 | 12 min | T-05 |
-| T-08 | S4 | Assets API: rules (number, status, text limits), create/edit, KSA check in the server, photo store (signature, size, re-encode, thumbnail, authorised download), search text; real-database tests for KSA edges, concurrent numbering and photo+asset transaction | FEAT-03, FEAT-07 | FR-09–FR-13, FR-20, FR-22, FR-28, NFR-05 | TC-026–TC-032, TC-034, TC-038, TC-066, TC-075, TC-082, TC-083 | 20 min | T-02, T-06 |
+| T-08 | S4 | Assets API: rules (number, status, text limits), `Shared/ArabicText` normaliser (FR-28) for `search_text`, create/edit, KSA check in the server, photo store (signature, size, re-encode, thumbnail, authorised download), search text; real-database tests for KSA edges, concurrent numbering and photo+asset transaction | FEAT-03, FEAT-07 | FR-09–FR-13, FR-20, FR-22, FR-28, NFR-05 | TC-026–TC-032, TC-034, TC-038, TC-066, TC-075, TC-082, TC-083 | 20 min | T-02, T-06 |
 | T-09 | S4 | Asset form converted: fields, counters, status tiles, photo picker, map picker (tap, drag, keyboard), KSA feedback, focus rules (RV-AR-28) + E2E registration | FEAT-03, FEAT-07 | FR-09–FR-13, FR-21, FR-22 | TC-027, TC-034, TC-036, TC-039 | 15 min | T-08, T-05 |
 | T-10 | S5 | Proximity end to end: `FindNearby` (`ST_DWithin`, same category, active, exclude self), API, panel (list, highlight, warn-only), E2E | FEAT-08 | FR-26 | TC-040–TC-045 | 12 min | T-09 |
 | T-11 | S6 | Details and archive end to end: API, details page (fields, photo, mini map), delete dialog, number never reused, E2E | FEAT-05, FEAT-04 | FR-14, FR-15, NFR-07 | TC-046–TC-049, TC-065 | 12 min | T-09 |
-| T-12 | S7 | Search end to end: `ArabicText` normaliser (all FR-28 rules), `IAssetSearch` (pg_trgm, filters, paging, order), API, list screen (toolbar, chips, date range, mobile filter sheet, URL state, paging, empty state), E2E | FEAT-10 | FR-27–FR-30 | TC-054–TC-057, TC-059 | 18 min | T-08, T-05 |
+| T-12 | S7 | Search end to end: search using `ArabicText` from T-08, `IAssetSearch` (pg_trgm, filters, paging, order), API, list screen (toolbar, chips, date range, mobile filter sheet, URL state, paging, empty state), E2E | FEAT-10 | FR-27–FR-30 | TC-054–TC-057, TC-059 | 18 min | T-08, T-05 |
 | T-13 | S8 | Map end to end: points query (same filters, compact), API, map screen (Leaflet, clusters with worst status, markers, legend, popup, list ↔ map sync), E2E; demo seeder `--seed-demo` (10,000 assets) and **compressed payload measured** | FEAT-09 | FR-23–FR-25, NFR-03 | TC-050–TC-052, TC-058, TC-084 | 15 min | T-12 |
 | T-14 | S9 | Dashboard end to end: query, API, screen, status change visible everywhere, E2E | FEAT-11 | FR-31, FR-20 | TC-061, TC-033 | 6 min | T-08, T-05 |
 | T-15 | S10 | Performance: seed 10,000 assets (+100,000 stretch), measure search and map, record conditions | FEAT-09, FEAT-10 | NFR-03, NFR-04 | TC-053, TC-060 | 12 min | T-13 |
@@ -133,7 +144,7 @@ All three are **estimates**; they are reported with the v0.1 measurement (§7).
 | S10 | 4 | 57 min | 11 min | 68 min |
 | Outside the tasks (§0c) | | 128 min | | 128 min |
 | **Total (required)** | **18** | **6.8 h** | **54 min** | **459 min ≈ 7.7 h** (estimate; target 4–5 h) |
-| Optional enhancements (§6.1) | 3 | 20 min | | 20 min |
+| Optional enhancements (§6.1) | 3 | 12 min | | 12 min |
 
 ### 4.1 Critical path (generated)
 Longest chain of dependent tasks by AI Lead time: **T-01 → T-02 → T-04 → T-05 → T-06 → T-08 → T-12 → T-13 → T-15 → T-17 → T-18** = **190 min** of 277 min. Off-path tasks can be given to a second AI agent in parallel (separate branch) while the AI Lead reviews the path; agent run time is not AI Lead time and is logged separately (§0).
@@ -208,8 +219,8 @@ The BO called these optional (SRS §12.2). They are built only after every requi
 |---|---|---|---|---|---|
 | OE-01 | "Use my location" button: high accuracy, accuracy circle, advice when worse than 10 m, permission-denied message | FEAT-07 | v0.3 | TC-037 | 8 min |
 | OE-02 | Camera capture on phones (`capture` on the file input) + manual check on a real phone | FEAT-03 | v0.3 | TC-035 | 4 min |
-| OE-03 | Dashboard drill-down: a count opens the filtered asset list/map | FEAT-11 | v0.4 | TC-062 | 8 min |
-| | **Total** | | | | **20 min** |
+| OE-03 | Dashboard drill-down: a count opens the filtered asset list/map — **future enhancement (BO 2026-12-14), not built in v1** | FEAT-11 | — | TC-062 (not run) | — |
+| | **Total** | | | | **12 min** |
 
 ### 6.2 Future proposals (CR) — outside the current scope
 Kept as future proposals (BO direction 2026-12-12). Not in the current plan; each needs a separate BO approval before it is scheduled.

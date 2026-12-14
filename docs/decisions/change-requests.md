@@ -4,15 +4,15 @@ Scope after Gate G1 is the approved SRS v1.0. Anything above it is a **change re
 
 In the prototype every CR is marked with a purple dashed **"Proposal · CR-nn"** tag. The prototype bar has a **Show proposals** switch: off = approved baseline only, on = baseline + CRs (CR-01…05).
 
-**Status rule:** every CR is **Pending BO decision**. Until the BO decides, a pending CR is treated as **Deferred**: it is not part of the approved scope (G1/G2), not counted in the baseline plan, and not built. Possible final statuses: Approved · Rejected · Deferred (future backlog).
+**Status rule:** the BO decided on 2026-12-14 (D-37) that CR-01…05 are **Future roadmap**: valued, not part of the current mandatory scope. Each CR is not part of the approved scope (G1/G2), not counted in the baseline plan, and not built. Possible final statuses: Approved · Rejected · Deferred (future backlog).
 
 | CR | Title | Status | Requested by | Date |
 |---|---|---|---|---|
-| CR-01 | Light / dark mode | Pending BO decision (treated as Deferred) | Participant (Osama) | 2026-12-11 |
-| CR-02 | Multi-dimensional dashboard explorer and automatic insights | Pending BO decision (treated as Deferred) | Participant (Osama) | 2026-12-11 |
-| CR-03 | Map view modes: satellite basemap and density (heat) layer | Pending BO decision (treated as Deferred) | Participant (Osama) | 2026-12-11 |
-| CR-04 | Advanced dashboard analysis: hot-spots, possible duplicates, region × category, data completeness | Pending BO decision (treated as Deferred) | Participant (Osama) | 2026-12-11 |
-| CR-05 | Map information layers and live "in view" summary | Pending BO decision (treated as Deferred) | Participant (Osama) | 2026-12-11 |
+| CR-01 | Light / dark mode | **Future roadmap** (BO 2026-12-14, D-37) — not in current scope | Participant (Osama) | 2026-12-11 |
+| CR-02 | Multi-dimensional dashboard explorer and automatic insights | **Future roadmap** (BO 2026-12-14, D-37) — not in current scope | Participant (Osama) | 2026-12-11 |
+| CR-03 | Map view modes: satellite basemap and density (heat) layer | **Future roadmap** (BO 2026-12-14, D-37) — not in current scope | Participant (Osama) | 2026-12-11 |
+| CR-04 | Advanced dashboard analysis: hot-spots, possible duplicates, region × category, data completeness | **Future roadmap** (BO 2026-12-14, D-37) — not in current scope | Participant (Osama) | 2026-12-11 |
+| CR-05 | Map information layers and live "in view" summary | **Future roadmap** (BO 2026-12-14, D-37) — not in current scope | Participant (Osama) | 2026-12-11 |
 
 ---
 

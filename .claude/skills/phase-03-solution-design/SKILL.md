@@ -21,13 +21,16 @@ The simplest architecture that satisfies the approved SRS and design, with every
 6. **Security**: authN/authZ by role, input validation, OWASP top-10 relevant items.
 7. **Implementation plan**: tasks (`T-nn`) each ≤ half a day, referencing FR IDs, with dependencies and estimate. State the estimation basis and unit, add explicit code-review and fix/re-test allowances, and generate totals, critical path and coverage with `scripts/github/gen-plan-coverage.py` — QR-04, QR-06. Optional enhancements (`OE`) planned separately.
 8. **Test strategy**: unit / API / E2E split, tools, coverage target, what is automated.
+9. **Task-level technical specifications — before the gate** (BO feedback 4, GeoAssets D-38 — QR-15): for every task write its section in `docs/03-engineering/task-specs.md` from [`task-spec-template.md`](task-spec-template.md). Point to ADRs, API contract, data model, business rules and TCs instead of copying them; fix every engineering choice they leave open; split large tasks into **parts** (one commit each, each ending with a check); review the dependencies and record changes in a "Dependency review" table. Apply the **sufficiency test** of the template to each task. Run `python3 scripts/trace/check-task-specs.py`.
+10. **Independent review of the specs**: run `review-08-task-specs` in a fresh context before the gate (risk: an agent inventing decisions during the build).
 
 ## Deliverables (`docs/03-engineering/`)
-`architecture.md`, `adr/`, `data-model.md`, `api-contract.md`, `implementation-plan.md`, `test-strategy.md`.
+`architecture.md`, `adr/`, `data-model.md`, `api-contract.md`, `implementation-plan.md`, `task-specs.md`, `test-strategy.md`.
 
 ## Self-review checklist
 - [ ] Every required FR → ≥1 task; every task → ≥1 FR, NFR or ADR **and** a parent FEAT (FEAT-00 for platform work). Checked by `gen-plan-coverage.py`.
 - [ ] Every NFR has a design response.
+- [ ] Every task has a complete spec section (`check-task-specs.py` PASS) and passes the sufficiency test; review-08 has no open Blocker/Major.
 - [ ] Each dependency is justified; nothing added "just in case".
 - [ ] Setup can be run by a reviewer with ≤3 commands.
 - [ ] Sources and dates for every external fact (QR-05); decision owner named on every ADR (QR-10).

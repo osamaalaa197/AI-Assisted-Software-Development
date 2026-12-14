@@ -39,6 +39,7 @@ Reviews found real defects (review log: 10 Blockers, 40 Majors in 5 runs), but r
 | Release readiness (was review-06) | Its checklist is run inside the G6 gate review | G6 |
 | **[review-04-security](../../.claude/skills/review-04-security/SKILL.md)** | Independent agent | **Once**, after S4 is merged (before v0.3 is released): sign-in, sessions, roles, photo upload — the risk areas; closes RV-SEC-26 |
 | **[review-03-gis](../../.claude/skills/review-03-gis/SKILL.md)** | Independent agent | **Once**, after S5: boundary, proximity, coordinates (the map display after S8 is covered by E2E and the G6 review) |
+| **[review-08-task-specs](../../.claude/skills/review-08-task-specs/SKILL.md)** | Independent agent | **Once before G3** on all task specs; during Phase 04 only on a task whose spec changed (scoped) — risk: an agent inventing decisions |
 | **[review-05-arabic-ux](../../.claude/skills/review-05-arabic-ux/SKILL.md)** | Independent agent | **Once**, on the v0.4 build **online** (real tiles and font, RV-AR-21): all screens are conversions of a prototype already reviewed three times |
 | **[review-01-gate](../../.claude/skills/review-01-gate/SKILL.md)** + review-07 on the pack | Independent agent, last | **G6 only** (G4 = CI green; G5 = generated test report, checked inside G6) |
 

@@ -16,6 +16,8 @@ jobs:
         run: python3 scripts/trace/check-methodology.py
       - name: Requirement coverage (AC, FR, rules, NFR)
         run: python3 scripts/trace/check-coverage.py
+      - name: Every task has a complete technical spec (task-specs.md)
+        run: python3 scripts/trace/check-task-specs.py
       - name: Approved files changed after approval are recorded (approvals.md hashes)
         run: python3 scripts/trace/approvals-hashes.py --check
       - name: Regenerate plan coverage, backlog and matrix

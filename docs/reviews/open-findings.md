@@ -4,7 +4,7 @@
 ## A. Closed in the planning documents (D-34)
 | Finding | What was wrong | Fixed in |
 |---|---|---|
-| RV-GIS-17, RV-GIS-21, RV-GIS-23 | 500 m sea band ambiguous; then the territorial sea accepted against A-02 | Land only, as approved A-02: OSM relation ∩ land polygons, no added tolerance (ADR-008 v2.1); coastal structures asked as a BO decision (G3-review §7) |
+| RV-GIS-17, RV-GIS-21, RV-GIS-23 | 500 m sea band ambiguous; then the territorial sea accepted against A-02 | BO decision 2026-12-14: approved extent incl. maritime, no tolerance, no water exclusion; A-02 revised (ADR-008 v3.0, D-37) |
 | RV-GIS-22 | `/nearby` described as refusing with `OUTSIDE_KSA`; "a land border"; stale default wording | ADR-008 v2.0, TC-038 (200 `insideKsa` on `/nearby`, 422 on POST/PUT), data-model `boundary_source` |
 | RV-GIS-18 (rest), RV-GIS-19 (rest) | Wording residues after D-33 | ADR-008 v2.0, api-contract `/assets/nearby` |
 | RV-AR-29 | ui-spec lagged behind the prototype for photo and map keyboard rules | ui-spec §4 "Map picker", "Photo field" |
@@ -30,7 +30,7 @@
 ## C. Added with D-36 — closed in documents now, verified in the named task
 | Finding | Severity | Fixed in (document) | Task | Test |
 |---|---|---|---|---|
-| RV-GIS-24, RV-GIS-29 | Major | Two-source check with a pass rule (ADR-008 v2.1) | T-02 | TC-085 |
+| RV-GIS-24, RV-GIS-29 | Major | Two-source check with a pass rule (ADR-008 v3.0) | T-02 | TC-085 |
 | RV-GIS-25 | Minor | Fixed TC-038 points asserted against the pinned file before fixtures are frozen | T-02 | TC-038 |
 | RV-GIS-26 | Minor | `boundary_source.source_version`, `extracted_at`; ER diagram | T-02 | TC-085 |
 | RV-GIS-27 | Minor | Demo seeder moved into T-13 | T-13 | TC-084 |

@@ -108,7 +108,7 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | Column | Type | Notes |
 |---|---|---|
 | id | smallint PK | |
-| name | text | e.g. "OSM relation 307584 (admin_level 2) ∩ OSM land polygons" or the GASGI file name |
+| name | text | e.g. "OSM relation 307584 (admin_level 2), as published" or the GASGI file name |
 | source_version | text | OSM relation version / land-polygon file date, or the GASGI edition (RV-GIS-26) |
 | extracted_at | timestamptz | when the source was extracted |
 | licence | text | e.g. ODbL 1.0 + attribution text |
@@ -117,7 +117,7 @@ Delete: `assets.category_id` FK with `ON DELETE RESTRICT` (covers archived asset
 | loaded_at | timestamptz | |
 
 ### ksa_boundary (ADR-008 v1.1)
-`geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source (ADR-008 v2.1):** OSM country relation of Saudi Arabia ∩ OSM land polygons (land only, as A-02), ODbL, no added tolerance; a GASGI file replaces it when provided. The migration records source, edition, date and SHA-256 in a `boundary_source` row.
+`geometry(MultiPolygon,4326)` pieces produced by `ST_Subdivide` (≤ 256 vertices) from the chosen source, GiST index. Planar check so edges are straight in lon/lat. **Source (ADR-008 v3.0):** OSM country relation of Saudi Arabia as published, including its maritime extent (A-02 revised), ODbL, no added tolerance and no exclusion of water; a GASGI file replaces it when provided.
 
 ### Coordinate rules (RV-GIS-06)
 Domain `GeoPoint(Latitude, Longitude)` → one mapper → NetTopologySuite `Point(x = Longitude, y = Latitude)`, SRID 4326 → SQL `ST_MakePoint(lng, lat)`. API JSON uses named `lat`/`lng`; the map payload array order is `[id, lat, lng, status, categoryId]`. No other code constructs points.

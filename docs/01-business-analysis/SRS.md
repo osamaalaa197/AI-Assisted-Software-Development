@@ -2,7 +2,8 @@
 | Version | Status | Date | Approved by | Decision | Tag |
 |---|---|---|---|---|---|
 | 1.0 | **Approved (Gate G1)** | 2026-12-11 | Business Owner (verbal, reported by the AI Lead; written confirmation requested with G3) | [D-06](../decisions/DECISION-LOG.md) (submission: D-04) | `phase-01-approved` |
-| 1.0.1 | **Pending BO acceptance** | 2026-12-12 | — | D-23 (editorial changes listed in [approvals.md § G1](../decisions/approvals.md#g1)) | — |
+| 1.0.1 | Superseded by 1.0.2 | 2026-12-12 | — | D-23 (editorial changes listed in [approvals.md § G1](../decisions/approvals.md#g1)) | — |
+| 1.0.2 | **Approved (Gate G1, written)** | 2026-12-14 | Business Owner — [BO 2026-12-14](../decisions/evidence/2026-12-14-bo-feedback-4.md) | D-37 | — |
 
 Approval evidence: [approvals.md § G1](../decisions/approvals.md#g1). Origin of every requirement: [§ 11 BRD → BR → FR/NFR → FEAT](#11-requirement-origin-brd--br--frnfr--feat).
 Sources: [BRD](source/BRD.md) · [BO answers Q1–Q72 & clarifications C-01–C-11](../decisions/bo-queries.md)
@@ -144,15 +145,17 @@ Priority: **M** Must · **S** Should · **C** Could. "Active asset" = not archiv
 | ID | Assumption |
 |---|---|
 | A-01 | Asset number format `AST-` + 6-digit sequence (e.g. `AST-000123`), as recommended in the BA question set. |
-| A-02 | "Inside Saudi Arabia" is checked against the official country boundary polygon (not just a rectangle), so points in neighbouring countries or the sea are rejected. |
+| A-02 | "Inside Saudi Arabia" is checked against the **approved geographic extent of the Kingdom** — the national boundary as published by the chosen source, including its maritime extent (ADR-008) — not just a rectangle. Points outside that extent (in neighbouring countries, or at sea beyond the Kingdom's extent) are rejected. **No added tolerance and no extra exclusion of water**: assets on water inside the extent (piers, coastal and marine structures) are accepted. *(Revised 2026-12-14 by the BO's decision, D-37.)* |
 | A-03 | Default status on a new asset is pre-selected as "Good" but can be changed before saving. |
 | A-04 | Minimum password length 8 characters. Sessions expire after 8 hours of inactivity (a 12-hour absolute limit is proposed in ADR-007 and asked as Q74). |
 | A-05 | Page size 20 items in the list. |
-| A-06 | Username: 3–50 characters; letters (any language), digits, `.`, `_`, `-`; no spaces. *(Added 2026-12-12: the rule appeared in the API contract without being listed as an assumption — gate review RV-GT-14. Pending BO.)* |
-| A-07 | No SQL Server or Oracle licence is assigned to this system (Q76: no database imposed), so PostgreSQL + PostGIS is used (ADR-004 v3.0). *(Added 2026-12-13, D-36 — pending BO.)* |
+| A-06 | Username: 3–50 characters; letters (any language), digits, `.`, `_`, `-`; no spaces. Usernames are unique **regardless of letter case**. *(Added 2026-12-12, RV-GT-14; **approved by the BO 2026-12-14**, D-37.)* |
+| A-07 | No database, licence or dedicated infrastructure is imposed on or assumed for this system; PostgreSQL + PostGIS is used (ADR-004 v3.0). Only one database provider is supported now. *(Added 2026-12-13, D-36; **confirmed by the BO 2026-12-14**, D-37.)* |
 
 ## 9. Out of scope (v1)
 Maintenance work orders (Q63) · notifications (Q64) · Excel import (Q65) · bulk operations (Q66) · external integrations / GIS (Q19, Q67) · SSO / Entra ID (Q48) · business audit log & change history (Q9, Q17, Q49) · restore UI for archived assets (Q8) · drawn-area search (Q26) · distance measuring tools (Q27) · dashboard filters & Excel/PDF export (Q35, Q36) · offline mode (Q54) · production hosting (Q52, Q53) · multiple photos (Q5) · manual coordinate entry (Q21).
+
+**Future roadmap (BO decision 2026-12-14, D-37):** change requests CR-01…CR-05 ([change-requests.md](../decisions/change-requests.md)) and OE-03 (dashboard drill-down) are kept as future product improvements; they are **not** part of the current mandatory scope or acceptance.
 
 ## 10. Traceability: BR → FR
 | BR | FRs |
@@ -218,7 +221,7 @@ Added 2026-12-12 at the BO's request, to separate what the customer asked for fr
 | Username rule | 3–50 chars, letters/digits/`.` `_` `-` | Assumption | A-06 | **Pending BO** |
 | Page size | 20 per page | Assumption + design decision (Q41: "design and technical decision") | A-05 | Accepted at G1 |
 | Default status on a new asset | Good, pre-selected | Assumption | A-03 | Accepted at G1 |
-| Boundary dataset | OSM country relation ∩ land polygons (land only, as A-02), no added tolerance | Engineering decision | ADR-008 v2.1, Q73 | **Decided** (BO: engineering decision, 2026-12-13) |
+| Boundary dataset | OSM country relation as published, incl. maritime extent (A-02), no tolerance, no water exclusion | Engineering decision; extent rule decided by the BO 2026-12-14 | ADR-008 v3.0, Q73 | **Decided** (BO: engineering decision, 2026-12-13) |
 | Pagination vs infinite scroll, charts on the dashboard | Pagination; bars | Design decision (Q34, Q41) | ui-spec | — |
 | Photo size and types | 5 MB, JPG/PNG | **Customer** | Q4, Q5 | — |
 | Proximity radius | 10 m, fixed | **Customer** | Q28–Q31, C-01 | — |
@@ -226,8 +229,8 @@ Added 2026-12-12 at the BO's request, to separate what the customer asked for fr
 ### 12.2 Optional enhancements (outside system acceptance)
 | ID | Enhancement | Why optional | In the plan | Tests |
 |---|---|---|---|---|
-| OE-01 | "Use my location" (GPS) button with accuracy display | Q21: GPS is optional | Optional package OE (plan §6) | TC-037 (optional) |
-| OE-02 | Take the photo with the phone camera | C-10: optional improvement; FR-16 is Could | Optional package OE | TC-035 (optional) |
-| OE-03 | Dashboard drill-down: a count opens the filtered asset list | Not asked (Q33–Q35); proposed as a design improvement | Optional package OE | TC-062 (optional) |
+| OE-01 | "Use my location" (GPS) button with accuracy display | Q21: GPS is optional; **confirmed optional by the BO 2026-12-14** | Optional package OE (plan §6) | TC-037 (optional) |
+| OE-02 | Take the photo with the phone camera | C-10: optional improvement; FR-16 is Could; **confirmed optional by the BO 2026-12-14** | Optional package OE | TC-035 (optional) |
+| OE-03 | Dashboard drill-down: a count opens the filtered asset list | Not asked (Q33–Q35); proposed as a design improvement. **BO 2026-12-14: future enhancement, not part of the current acceptance** | Future (not planned for v1) | TC-062 (optional, not run in v1) |
 
 Rule: an OE is built only after every required task of its release is done, and a failing or missing OE **never blocks** a feature or the system from being accepted. Earlier versions of the plan had OE-01…03 inside required tasks; corrected on 2026-12-12 (BO feedback, D-26).
