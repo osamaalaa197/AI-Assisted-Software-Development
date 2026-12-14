@@ -1,7 +1,8 @@
 # UI Specification & Design System
 | Version | Date | Status |
 |---|---|---|
-| 1.4.3 | 2026-12-12 | 1.4.2 approved at G2 (D-16). **1.4.3 pending acceptance** — corrects tokens, contrast figures and plural rules after the Arabic UX review (D-24) |
+| 1.4.4 | 2026-12-14 | §6 messages for API codes the prototype has no text for (D-39). **Gate G2: approval requested** from the BO (D-37 — the earlier G2 record in D-16 is not relied on) |
+| 1.4.3 | 2026-12-12 | 1.4.2 was recorded as G2 in D-16 (not relied on since D-37). 1.4.3 — corrects tokens, contrast figures and plural rules after the Arabic UX review (D-24) |
 Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choice lists **why**. The reusable parts (tokens, components, patterns, rules for the AI) are in the **[design system](design-system/README.md)**; this document explains the screens and the decisions.
 
 ## 1. Design principles
@@ -70,6 +71,19 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Login failed | اسم المستخدم أو كلمة المرور غير صحيحة | Invalid username or password |
 | Self-change | لا يمكنك تعديل دورك أو إيقاف حسابك | You cannot change your own role or deactivate yourself |
 | Last admin | يجب وجود مدير نشط واحد على الأقل | At least one active admin is required |
+| Photo dimensions (`PHOTO_DIMENSIONS`) | أبعاد الصورة كبيرة جدًا (الحد ٨٠٠٠ بكسل لكل ضلع) | Photo is too large (maximum 8,000 pixels per side) |
+| Request too large (413) | الملف كبير جدًا ولا يمكن رفعه | The file is too large to upload |
+| Changed by someone else (`CONFLICT`) | عدّل مستخدم آخر هذا الأصل بعد فتحه. أعد تحميل الصفحة لرؤية آخر نسخة ثم أعد التعديل | Someone else changed this asset after you opened it. Reload to see the latest version, then edit again |
+| Too many attempts (429) | محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى | Too many attempts. Wait a few minutes and try again |
+| Invalid value (`INVALID_VALUE`, general) | القيمة المدخلة غير صحيحة | The value entered is not valid |
+| Date range (`INVALID_VALUE` on `from`/`to`) | تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له | The start date must be on or before the end date |
+| Username format (`INVALID_VALUE` on username) | اسم المستخدم يقبل الحروف والأرقام و . _ - فقط، بدون مسافات | Username may contain letters, digits and . _ - only, without spaces |
+| Invalid location (`INVALID_COORDINATE`) | إحداثيات الموقع غير صحيحة | The location coordinates are not valid |
+| Network error (with Retry button) | تعذّر الاتصال بالخادم. تحقق من الاتصال ثم اضغط «إعادة المحاولة» | Could not reach the server. Check your connection, then select Retry |
+| Retry button | إعادة المحاولة | Retry |
+| Unexpected error (500) | حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا | Something went wrong. Try again later |
+
+Rows added 2026-12-14 (review-08 RV-TS-11, D-39) are a design decision of the AI Lead for codes the prototype has no text for; they get the same Arabic language check as the rest (review-04 scope at v0.4). `web/scripts/extract-strings` reads the prototype table **and** this table; a code without a message fails the build.
 
 ## 7. Formatting
 Dates `DD/MM/YYYY` in Riyadh time (Q62). **Digits follow the UI language (D-11):** the Arabic UI shows Arabic-Indic digits (١٢٣) in counts, dates, pagination, distances, counters and messages; the English UI shows Western digits (123). Asset numbers (`AST-000123`) and coordinates stay in Latin digits in both languages because they are identifiers that people copy, search and share. Text that users type (asset names, notes) is shown exactly as entered. Distances in metres, 1 decimal.

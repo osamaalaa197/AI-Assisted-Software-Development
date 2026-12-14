@@ -1,5 +1,5 @@
 # API Contract
-**Version 1.2 · 2026-12-13 · Status: submitted for Gate G3** (1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
+**Version 1.3 · 2026-12-14 · Status: submitted for Gate G3** (1.3: date-range meaning in Riyadh time; `/assets/nearby` built in two steps — inside check in T-08, list in T-10 — review-08, D-39; 1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
 
 Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing calls send header `X-XSRF-TOKEN`. The full machine-readable contract is generated as OpenAPI at `/openapi/v1.json` during implementation and must match this table.
 
@@ -24,7 +24,7 @@ Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing 
 | GET `/assets` | 👁 | list: `q, categoryIds[], statuses[], from, to, page` (20/page, newest first) → `{items,total,page}` | 200 | FR-27–FR-30 |
 | GET `/assets/points` | 👁 | same filters → `[[id,lat,lng,status,categoryId],…]` for the map | 200 | FR-23, FR-24 |
 | GET `/assets/{id}` | 👁 | full record | 200 · 404 (also for archived) | FR-15, FR-25 |
-| GET `/assets/nearby` | 🅰 | `lat,lng,categoryId?,excludeId?` → `{insideKsa, nearby:[{id,assetNumber,name,distanceM}]}`; without `categoryId` only `insideKsa` is answered, so the map gives inside-KSA feedback on the first tap (RV-GIS-19) | 200 · 400 `INVALID_COORDINATE` | FR-22, FR-26 |
+| GET `/assets/nearby` | 🅰 | `lat,lng,categoryId?,excludeId?` → `{insideKsa, nearby:[{id,assetNumber,name,distanceM}]}`; without `categoryId` only `insideKsa` is answered, so the map gives inside-KSA feedback on the first tap (RV-GIS-19). Built in T-08 (inside check, `nearby` always `[]`); T-10 adds the `nearby` list (D-39) | 200 · 400 `INVALID_COORDINATE` | FR-22, FR-26 |
 | POST `/assets` | 🅰 | multipart: `name,categoryId,status,lat,lng,notes?,photo?` | 201 · 400 field errors · 422 `OUTSIDE_KSA` | FR-09–FR-13, FR-20–FR-22 |
 | PUT `/assets/{id}` | 🅰 | same fields + `version` (from GET); `removePhoto?`; number & date ignored | 200 · 400 · 404 (also archived) · 409 `CONFLICT` (changed by someone else since it was opened — TC-082) · 422 `OUTSIDE_KSA` | FR-12, FR-13, FR-22 |
 | DELETE `/assets/{id}` | 🅰 | archive (soft delete) | 204 · 404 (also already archived) | FR-14 |
@@ -75,6 +75,6 @@ Errors are ProblemDetails with a stable `code`; in Production no exception type,
 | lat / lng (POST, PUT, nearby) | finite; [-90, 90] / [-180, 180] | `INVALID_COORDINATE` |
 | `q` | ≤ 100 chars; matched literally (`%`, `_`, `\` escaped; parameterised query) | `INVALID_VALUE` |
 | `page` | integer 1–10,000 | `INVALID_VALUE` |
-| `from`, `to` | ISO dates; `from ≤ to` | `INVALID_VALUE` |
+| `from`, `to` | ISO calendar dates (`YYYY-MM-DD`) meaning **days in Asia/Riyadh**; `to` is inclusive: filter = `registered_at >= from 00:00 Riyadh` and `registered_at < (to + 1 day) 00:00 Riyadh` (FR-33); `from ≤ to`. The SPA converts the typed formats of TC-057 to ISO before sending | `INVALID_VALUE` |
 | `categoryIds[]`, `statuses[]` | ≤ 50 items; existing ids; enum values | `INVALID_VALUE` |
 | request size | JSON ≤ 64 KB; multipart upload ≤ 6 MB | 413 |

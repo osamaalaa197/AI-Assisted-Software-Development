@@ -27,7 +27,7 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 
 | File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
 |---|---|---|---|---|---|---|
-| SRS.md | `7ec6e9f33f12` | `8d3c97add17e` | Approval table at the top; §11 origin table BRD → BR → FR/NFR → FEAT; BR-07 added for the bilingual/multi-device requirements | Editorial (traceability). No FR, NFR, priority or rule changed | None on scope, design or plan | **Accepted by the BO 2026-12-14** (written; OE-01/02 optional, OE-03 future, A-06 approved) |
+| SRS.md | `7ec6e9f33f12` | `e18cc9e27436` | Approval table at the top; §11 origin table BRD → BR → FR/NFR → FEAT; BR-07 added for the bilingual/multi-device requirements | Editorial (traceability). No FR, NFR, priority or rule changed | None on scope, design or plan | **Accepted by the BO 2026-12-14** (written; OE-01/02 optional, OE-03 future, A-06 approved) |
 | features.md | `b12e6000dd20` | `762e8201515f` | FEAT-00 "Platform foundation & non-functional quality" added as the parent of cross-cutting tasks; version header; 2026-12-13: no further content change (hash differs only by later header edits) | Editorial (no new function) | Backlog gains one parent issue | **Accepted by the BO 2026-12-14** (written; OE-01/02 optional, OE-03 future, A-06 approved) |
 | SRS.md (same file, 2026-12-12 evening) | | | §12 source types; GPS button, camera and drill-down marked **optional enhancements OE-01…03**; FR-16/21/31 wording notes; new assumption **A-06** (username rule) | **Classification correction** + new assumption (D-26) | Required plan −2 h (OE moved to §6.1); 3 TCs no longer part of acceptance | **Accepted by the BO 2026-12-14** (written; OE-01/02 optional, OE-03 future, A-06 approved) |
 | SRS.md (same file, 2026-12-13) | | | §12 sources table: boundary dataset row now "Decided" (BO: engineering decision, Q73 → ADR-008 v2.1, land only) | Status update of an engineering item | None on scope | **Accepted by the BO 2026-12-14** (SRS v1.0.1 corrections) |
@@ -41,7 +41,7 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 |---|---|
 | Gate | G2 — Product Design |
 | Approved artifacts | Personas, sitemap, user flows, UI spec (DD-01…DD-18), screen ↔ FR matrix and the **clickable prototype v1.4.2**. `screen-specs.md` was **not** part of it: it was written after the approval (commit `a14e354`) |
-| Commit / tag | `ba710cc` / `phase-02-approved` (2026-12-11 19:31 UTC) |
+| Commit / tag | `ba710cc` / `phase-02-approved` (2026-12-11 19:31 UTC). The tag name predates D-37: it marks the version **recorded** on 2026-12-11, not a valid approval. When the BO approves G2, a new tag `phase-02-approved-v1.4.4` marks the version he approved |
 | Prototype SHA-256 approved | `b963b5b0c24162ec41bf426ef73f82bb005b713fe325d92d0744071b1d9612f7` |
 | Scope note | Covers the **baseline design only**. CR-01…CR-05, shown behind "Show proposals", are **not approved**: kept as future proposals, outside the current scope unless approved separately (BO direction, 2026-12-12) |
 | Approved by | Recorded on 2026-12-11 as approved by the AI Lead under a verbal delegation. **Not valid as an approval** after the BO's message of 2026-12-14 ([evidence/2026-12-14-bo-feedback-4.md](evidence/2026-12-14-bo-feedback-4.md)): the BO has **no objection** to the usability, accessibility, Arabic and date fixes, and asks to **complete the visual review and record the actual approval** without assuming a delegation |
@@ -53,13 +53,13 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 | File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
 |---|---|---|---|---|---|---|
 | prototype/index.html | `b963b5b0c241` | `bec0ebd68738` (full: `bec0ebd687389f018ed93c1c9b977c030d007a981d751b7357d9c86b91d51b8b`) | v1.4.3 (D-24) then **v1.4.4 (D-33)**: keyboard photo picker, focus at pager edges and after dialogs, date input without "/", touch targets ≥ 44 px incl. map controls, unique ids, titles, Riyadh time — after the Arabic UX re-review. Earlier: v1.4.3 Arabic UX & accessibility defect fixes (bidi, focus, keyboard map, contrast, plurals, digits, dates, touch targets, labels, field errors) | Defect correction (D-24) | No screen, flow or field changed | **Pending BO acceptance** (asked in G3-review.md §7) |
-| ui-spec.md | `7cc2937bea40` | `0a0f047bfe02` | §13 rules; 2026-12-13 (D-34) keyboard rules for map picker and photo field (RV-AR-29); focus rule for Tab out of a field and "Remove photo" (RV-AR-28) and digit fix (٥ ميجابايت, RV-AR-15) and the design-system link (D-30). Earlier: tokens and contrast figures corrected to the real prototype values; mobile tab bar text matched to the prototype; §13 Arabic/accessibility rules | Correction | Developers build from correct values | Pending |
+| ui-spec.md | `7cc2937bea40` | `b9fc64664acc` | §13 rules; 2026-12-13 (D-34) keyboard rules for map picker and photo field (RV-AR-29); focus rule for Tab out of a field and "Remove photo" (RV-AR-28) and digit fix (٥ ميجابايت, RV-AR-15) and the design-system link (D-30). Earlier: tokens and contrast figures corrected to the real prototype values; mobile tab bar text matched to the prototype; §13 Arabic/accessibility rules | Correction | Developers build from correct values | Pending |
 | screen-fr-matrix.md | `e9655095389c` | `ac6ea93565a5` | FR-03 added to SCR-01; version header and status (D-25) | Editorial | None | Pending |
 | personas.md, sitemap.md, user-flows.md | changed | changed | Version header only | Editorial | None | Pending |
 | screen-specs.md | — (did not exist) | `8aa7b15fc4db` | Per-screen rationale, alternatives and states | **New document after approval** | Adds detail, no new scope | **Needs review and approval** |
 
 ## G3
-Pending — submitted with [G3-review.md](../03-engineering/G3-review.md) v6.0 (BO feedback 4 closed, D-37). The BO's decision on G3 is requested **in writing** and will be stored in `docs/decisions/evidence/`.
+Pending — submitted with [G3-review.md](../03-engineering/G3-review.md) v6.1 (BO feedback 4 closed, D-37; independent-review fixes D-39). The BO's decision on G3 is requested **in writing** and will be stored in `docs/decisions/evidence/`.
 
 ## Lesson recorded
 From G3 onwards every gate decision is requested in writing (message or e-mail) and stored as evidence before the gate is marked passed. Verbal approvals are still recorded, but as `Verbal` until confirmed.

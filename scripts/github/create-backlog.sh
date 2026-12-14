@@ -16,7 +16,7 @@ while IFS='|' read -r name color desc; do
   run gh label create "$name" -R "$REPO" --color "$color" --description "$desc" --force >/dev/null
 done <<'L'
 feature|0E8A16|Feature FEAT-nn: deliverable unit of approved requirements
-task|1D76DB|Task T-nn: built by the AI agent, design note first, closes test cases
+task|1D76DB|Task T-nn: built by the AI agent from its task spec, closes test cases
 bug|D73A4A|Bug BUG-nn: linked to FEAT and TC
 severity:critical|B60205|Blocks core use, security hole or data loss
 severity:major|D93F0B|Wrong behaviour without workaround

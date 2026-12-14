@@ -7,7 +7,7 @@
 
 Approval evidence: [approvals.md § G1](../decisions/approvals.md#g1). Origin of every requirement: [§ 11 BRD → BR → FR/NFR → FEAT](#11-requirement-origin-brd--br--frnfr--feat).
 Sources: [BRD](source/BRD.md) · [BO answers Q1–Q72 & clarifications C-01–C-11](../decisions/bo-queries.md)
-**v1.0.1 (2026-12-12, editorial, D-23):** BR-07 and FEAT-00 added for traceability only (independent review RV-TR-04/06); no FR, NFR, priority or rule changed. The G1 approval covers v1.0; **v1.0.1 is pending the BO's acceptance** of these editorial changes.
+**v1.0.1 (2026-12-12, editorial, D-23):** BR-07 and FEAT-00 added for traceability only (independent review RV-TR-04/06); no FR, NFR, priority or rule changed. The BO accepted these changes with the written G1 approval of 2026-12-14 (v1.0.2, D-37).
 
 Change from v0.1: rewritten against the BO's answers (radius 10 m, dashboard for both roles, soft delete, username login, date-range filter, Arabic-insensitive search, JPG/PNG only, no manual coordinates).
 
@@ -206,7 +206,7 @@ Added 2026-12-12 at the BO's request, to separate what the customer asked for fr
 |---|---|---|---|---|
 | **Customer requirement** | Stated in the BRD or in a BO answer | BO | BRD, `Qnn`, `C-nn` in the Source column | BO approval (change request) |
 | **Assumption** | The BRD and the answers are silent; the team proposed a value so work can continue | BO confirms or rejects | `A-nn` (§8) | BO answer |
-| **Design decision** | How the screen looks or behaves, inside what the customer asked for | AI Lead (delegated, G2) | `DD-nn` in the UI spec | Design review |
+| **Design decision** | How the screen looks or behaves, inside what the customer asked for | AI Lead proposes; the BO accepts at G2 (approval requested, D-37) | `DD-nn` in the UI spec | Design review |
 | **Engineering decision** | How the system is built | AI Lead, shown to the BO at G3 | `ADR-nnn` | New ADR or ADR revision |
 | **Optional enhancement** | Something the BO called optional, or a proposal that is not required | BO decides if and when | `OE-nn` | Built only after all required work; **never part of system acceptance** |
 | **Future proposal** | New capability outside the current scope | BO | `CR-nn` (change-requests.md) | Separate approval; not in the current plan |
@@ -216,9 +216,9 @@ Added 2026-12-12 at the BO's request, to separate what the customer asked for fr
 |---|---|---|---|---|
 | Asset number format | `AST-000001` | Assumption (the customer asked only for automatic, unique, not editable: Q1, Q2) | A-01 | Accepted at G1 unless the BO objects |
 | Session inactivity limit | 8 h | Assumption | A-04 | Accepted at G1 |
-| Session absolute limit | 12 h | Engineering decision | ADR-007, Q74 | **Asked** |
+| Session absolute limit | 12 h | Engineering decision | ADR-007, Q74 | Answered 2026-12-13: engineering decision (Q74) |
 | Password minimum | 8 characters | Assumption | A-04 | Accepted at G1 |
-| Username rule | 3–50 chars, letters/digits/`.` `_` `-` | Assumption | A-06 | **Pending BO** |
+| Username rule | 3–50 chars, letters/digits/`.` `_` `-`, unique regardless of letter case | Assumption | A-06 | **Approved by the BO 2026-12-14** (D-37) |
 | Page size | 20 per page | Assumption + design decision (Q41: "design and technical decision") | A-05 | Accepted at G1 |
 | Default status on a new asset | Good, pre-selected | Assumption | A-03 | Accepted at G1 |
 | Boundary dataset | OSM country relation as published, incl. maritime extent (A-02), no tolerance, no water exclusion | Engineering decision; extent rule decided by the BO 2026-12-14 | ADR-008 v3.0, Q73 | **Decided** (BO: engineering decision, 2026-12-13) |

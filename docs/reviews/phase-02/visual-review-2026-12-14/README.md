@@ -16,7 +16,14 @@
 | SCR-06 Asset form (edit) | [AR 1366](07-edit-ar-1366.jpg) · [EN 1366](07-edit-en-1366.jpg) | [AR 390](07-edit-ar-390.jpg) · [EN 390](07-edit-en-390.jpg) |
 | SCR-09 Categories | [AR 1366](09-categories-ar-1366.jpg) · [EN 1366](09-categories-en-1366.jpg) | [AR 390](09-categories-ar-390.jpg) · [EN 390](09-categories-en-390.jpg) |
 | SCR-10 Users | [AR 1366](10-users-ar-1366.jpg) · [EN 1366](10-users-en-1366.jpg) | [AR 390](10-users-ar-390.jpg) · [EN 390](10-users-en-390.jpg) |
+| SCR-07 Delete confirmation dialog | [AR 1366](08-delete-dialog-ar-1366.jpg) · [EN 1366](08-delete-dialog-en-1366.jpg) | [AR 390](08-delete-dialog-ar-390.jpg) · [EN 390](08-delete-dialog-en-390.jpg) |
+| SCR-11 User form dialog (add user, with password) | [AR 1366](13-user-form-ar-1366.jpg) · [EN 1366](13-user-form-en-1366.jpg) | [AR 390](13-user-form-ar-390.jpg) · [EN 390](13-user-form-en-390.jpg) |
+| 403 page (viewer opens an admin page) | [AR 1366](15-forbidden-ar-1366.jpg) · [EN 1366](15-forbidden-en-1366.jpg) | [AR 390](15-forbidden-ar-390.jpg) · [EN 390](15-forbidden-en-390.jpg) |
 | 404 page | [AR 1366](12-not-found-ar-1366.jpg) · [EN 1366](12-not-found-en-1366.jpg) | [AR 390](12-not-found-ar-390.jpg) · [EN 390](12-not-found-en-390.jpg) |
+
+**Not in the pictures (needs the live map):** SCR-08 proximity warning and the map popup are drawn by Leaflet, which the prototype loads from the internet; this capture is offline. They are seen by opening the prototype with `start-prototype.cmd` (choose "أعمدة الإنارة" and tap the centre of the map for the warning; click a marker for the popup). Added 2026-12-14 after the gate review (RV-GT-80): SCR-07, SCR-11 and the 403 page.
+
+**Boundary in the prototype:** the prototype checks "inside KSA" with a simple rectangle, and its demo hint says "tap the sea … to see the boundary error". The real rule is the BO's decision of 2026-12-14 (A-02 revised, ADR-008 v3.1): the approved extent **including the Kingdom's waters**, so a point at sea inside that extent is accepted. The hint shows only how the error looks; the rule itself is built and tested in T-02/T-08 (TC-038, TC-085). The prototype is not changed, so its approved hash stays the same.
 
 ## What changed since the G2 baseline (`b963b5b0…`)
 Defect fixes only — no screen, flow or scope change: keyboard photo picker, focus kept at pager edges and after dialogs, `aria-invalid`, 44 px touch targets, unique ids, more date formats, Riyadh time, page titles (D-24, D-33). Details: approvals.md § G2 and ui-spec §13.

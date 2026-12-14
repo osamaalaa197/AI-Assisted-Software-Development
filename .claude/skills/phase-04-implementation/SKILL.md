@@ -6,7 +6,7 @@ description: Use when writing code from the approved implementation plan, task b
 
 > **Before you start:** read `docs/00-methodology/PROJECT-PROFILE.md` (project specifics, approvers, risk areas) and `docs/00-methodology/QUALITY-RULES.md` (rules learned; apply those marked for this skill).
 
-## Who does what (plan v5.0 §0b)
+## Who does what (plan §0b)
 You (the AI agent) build each task end to end; the AI Lead directs and reviews and does **not** hand-code. Keep his time small: a clear PR summary, the risky parts pointed out, CI green before asking for review.
 
 ## Rules
@@ -21,13 +21,13 @@ You (the AI agent) build each task end to end; the AI Lead directs and reviews a
 - Name every automated test with its TC id (`TC038_…`) so results reach the report (LIFECYCLE §5).
 - Statuses, Definition of Done, bugs and reopening follow `docs/00-methodology/LIFECYCLE.md`.
 
-## Per-task loop (plan v5.0 §0b)
+## Per-task loop (plan §0b)
 1. **Read the task spec** (`docs/03-engineering/task-specs.md`, linked from the issue — QR-15) and the sources it points to. If a choice that changes behaviour, data, security, cost or the UI is not fixed there, **ask in the issue and wait** — never invent it; the AI Lead adds the answer to the spec (and review-08 runs scoped on that task). Build the parts in order; each ends with its check.
 2. **Tests first** from the TCs listed in the issue (named `TCnnn_…`), then rules → endpoint → screen.
 3. Run lint, unit, integration (real PostGIS) and the E2E of the slice until green locally and in CI.
 4. **Open one PR** (template): summary, TCs now passing, the risky parts for the AI Lead to read (rules, security, queries, migrations), agent minutes and tokens used.
 5. The AI Lead reads it and tries the feature once. Fix whatever he sends back in the same PR.
-6. After merge: move the issue to Done; add the task row to TIME-LOG §Build (AI Lead min, agent min, send-backs, send-back review min, hand-fix min, tokens). Independent reviews run only at the points of WORKFLOW (risk-based set), not per PR.
+6. After merge: move the issue to Done; add the task row to TIME-LOG §Build with **every column** (Started = first commit, Merged, AI Lead min, PR review min, Agent min, CI min, send-backs, send-back review min, hand-fix min, defects after merge, tests added, tokens, cost — plan §0e). Independent reviews run only at the points of WORKFLOW (risk-based set), not per PR.
 
 ## Definition of Done
 - [ ] Every TC listed for the task **passes** in CI (failed or not run = not done, QR-14); axe accessibility check clean in the E2E

@@ -1,7 +1,7 @@
 # GeoAssets Design System
 | Version | Date | Status |
 |---|---|---|
-| 1.0 | 2026-12-12 | Extracted from the approved prototype (G2) and ui-spec; **pending acceptance by the design approver** (AI Lead, delegated by the BO) — D-30 |
+| 1.0 | 2026-12-12 | Extracted from the prototype and ui-spec (D-30); **accepted together with G2, whose approval is requested from the BO** (no delegation is assumed — D-37) |
 
 The UI spec describes the **screens**; this folder is the **reusable system** those screens are built from. During implementation every screen is composed only from what is listed here (ADR-014). The prototype is the visual reference; `tokens.json` is generated from it so the two cannot drift apart.
 

@@ -40,6 +40,7 @@ How this decision is proven in practice: TC-050–TC-053 (map behaviour and load
 - **Referrer-Policy `strict-origin-when-cross-origin`** and CSP `img-src 'self' https://tile.openstreetmap.org` so OSM receives the Referer it requires (BUG-P01 must not return) (RV-GIS-11, RV-SEC-15).
 - **CI and performance tests never call OSM:** E2E and T-15 use a local stub tile server (blank tiles), complying with the OSM tile usage policy (RV-GIS-11).
 - Leaflet, markercluster and fonts are **bundled/self-hosted** by Vite — no third-party CDN at runtime (RV-SEC-15).
+- **CSP details fixed for the build (2026-12-14, review-08 RV-TS-14, D-39):** `img-src 'self' data:` plus the tile hosts taken from configuration (`Map__TileUrl`, and the Esri hybrid hosts only if that basemap is configured; the local stub host in CI). `data:` is needed for the photo preview, which is read with `FileReader` as a `data:` URL (no `blob:`). `style-src 'self'` stays: Leaflet and cluster HTML use CSS classes per status, never inline `style` attributes.
 
 ## v2.0 additions (2026-12-12)
 ### Map library vs GIS platform

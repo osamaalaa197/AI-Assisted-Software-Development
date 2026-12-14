@@ -6,7 +6,7 @@ Two kinds of skills guide the AI. They are **project-independent**: project spec
 |---|---|---|---|
 | [phase-01-business-analysis](phase-01-business-analysis/SKILL.md) | 01 | BRD analysis, BO queries, SRS, features, user stories, glossary | G1 |
 | [phase-02-product-design](phase-02-product-design/SKILL.md) | 02 | Personas, flows, sitemap, UI spec, screen specs, prototype | G2 |
-| [phase-03-solution-design](phase-03-solution-design/SKILL.md) | 03 | Architecture, ADRs, data model, API, plan, test cases | G3 |
+| [phase-03-solution-design](phase-03-solution-design/SKILL.md) | 03 | Architecture, ADRs, data model, API, plan, task-level technical specs (template), test cases | G3 |
 | [phase-04-implementation](phase-04-implementation/SKILL.md) | 04 | Code + tests per task, feature by feature | G4 |
 | [phase-05-qa](phase-05-qa/SKILL.md) | 05 | Test execution, defect log, matrix | G5 |
 | [phase-06-release](phase-06-release/SKILL.md) | 06 | Release, run guide, final report | G6 |

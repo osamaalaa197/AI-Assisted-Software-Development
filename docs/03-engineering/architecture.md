@@ -36,7 +36,7 @@ flowchart TB
   subgraph Browser
     R[React 19 + TypeScript — feature folders + shared design system ADR-014<br/>Router · TanStack Query · i18next · Leaflet + markercluster]
   end
-  subgraph Server[ASP.NET Core 10 — one project organised by feature ADR-003 v4.0]
+  subgraph Server[ASP.NET Core 10 — one project organised by feature ADR-003 v4.1]
     direction TB
     API[GeoAssets.Api<br/>Features: Assets · Proximity · Search · Map · Categories · Users · Auth · Dashboard<br/>Shared rules · Data EF Core + NetTopologySuite · Infrastructure photo store / search]
   end
@@ -44,7 +44,7 @@ flowchart TB
   API --> DB[(PostgreSQL + PostGIS)]
   API --> V[(Photo volume)]
 ```
-**One project organised by feature (ADR-003 v4.0):** each feature folder holds its rules (plain C# classes, testable without a database), endpoints and queries; shared rules (Arabic text, KSA check, error codes) live in `Shared/`. EF Core with NetTopologySuite is the database boundary; the few database-specific parts (Arabic search index, number sequence, admin-change lock, edit-conflict token, migrations) are listed in ADR-013 v3.0 with what a change would cost. Sign-in uses ASP.NET Core Identity (ADR-007 v2.0). Repository and deployment topology: ADR-015.
+**One project organised by feature (ADR-003 v4.1):** each feature folder holds its rules (plain C# classes, testable without a database), endpoints and queries; shared rules (Arabic text, KSA check, error codes) live in `Shared/`. EF Core with NetTopologySuite is the database boundary; the few database-specific parts (Arabic search index, number sequence, admin-change lock, edit-conflict token, migrations) are listed in ADR-013 v3.0 with what a change would cost. Sign-in uses ASP.NET Core Identity (ADR-007 v2.0). Repository and deployment topology: ADR-015.
 
 ## 3. Key flows
 **Register an asset (FR-09…FR-13, FR-21, FR-22, FR-26)**
@@ -105,7 +105,7 @@ flowchart LR
 | Map payload stays small after compression at 10,000 assets (≈ 250 KB, **estimate**) | **Expected** | TC-084 in T-13: ≤ 300 KB compressed, ≤ 1 s; T-15 load time (TC-053) |
 | Search ≤ 2 s and pages ≤ 3 s at 10,000 assets; still indexed at 100,000 | **Expected** | T-15 (TC-060, TC-053), query plans recorded |
 | Inside-KSA, 10 m proximity, concurrency, transactions behave correctly | **Expected → proven only on the real database** | Integration tests on PostGIS via Testcontainers: TC-038, TC-040–TC-045, TC-017, TC-082, TC-083. Isolated unit tests of rules do **not** prove these |
-| Boundary file agrees with a second source on land borders and has a plausible maritime limit | **Expected** | T-02 source check TC-085 (ADR-008 v3.0) |
+| Boundary file agrees with a second source on land borders and has a plausible maritime limit | **Expected** | T-02 source check TC-085 (ADR-008 v3.1) |
 | Rules can be tested without a database; features do not depend on each other | **Expected (by design)** | Enforced by the architecture test TC-074 on every build |
 | Moving to SQL Server costs ≈ 27 h | **Estimate** | ADR-013 v3.0 item list; proven only if the integration suite is run on SQL Server |
 | Changing the map library touches only the map module, including how points are loaded and drawn | **Expected** (no estimate claimed) | ADR-014 v2.0 |

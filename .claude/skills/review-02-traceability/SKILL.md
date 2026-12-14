@@ -21,7 +21,7 @@ Find requirements with no design, task or test; features, tasks or tests with no
 4. Recompute every count, total and "x/y covered" statement in the documents and compare.
 5. Check that the matrix columns that should be filled for the current phase are filled, **with working links** (file anchors and GitHub URLs), not bare IDs.
 6. **Documentation consistency:** list every statement of a count, total, version, date or status (e.g. "34 tasks", "110 h", "v2.0", "Approved", "Pending") across all documents; group by subject; every group must agree, or the older value must be explicitly marked superseded.
-7. **GitHub traceability:** for every FEAT and T in the plan, find the GitHub issue; check labels, milestone, parent link, design note and TC list; for implemented tasks check PR → issue → commits; for releases check tag → notes → FEAT list.
+7. **GitHub traceability:** for every FEAT and T in the plan, find the GitHub issue; check labels, milestone, parent link, link to the task's section in task-specs.md and TC list; for implemented tasks check PR → issue → commits; for releases check tag → notes → FEAT list.
 8. Report.
 
 ## Checklist
@@ -47,7 +47,7 @@ Find requirements with no design, task or test; features, tasks or tests with no
 | DC-03 | Every gate decision in DECISION-LOG has an approval record (what, version/commit/hash, who, how, evidence level) | all |
 | DC-04 | Historical documents with outdated IDs/numbers carry a banner pointing to the current source | all |
 | GH-01 | Every FEAT and T in the plan has exactly one GitHub issue with the right label and milestone | 03 |
-| GH-02 | Every task issue links its parent FEAT issue and lists its FR, TC and a technical design section | 03 |
+| GH-02 | Every task issue links its parent FEAT issue and lists its FR, TC and a link to its technical spec in task-specs.md (written before G3) | 03 |
 | GH-03 | The traceability matrix links to the GitHub issues (URLs), not only IDs | 03 |
 | GH-04 | Every merged PR closes a task issue; its commits reference the task id; CI ran on it | 04 |
 | GH-05 | Every bug issue links FEAT + TC; every closed bug links its fix PR and regression test | 05 |

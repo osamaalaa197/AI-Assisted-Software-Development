@@ -9,9 +9,9 @@ for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):
     if m: rows.append((m.group(2).strip(), float(m.group(3))))
 for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):   # build task log (plan §0e): Human Active Time
     c = [x.strip() for x in l.strip().strip('|').split('|')]
-    if len(c) >= 16 and re.fullmatch(r'\d{4}-\d\d-\d\d', c[0]) and re.fullmatch(r'T-\d\d', c[1]):
+    if len(c) >= 17 and re.fullmatch(r'\d{4}-\d\d-\d\d', c[0]) and re.fullmatch(r'T-\d\d', c[1]):
         n = lambda x: int(x) if x.isdigit() else 0
-        rows.append(('04', (n(c[5]) + n(c[9]) + n(c[10])) / 60))
+        rows.append(('04', (n(c[5]) + n(c[10]) + n(c[11])) / 60))
 tot = sum(h for _, h in rows); meth = sum(h for p, h in rows if p.startswith('00'))
 fix = 0.0
 for l in open('docs/00-methodology/TIME-LOG.md', encoding='utf-8'):

@@ -1,5 +1,5 @@
 # Independent Reviews — shared standard
-Used by the seven reviewer skills in `.claude/skills/review-0N-*`. A review **checks and reports; it never fixes and never approves a gate**. Gates are approved only by the approver named in `docs/decisions/approvals.md` (the BO, or the AI Lead where the BO delegated).
+Used by the eight reviewer skills in `.claude/skills/review-0N-*`. A review **checks and reports; it never fixes and never approves a gate**. Gates are approved only by the approver named in `docs/decisions/approvals.md` (the BO, or the AI Lead only where the BO delegated **in writing** — at present no delegation, D-37).
 
 ## Independence rules (all reviewers)
 1. Run in a **fresh context** (a new session or a sub-agent) that reads the repository files only — not the chat in which the work was produced. The author does not review its own work in the same context.

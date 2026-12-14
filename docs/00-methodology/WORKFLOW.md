@@ -2,7 +2,8 @@
 | Version | Date | Status |
 |---|---|---|
 | 1.4 | 2026-12-13 | Superseded — lean review set (D-32) |
-| 1.5 | 2026-12-13 | Current — risk-based review set (5 runs in Phases 04–06: security, GIS, Arabic UX, G6 gate + pack), completion rule from LIFECYCLE §2, methodology-time target ≤ 15 % (D-34, D-36) |
+| 1.6 | 2026-12-14 | Current — task-level technical specs written before G3 (QR-15, review-08); the agent no longer writes a design note after G3 (D-38, D-39) |
+| 1.5 | 2026-12-13 | Superseded — risk-based review set (5 runs in Phases 04–06: security, GIS, Arabic UX, G6 gate + pack), completion rule from LIFECYCLE §2, methodology-time target ≤ 15 % (D-34, D-36) |
 
 A gated, six-phase lifecycle. Each phase has a skill that tells the AI exactly how to work, what to produce, and how to check its own output. A phase closes only when its **exit gate** passes.
 
@@ -16,7 +17,7 @@ BRD ─► 01 Business Analysis ─[G1 BO approval]─► 02 Product Design ─[
 |---|---|---|---|---|---|
 | 01 | Business Analysis | `phase-01-business-analysis` | BRD | BRD analysis, BO Q&A, SRS (FR/NFR), feature catalogue, user stories + acceptance criteria, glossary | **G1**: BO approves SRS; all blocking questions answered |
 | 02 | Product Design | `phase-02-product-design` | Approved SRS | Personas, user flows, sitemap, wireframes / clickable prototype, UI spec | **G2**: BO approves design; every FR maps to a screen |
-| 03 | Engineering Planning | `phase-03-solution-design` | SRS + design | Architecture, ADRs, data model, API contract, implementation plan (tasks + estimates), test strategy | **G3**: BO approves plan; every FR maps to a task |
+| 03 | Engineering Planning | `phase-03-solution-design` | SRS + design | Architecture, ADRs, data model, API contract, implementation plan (tasks + estimates), **task-level technical specs** (task-specs.md, QR-15), test strategy | **G3**: BO approves plan; every FR maps to a task |
 | 04 | Implementation | `phase-04-implementation` | Plan | Working code, unit/integration tests, seed data, README | **G4**: all tasks Done per LIFECYCLE §2 (every listed required TC passes), CI green, lint clean |
 | 05 | Testing & QA | `phase-05-qa` | Build + SRS | Test plan, test cases, execution report, defect log, traceability matrix | **G5**: LIFECYCLE §2 — coverage, execution and pass 100 % of required TCs (priority never excuses a failure), no open Critical/Major defect |
 | 06 | Release & Delivery | `phase-06-release` | QA-passed build | Tagged release, run guide, release notes, final report | **G6**: BO runs the app from the guide and accepts |
@@ -24,7 +25,7 @@ BRD ─► 01 Business Analysis ─[G1 BO approval]─► 02 Product Design ─[
 ## Traceability chain (agreed with the participant, 2026-12-11)
 `Business Analysis ➔ Requirements ➔ Features ➔ Planning ➔ Tasks ➔ Design ➔ Testing ➔ Implementation ➔ Bugs ➔ Releases`
 - **Planning** = product design (SCR, G2) + technical decisions and plan (ADR, G3).
-- **Design** = a short technical design note in each task's issue before coding.
+- **Design** = the task's section in `docs/03-engineering/task-specs.md`, written **before G3** and linked from the task issue; the agent asks the AI Lead about anything it does not fix (QR-15).
 - **Testing before Implementation** = test cases (TC) are written from acceptance criteria before code; a task is done when its TCs pass.
 - Delivery is **feature by feature** (vertical slices S0–S10) with releases v0.1…v1.0.
 Full model and GitHub mapping: [TRACEABILITY.md](TRACEABILITY.md); BO-facing explanation: [technical-plan.md](../03-engineering/technical-plan.md).

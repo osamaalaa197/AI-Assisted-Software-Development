@@ -1,7 +1,8 @@
 # Traceability Model
 | Version | Date | Status |
 |---|---|---|
-| 1.2 | 2026-12-12 | Current — adds acceptance-criterion IDs, feature completion, exception coverage and change-impact procedure (BO feedback, D-27) |
+| 1.3 | 2026-12-14 | Current — design step = task spec written before G3 (D-39) |
+| 1.2 | 2026-12-12 | Superseded — adds acceptance-criterion IDs, feature completion, exception coverage and change-impact procedure (BO feedback, D-27) |
 
 Every artifact links **back** to the thing that justified it and **forward** to the thing that delivers or verifies it. Nobody builds anything that is not traced to an approved requirement, and every "why" has a written answer.
 
@@ -11,7 +12,7 @@ flowchart LR
   REQ --> FEAT[Features<br/>FEAT-nn]
   FEAT --> PLAN[Planning<br/>SCR-nn · ADR-nnn]
   PLAN --> TASK[Tasks<br/>T-nn]
-  TASK --> DES[Design<br/>note in task issue]
+  TASK --> DES[Design<br/>task spec, before G3]
   DES --> TEST[Testing<br/>TC-nnn written first]
   TEST --> IMPL[Implementation<br/>commits / PRs]
   IMPL --> BUG[Bugs<br/>BUG-nn → FEAT, TC]

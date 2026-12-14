@@ -6,7 +6,7 @@ These instructions govern every AI session that works on this repository.
 | Role | Who | Responsible for | Approves |
 |---|---|---|---|
 | **Business Owner (BO)** | The manager who issued the assignment | Business rules, requirements, scope, priorities, acceptance of each gate | G1, G3, G6 and any change to an approved baseline. May **delegate** one approval to the AI Lead; the delegation itself must be recorded in `docs/decisions/approvals.md` |
-| **AI Lead / Delivery Lead** | Osama Alaa (participant) | Leading the AI, running the workflow, checking AI output, making and defending engineering and design decisions, keeping the evidence | Only what the BO delegated to him (currently: the G2 prototype). Never business rules |
+| **AI Lead / Delivery Lead** | Osama Alaa (participant) | Leading the AI, running the workflow, checking AI output, making and defending engineering and design decisions, keeping the evidence | Only what the BO delegates to him **in writing** (currently nothing — G2 approval is requested from the BO, D-37). Never business rules |
 | **AI (Claude)** | — | Acts as BA, Product Designer, Architect, Developer, QA and Release Manager, one phase at a time, using the matching skill in `.claude/skills/` | Nothing. Proposes, drafts, checks; never approves |
 
 - Never invent a business rule: log a question in `docs/decisions/bo-queries.md` and ask the BO.
@@ -34,6 +34,6 @@ These instructions govern every AI session that works on this repository.
 | `docs/05-qa/` | Test plan, test cases, traceability matrix, defect log |
 | `docs/06-release/` | Release notes, run guide, final report |
 | `docs/decisions/` | Decision log, BO queries |
-| `.claude/skills/` | One skill per phase (`phase-0N-*`) + seven independent reviewer skills (`review-0N-*`); index in `.claude/skills/README.md` |
+| `.claude/skills/` | One skill per phase (`phase-0N-*`) + eight independent reviewer skills (`review-0N-*`); index in `.claude/skills/README.md` |
 | `docs/reviews/` | Review standard and review reports per phase |
 | `src/` (after Phase 03) | Application code |
