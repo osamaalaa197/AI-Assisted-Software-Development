@@ -56,6 +56,10 @@ for t in sorted(set(plan_tc) | set(sections)):
     for x in set(re.findall(r'TC-\d{3}', body)) - tcs: problems.append(f'{t}: unknown {x}')
     for x in set(re.findall(r'\b(?:FR|NFR)-\d{2}\b', body)) - frs: problems.append(f'{t}: unknown {x}')
     for x in set(re.findall(r'ADR-\d{3}', body)) - adrs: problems.append(f'{t}: unknown {x}')
+    dm = re.search(r'\*\*Depends on\.\*\*([^·\n]*)', body)
+    got_deps = set(re.findall(r'T-\d\d', dm.group(1))) if dm else set()
+    if dm is not None and got_deps != deps.get(t, set()):
+        problems.append(f'{t}: Depends on {sorted(got_deps)} differs from the plan {sorted(deps.get(t, set()))}')
     parts = re.search(r'\*\*Parts\.\*\*(.*?)(?=\n\*\*|\Z)', body, re.S)
     if parts:
         items = re.findall(r'(?:^|\s)\d\.\s+([^\n]*?)(?=\s\d\.\s|\n|$)', parts.group(1))

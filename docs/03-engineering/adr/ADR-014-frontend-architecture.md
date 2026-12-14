@@ -1,5 +1,5 @@
 # ADR-014 — Front-end architecture
-**Status:** Proposed for G3 · **v2.0 (2026-12-13)**: screens are **converted from the approved prototype** instead of redrawn; map library change scoped honestly (BO feedback 3 §1, §3) · v1.0 (2026-12-12) · **Decided by:** Osama Alaa (AI Lead) · **Drivers:** ADR-005 (React), FR-32/33, NFR-10, design system (ui-spec), BO feedback 3.2–3.3 and 4.6
+**Status:** Proposed for G3 · **v2.0 (2026-12-13)**: screens are **converted from the G2 prototype (v1.4.4)** instead of redrawn; map library change scoped honestly (BO feedback 3 §1, §3) · v1.0 (2026-12-12) · **Decided by:** Osama Alaa (AI Lead) · **Drivers:** ADR-005 (React), FR-32/33, NFR-10, design system (ui-spec), BO feedback 3.2–3.3 and 4.6
 
 ## Context
 11 screens, two languages and directions, a map-heavy UI and a design that is already approved. Risks to control: the AI re-designing screens during implementation, components duplicated per screen, data fetched in inconsistent ways, and features that break each other.
@@ -38,8 +38,8 @@ web/src/
 | **Design consistency** | Screens are composed only from `shared/ui` and `shared/tokens`; raw colours/sizes in feature code fail a lint rule (no hex values outside `tokens/`). |
 | **Adding a feature** | New folder under `features/`, route in `app/`, reuse `shared/ui`; a new shared component follows the design-system change rule (ui-spec "Design system governance"). |
 
-### Screens converted from the approved prototype (v2.0)
-The approved prototype (`docs/02-product-design/prototype/index.html`) already holds every screen, AR/EN text, tokens, focus and keyboard behaviour and the fixes of three Arabic UX reviews. Each screen task gives the AI that screen's prototype markup and behaviour and asks for the React equivalent built from `shared/ui`; text strings and tokens are **extracted once by script** (T-03) so they cannot drift. The visual baseline (TC-081) compares the result with the prototype screen. **Effect:** ≈ 14 h less hands-on work than drawing the screens again (plan §0a, v4.0 unit — estimate); in plan v5.0 the AI agent does the conversion; the approved design is copied, not re-interpreted.
+### Screens converted from the G2 prototype (v1.4.4) (v2.0)
+The G2 prototype (v1.4.4, submitted for G2) (`docs/02-product-design/prototype/index.html`) already holds every screen, AR/EN text, tokens, focus and keyboard behaviour and the fixes of three Arabic UX reviews. Each screen task gives the AI that screen's prototype markup and behaviour and asks for the React equivalent built from `shared/ui`; text strings and tokens are **extracted once by script** (T-03) so they cannot drift. The visual baseline (TC-081) compares the result with the prototype screen. **Effect:** ≈ 14 h less hands-on work than drawing the screens again (plan §0a, v4.0 unit — estimate); in plan v5.0 the AI agent does the conversion; the G2 design is copied, not re-interpreted.
 
 ### Changing the map library (what is proven, what is expected)
 Leaflet is used only for display; the server does all GIS (ADR-006). The map code sits in `features/assets/components/Map*` and `shared/ui/MapLegend`. **Expected, not proven:** moving to another library (e.g. MapLibre, OpenLayers) means rewriting those map components **and the way points are loaded and drawn** (clustering, popups, keyboard placement), not only a component swap. Nothing outside the map module changes. No estimate is claimed until it is needed.
@@ -49,4 +49,4 @@ Leaflet is used only for display; the server does all GIS (ADR-006). The map cod
 − Two lint rules and a type-generation step to maintain (≈ 1 h in S0).
 
 ## Verification
-CI: lint (boundaries, no raw colours), `tsc` with generated API types, Playwright E2E with automated accessibility checks (axe), and visual comparison against the approved prototype screens (TC-081, plan v4).
+CI: lint (boundaries, no raw colours), `tsc` with generated API types, Playwright E2E with automated accessibility checks (axe), and visual comparison against the G2 prototype (v1.4.4) screens (TC-081, plan v4).

@@ -14,7 +14,7 @@ Business Analysis ➔ Requirements ➔ Features ➔ Planning ➔ Tasks ➔ Desig
 | قاعدة البيانات | PostgreSQL + PostGIS (مقارنة مع SQL Server وOracle بمصادر) | [ADR-004](adr/ADR-004-database-postgis.md)، [البحث](research/2026-12-12-technology-research.md) |
 | تغيير قاعدة البيانات | ما يتغير فعلًا وتقديره بندًا بندًا | [ADR-013](adr/ADR-013-database-independence.md) |
 | الخريطة | Leaflet للعرض، والحسابات الجغرافية في PostGIS؛ ArcGIS مقارَن | [ADR-006](adr/ADR-006-map-and-tiles.md)، [ADR-008](adr/ADR-008-boundary-and-proximity.md) |
-| الواجهة | React + TypeScript، الشاشات تُحوَّل من النموذج المعتمد، تنظيم حسب الـ Feature + Design System | [ADR-005](adr/ADR-005-frontend-react.md)، [ADR-014](adr/ADR-014-frontend-architecture.md) |
+| الواجهة | React + TypeScript، الشاشات تُحوَّل من النموذج المقدَّم لاعتماد G2، تنظيم حسب الـ Feature + Design System | [ADR-005](adr/ADR-005-frontend-react.md)، [ADR-014](adr/ADR-014-frontend-architecture.md) |
 | المستودع والنشر | Repository واحد، حاوية تطبيق + حاوية قاعدة بيانات | [ADR-015](adr/ADR-015-repository-and-deployment.md) |
 | التوسع | ما يُثبت بالاختبار وما هو متوقع، وحدود القياس | [ADR-012](adr/ADR-012-scalability.md) |
 الصورة الكاملة: [architecture.md](architecture.md).

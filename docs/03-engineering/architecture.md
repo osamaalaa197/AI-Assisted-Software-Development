@@ -1,5 +1,5 @@
 # GeoAssets — Solution Architecture
-**Version 4.0 · 2026-12-13 — submitted for Gate G3** (v4.0: one project by feature, Identity, screens converted from the prototype — D-34; v3.0: simplified Clean Architecture, sourced database and map comparison incl. Oracle and ArcGIS, front-end and repository/deployment ADRs; v2.0: Clean Architecture, feature-by-feature; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
+**Version 4.1 · 2026-12-14 — submitted for Gate G3** (v4.1: entities in `Shared/Domain/`, ADR-008 v3.1 — D-39; v4.0: one project by feature, Identity, screens converted from the prototype — D-34; v3.0: simplified Clean Architecture, sourced database and map comparison incl. Oracle and ArcGIS, front-end and repository/deployment ADRs; v2.0: Clean Architecture, feature-by-feature; v1.1: scalability §7) · Inputs: SRS v1.0 (G1), product design v1.4 (G2) · Decisions: [adr/](adr/)
 
 ## 1. Architecture drivers
 What actually shapes the design, taken from the approved requirements — not from preference.

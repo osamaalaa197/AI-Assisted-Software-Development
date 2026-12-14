@@ -62,7 +62,7 @@
 **Depends on.** T-01 · **Unblocks.** T-04, T-06, T-08.
 
 ## T-03 — Web shell converted from the prototype (S0)
-**Goal.** The React app frame with language, direction, tokens, guardrails and the E2E environment, matching the approved prototype.
+**Goal.** The React app frame with language, direction, tokens, guardrails and the E2E environment, matching the G2 prototype (v1.4.4).
 **Closes.** TC-063, TC-064, TC-079, TC-081 (part: harness and the shell screens).
 **Read.** ADR-005, ADR-014 v2.0, ADR-011 v1.2 (npm gates), design-system README + `tokens.json`, ui-spec §2, §3, §6, §7, §8, prototype (header, tab bar, layout).
 **Fixed decisions.**
@@ -70,7 +70,7 @@
 - Strings: `web/scripts/extract-strings` reads the prototype's AR/EN string table **and** the rows of ui-spec §6 into `web/src/shared/lib/i18n/{ar,en}.json` — never typed by hand. Language stored in `localStorage` (try/catch), default Arabic RTL; `dir` and `lang` on `<html>`.
 - Digits rule, dates DD/MM/YYYY and times in Asia/Riyadh, Arabic plurals via `Intl.PluralRules` (ui-spec §7, TC-064).
 - **Routes (fixed here):** `/login` (SCR-01), `/` dashboard (SCR-02), `/map` (SCR-03), `/assets` (SCR-04), `/assets/new` and `/assets/:id/edit` (SCR-06, with SCR-08 inside), `/assets/:id` (SCR-05; SCR-07 is its dialog), `/categories` (SCR-09), `/users` (SCR-10; SCR-11 is its dialog), `/403`, and a catch-all 404. OpenAPI client generated from the API's OpenAPI document (`openapi-typescript`), regenerated after every API merge.
-- ESLint: feature-boundary rule, "no raw colours outside tokens", `react/no-danger` = error. Playwright with `@axe-core/playwright`; visual baseline screenshots of the approved prototype screens (1366 and 390 px, AR/EN) under `web/src/test/visual/baseline/`.
+- ESLint: feature-boundary rule, "no raw colours outside tokens", `react/no-danger` = error. Playwright with `@axe-core/playwright`; visual baseline screenshots of the G2 prototype (v1.4.4) screens (1366 and 390 px, AR/EN) under `web/src/test/visual/baseline/`.
 - **E2E environment (fixed here):** in CI, `docker compose -f compose.yaml -f compose.e2e.yaml up -d` starts `app`, `db` and `tiles` — a stub (nginx) that answers every tile path with one blank 256-px PNG; `Map__TileUrl` points to it; Playwright runs on the runner against `https://localhost:8443` with the mkcert CA trusted. Never the real OSM servers (ADR-006).
 - npm gates of ADR-011 v1.2: `npm audit --audit-level=high`; `license-checker --production` against the allow-list, full list into `THIRD-PARTY-LICENSES.md`; Dependabot for npm.
 **Parts.**

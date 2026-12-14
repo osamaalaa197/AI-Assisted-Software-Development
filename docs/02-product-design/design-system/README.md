@@ -11,7 +11,7 @@ The UI spec describes the **screens**; this folder is the **reusable system** th
 | **Tokens** | Colours (light baseline), type, spacing, radius, elevation, motion, tap target | [`tokens.json`](tokens.json) — generated from the prototype's CSS variables |
 | **Components** | Reusable building blocks with defined states and rules | §2 below → `web/src/shared/ui/` in code |
 | **Patterns** | Agreed ways to combine components for a recurring task | §3 below |
-| **Screens** | The 11 approved screens | [screen-specs.md](../screen-specs.md), [ui-spec.md](../ui-spec.md), prototype |
+| **Screens** | The 11 screens of the G2 prototype | [screen-specs.md](../screen-specs.md), [ui-spec.md](../ui-spec.md), prototype |
 
 ## 2. Component catalogue (baseline only)
 | Component | Purpose | States | Rules | Prototype reference |
@@ -52,13 +52,13 @@ The UI spec describes the **screens**; this folder is the **reusable system** th
 ## 4. How the AI is kept to this system during implementation
 1. **Instruction:** the phase-04 skill says: compose screens only from `shared/ui` components and tokens; do not invent colours, sizes or new components; follow the screen spec and prototype.
 2. **Automatic checks (CI):** ESLint blocks raw colour values outside `shared/tokens` and imports across features (ADR-014, T-03).
-3. **Visual check:** TC-081 compares each implemented screen with the approved prototype screen (AR/EN, 1366/390 px); differences above the threshold must be fixed or accepted with a reason.
+3. **Visual check:** TC-081 compares each implemented screen with the G2 prototype (v1.4.4) screen (AR/EN, 1366/390 px); differences above the threshold must be fixed or accepted with a reason.
 4. **Review:** the PR template asks for both; automated accessibility checks (axe) run in every E2E; review-05 (Arabic UX) runs once on the complete UI (WORKFLOW).
 
 ## 5. Adding a component or a feature
 - A feature that only **combines** existing components: no design change needed; screen spec + prototype screen (if new) are reviewed with the feature.
 - A **new component or variant built only from existing tokens and patterns** (no new colour, size, interaction pattern or behaviour): **no separate human approval** (BO feedback 3 §2). It is added to `shared/ui` with its test; CI checks tokens, lint and accessibility, and the PR review checks it against this README.
-- A **substantial change** — a new token, a new interaction pattern, or anything that changes an approved screen's look or behaviour: design-system change request (issue labelled `design-system`) → approved by the design approver → then used.
+- A **substantial change** — a new token, a new interaction pattern, or anything that changes a G2 screen's look or behaviour: design-system change request (issue labelled `design-system`) → approved by the design approver → then used.
 - A **token** change: only through this folder (regenerate `tokens.json`), contrast re-checked (≥ 4.5:1 text, ≥ 3:1 components).
 
 ## 6. How design quality is judged

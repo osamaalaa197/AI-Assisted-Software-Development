@@ -1,7 +1,7 @@
 # User Flows
 | Version | Date | Status |
 |---|---|---|
-| 1.0 | 2026-12-11 | Approved at G2 (D-16); content unchanged since approval; version header added 2026-12-12 |
+| 1.0 | 2026-12-11 | Recorded at G2 on 2026-12-11 (D-16, not relied on — D-37; G2 approval requested); content unchanged since approval; version header added 2026-12-12 |
 One flow per Must feature that involves more than a single screen. Alternate and error paths included.
 
 ## UF-01 Sign in (FEAT-01)

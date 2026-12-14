@@ -17,7 +17,7 @@ You (the AI agent) build each task end to end; the AI Lead directs and reviews a
 - Validate all input on the server. Never trust the client.
 - No secrets in code; use `.env` with `.env.example`.
 - Keep functions small and names from the glossary.
-- **UI only from the design system** (`docs/02-product-design/design-system/`, `web/src/shared/ui`), screens converted from the prototype screen named in the issue. A new component built only from existing tokens and patterns needs **no** separate approval; a new token, a new interaction pattern or a change to an approved screen needs a design-system change request (design-system README §5, QR-11).
+- **UI only from the design system** (`docs/02-product-design/design-system/`, `web/src/shared/ui`), screens converted from the prototype screen named in the issue. A new component built only from existing tokens and patterns needs **no** separate approval; a new token, a new interaction pattern or a change to a G2 screen needs a design-system change request (design-system README §5, QR-11).
 - Name every automated test with its TC id (`TC038_…`) so results reach the report (LIFECYCLE §5).
 - Statuses, Definition of Done, bugs and reopening follow `docs/00-methodology/LIFECYCLE.md`.
 
@@ -31,7 +31,7 @@ You (the AI agent) build each task end to end; the AI Lead directs and reviews a
 
 ## Definition of Done
 - [ ] Every TC listed for the task **passes** in CI (failed or not run = not done, QR-14); axe accessibility check clean in the E2E
-- [ ] Screens converted from the approved prototype screen named in the issue (ADR-014 v2.0); design-system rule as above
+- [ ] Screens converted from the G2 prototype screen (v1.4.4) named in the issue (ADR-014 v2.0); design-system rule as above
 - [ ] Acceptance criteria covered by passing tests
 - [ ] Lint clean, no TODOs left without an issue
 - [ ] README/run guide updated if setup changed

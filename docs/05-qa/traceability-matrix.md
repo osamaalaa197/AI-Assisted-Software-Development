@@ -25,4 +25,4 @@
 - US-01…US-15: 15/15 mapped to a FEAT; 15/15 have test cases.
 - TC-001…TC-085: 85 test cases; 82/85 closed by a required task; the rest (TC-035, TC-037, TC-062) are optional-enhancement tests (plan §6.1). A TC is listed under the feature whose section holds it in test-cases.md **and** under every feature whose FRs it verifies (so TC-018/019, written for user management but verifying FR-08, also appear under FEAT-01); TCs in the non-functional section sit under FEAT-00.
 - Tasks: 18, 277 min of AI Lead time; tasks without a parent feature: 0.
-- CR-01…CR-05: **not in this matrix** (pending BO decision → treated as deferred, see [change-requests.md](../decisions/change-requests.md)).
+- CR-01…CR-05: **not in this matrix** (future roadmap — BO 2026-12-14, D-37; see [change-requests.md](../decisions/change-requests.md)).

@@ -62,7 +62,7 @@ The rule is **LIFECYCLE §2** (one completion rule for task, feature, QA and rel
 2. Every business rule `R-nn` that touches its FRs has a passing **negative** test (the rule refused what it must refuse).
 3. Every required FR of the feature has a passing test; FRs marked *optional enhancement* (`OE-nn`) do not count.
 4. No open Critical or Major bug is linked to the feature (severities as in the bug template; a bug closes only after its original re-test and the affected regression pass).
-5. The screens match the approved design (visual check against the prototype, see design system rules).
+5. The screens match the G2 design (visual check against the prototype, see design system rules).
 
 `python3 scripts/trace/check-coverage.py` proves points 1–3 *on paper* (every item has a test); test **results** prove them in practice (Phase 05).
 

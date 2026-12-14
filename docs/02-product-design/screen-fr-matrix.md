@@ -1,7 +1,7 @@
 # Screen ↔ Feature ↔ Requirement Matrix
 | Version | Date | Status |
 |---|---|---|
-| 1.0.1 | 2026-12-12 | 1.0 approved at G2 (D-16). **1.0.1 pending acceptance** — adds FR-03 to SCR-01 (editorial, D-23) |
+| 1.0.1 | 2026-12-12 | 1.0 recorded at G2 (D-16, not relied on — D-37; G2 approval requested). **1.0.1 pending acceptance** — adds FR-03 to SCR-01 (editorial, D-23) |
 
 | SCR | Screen | Roles | FEAT | FRs | Stories |
 |---|---|---|---|---|---|

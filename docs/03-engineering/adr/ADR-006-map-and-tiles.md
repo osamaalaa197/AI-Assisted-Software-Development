@@ -1,5 +1,5 @@
 # ADR-006 — Map library, tiles and clustering
-**Status:** Proposed for G3 · **v2.1 (2026-12-13)**: tile source for the trial decided by the AI Lead (Q75 answered: our responsibility, nothing paid without approval, enterprise production out of scope); map payload size marked as expected until measured · v2.0 (2026-12-12): ArcGIS compared, map library vs GIS platform explained, tile costs and terms sourced (BO feedback 4.4) · **Evidence:** [technology research §2](../research/2026-12-12-technology-research.md) · **Drivers:** FR-21, FR-23–FR-25, NFR-04, NFR-08, Q20, Q22, Q25 · **Date:** 2026-12-11
+**Status:** Proposed for G3 · **v2.2 (2026-12-14)**: CSP details fixed for the build (D-39) · **v2.1 (2026-12-13)**: tile source for the trial decided by the AI Lead (Q75 answered: our responsibility, nothing paid without approval, enterprise production out of scope); map payload size marked as expected until measured · v2.0 (2026-12-12): ArcGIS compared, map library vs GIS platform explained, tile costs and terms sourced (BO feedback 4.4) · **Evidence:** [technology research §2](../research/2026-12-12-technology-research.md) · **Drivers:** FR-21, FR-23–FR-25, NFR-04, NFR-08, Q20, Q22, Q25 · **Date:** 2026-12-11
 
 ## Context
 The map is the core of the product (FR-21–FR-25). Tiles must be free with good Saudi coverage (Q20, Q71); ~10,000 points must stay fast (NFR-03, NFR-04); clustering is left to the engineering choice (Q25).
@@ -7,7 +7,7 @@ The map is the core of the product (FR-21–FR-25). Tiles must be free with good
 ## Options — map library
 | Option | For | Against |
 |---|---|---|
-| **A. Leaflet + leaflet.markercluster** | Proven in the approved prototype; light; clusters 10,000 points in the browser with chunked loading | Raster tiles only (fine here) |
+| **A. Leaflet + leaflet.markercluster** | Proven in the G2 prototype (v1.4.4); light; clusters 10,000 points in the browser with chunked loading | Raster tiles only (fine here) |
 | B. MapLibre GL | Vector tiles, smooth zoom | Heavier; style authoring; more than we need |
 | C. Google Maps / Mapbox | Polished | Paid beyond free tiers, API keys, terms — conflicts with Q71 |
 | D. ArcGIS Maps SDK for JavaScript | Rich 2D/3D, analysis widgets, direct use of Esri layers; strong if the company runs ArcGIS Online/Enterprise | Proprietary terms; needs an ArcGIS Location Platform account + API key; basemaps free up to 2 M tiles/month then $0.15 per 1,000; larger bundle; capabilities GeoAssets does not need (Q19: no GIS integration required) |

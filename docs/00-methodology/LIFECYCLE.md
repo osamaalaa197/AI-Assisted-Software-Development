@@ -15,7 +15,7 @@ Project-independent rules; GeoAssets specifics are only the IDs used in examples
 ## 1. Statuses
 | Item | Statuses (GitHub Project field "Stage") | Who moves it | Rule |
 |---|---|---|---|
-| **Task** `T-nn` | Backlog → **Design** → In progress → In review → **Done**; or **Blocked** (with a "blocked by #n" comment) | AI Lead | Design = the technical-design section of the issue is filled; In review = PR open; Done = PR merged **and** DoD met |
+| **Task** `T-nn` | Backlog → **Design** → In progress → In review → **Done**; or **Blocked** (with a "blocked by #n" comment) | AI Lead | Design = the task's section in task-specs.md (written before G3) is read and any open question answered; In review = PR open; Done = PR merged **and** DoD met |
 | **Feature** `FEAT-nn` | Not started → In progress → **Ready for acceptance** → **Accepted**; or **Reopened** | AI Lead; *Accepted* by the approver of the release (BO, or AI Lead where delegated) | Computed rule below; a feature is never "Accepted" by the author alone |
 | **Bug** `BUG-nn` | New → Confirmed → In progress → Fixed (PR merged) → **Verified** (original problem re-tested and affected regression passed) → Closed; or Rejected (with reason) | AI Lead; Verified by whoever re-runs the TCs | §2: original re-test **and** affected regression must pass on the same build |
 
@@ -37,7 +37,7 @@ A **required test** is any TC linked to a requirement or acceptance criterion th
 | **Bug** | Closed only when **(1)** the TC that reproduces the original problem passes and **(2)** the regression TCs of the affected feature(s) pass, on the same build (recorded in the results file) |
 
 ## 2a. Definition of Done (details)
-**Task Done** when all hold: technical design written before the first commit · code merged through a PR · every TC listed for the task **passes in CI** (or, for a manual TC, has a recorded Pass with evidence) · architecture test and lint pass · review done as the risk rule requires (plan §8) · task log row written (TIME-LOG §Build) · matrix regenerated.
+**Task Done** when all hold: task spec (task-specs.md, written before G3) followed, questions answered in the issue · code merged through a PR · every TC listed for the task **passes in CI** (or, for a manual TC, has a recorded Pass with evidence) · architecture test and lint pass · review done as the risk rule requires (plan §8) · task log row written (TIME-LOG §Build) · matrix regenerated.
 
 **Feature Ready for acceptance** when all hold: every task of the feature is Done · every **required** TC of the feature has result **Pass** on the release build in the results file (checked by `test-report.py`; optional `OE` tests do not count) · no open **Critical/Major** bug linked to the feature (checked by hand in GitHub) · visual conformance (TC-081) has no unaccepted difference on its screens.
 
