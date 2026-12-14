@@ -17,19 +17,19 @@ step(){ printf '\n== %s\n' "$*"; }
 git rev-parse --verify "$BRANCH" >/dev/null || { echo "Branch $BRANCH not found. Run: git fetch geoassets-d36.bundle main:$BRANCH"; exit 1; }
 
 step "1. Project board '$TITLE' with a Stage field ($STAGES)"
-PNUM="$(gh project list --owner "$OWNER" --format json --jq ".projects[] | select(.title==\"$TITLE\") | .number" | head -n1)"
-if [ -z "$PNUM" ]; then PNUM="$(gh project create --owner "$OWNER" --title "$TITLE" --format json --jq .number)"; echo "  created project #$PNUM"; else echo "  project #$PNUM exists"; fi
-gh project link "$PNUM" --owner "$OWNER" --repo "$REPO" >/dev/null 2>&1 || true
-if ! gh project field-list "$PNUM" --owner "$OWNER" --format json --jq '.fields[].name' | grep -qx Stage; then
-  gh project field-create "$PNUM" --owner "$OWNER" --name Stage --data-type SINGLE_SELECT --single-select-options "$STAGES" >/dev/null
+PNUM="$(gh project list --owner "@me" --format json --jq ".projects[] | select(.title==\"$TITLE\") | .number" | head -n1)"
+if [ -z "$PNUM" ]; then PNUM="$(gh project create --owner "@me" --title "$TITLE" --format json --jq .number)"; echo "  created project #$PNUM"; else echo "  project #$PNUM exists"; fi
+gh project link "$PNUM" --owner "@me" --repo "$REPO" >/dev/null 2>&1 || true
+if ! gh project field-list "$PNUM" --owner "@me" --format json --jq '.fields[].name' | grep -qx Stage; then
+  gh project field-create "$PNUM" --owner "@me" --name Stage --data-type SINGLE_SELECT --single-select-options "$STAGES" >/dev/null
 fi
-PID="$(gh project view "$PNUM" --owner "$OWNER" --format json --jq .id)"
-FID="$(gh project field-list "$PNUM" --owner "$OWNER" --format json --jq '.fields[] | select(.name=="Stage") | .id')"
-OPTS="$(gh project field-list "$PNUM" --owner "$OWNER" --format json --jq '.fields[] | select(.name=="Stage") | .options[] | "\(.name)=\(.id)"')"
+PID="$(gh project view "$PNUM" --owner "@me" --format json --jq .id)"
+FID="$(gh project field-list "$PNUM" --owner "@me" --format json --jq '.fields[] | select(.name=="Stage") | .id')"
+OPTS="$(gh project field-list "$PNUM" --owner "@me" --format json --jq '.fields[] | select(.name=="Stage") | .options[] | "\(.name)=\(.id)"')"
 opt(){ grep "^$1=" <<<"$OPTS" | head -n1 | cut -d= -f2; }   # no jq needed (Git Bash on Windows)
-add(){ gh project item-add "$PNUM" --owner "$OWNER" --url "$1" --format json --jq .id; }
+add(){ gh project item-add "$PNUM" --owner "@me" --url "$1" --format json --jq .id; }
 stage(){ gh project item-edit --project-id "$PID" --id "$1" --field-id "$FID" --single-select-option-id "$(opt "$2")" >/dev/null; echo "  stage → $2"; }
-for url in $(gh issue list -R "$REPO" --state open --limit 200 --json url --jq '.[].url'); do stage "$(add "$url")" Backlog >/dev/null; done
+for url in $(gh issue list -R "$REPO" --state open --limit 200 --json url --jq '.[].url'); do id="$(add "$url" || true)"; if [ -n "$id" ]; then stage "$id" Backlog >/dev/null || true; else echo "  skipped (network): $url"; fi; done
 echo "  open issues added in Backlog: https://github.com/users/$OWNER/projects/$PNUM"
 
 step "2. Task issue for this change"

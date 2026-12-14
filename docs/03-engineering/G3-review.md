@@ -1,5 +1,5 @@
 # GeoAssets — طلب اعتماد المرحلة الهندسية (Gate G3)
-**إلى:** مالك المنتج · **من:** Osama Alaa · **الإصدار:** 5.3 · **التاريخ:** 13/12/2026
+**إلى:** مالك المنتج · **من:** Osama Alaa · **الإصدار:** 5.4 · **التاريخ:** 13/12/2026
 **المرجع:** الخطة التنفيذية [v5.1](implementation-plan.md) (القرارات D-34 وD-35 وD-36) بعد ملاحظاتكم الثالثة. كل رقم هنا منقول من الخطة وملفات الاختبار المولَّدة؛ لو اختلف رقم عن المصدر فالمصدر هو الصحيح. النسخ السابقة (v1.0 حتى v4.0) **مُلغاة**، وتطور الرقم مشروح في [الخطة §0](implementation-plan.md#0-how-the-estimates-were-built-read-first).
 
 ## 1. النطاق
@@ -58,7 +58,15 @@
 
 ## 6. GitHub وإدارة العمل
 - كل ميزة ومهمة Issue مولَّد من الخطة، وCI يفشل لو اختلفت الـ Issues عن الخطة (`check-backlog-sync.py`).
-- **دورة عمل فعلية (مخطط لها، تُنفَّذ قبل الإرسال بـ `run-cycle.sh`)** على هذا التغيير نفسه: لوحة مشروع بمراحل (Backlog → Design → In progress → In review → Done / Blocked) ← Issue ← Branch ← PR ← CI ← دمج وإغلاق تلقائي ← CI يكتشف أن الـ Issues قديمة ← Bug ← إصلاح ← إعادة اختبار ← إغلاق بدليل. الروابط تُضاف هنا وفي القرار D-36 بعد التشغيل؛ لا يُرسل الطلب قبلها.
+- **دورة عمل فعلية — نُفّذت على هذا التغيير نفسه (13–14/12):**
+
+| الخطوة | الدليل |
+|---|---|
+| لوحة المشروع بحقل Stage (Backlog → Design → In progress → In review → Done / Blocked) | [GeoAssets delivery](https://github.com/users/osamaalaa197/projects/2) |
+| Issue المهمة | [DOC-01 #51](https://github.com/osamaalaa197/AI-Assisted-Software-Development/issues/51) — أُغلق تلقائيًا بالدمج |
+| Branch ← PR ← CI أخضر ← دمج | [PR #52](https://github.com/osamaalaa197/AI-Assisted-Software-Development/pull/52) |
+| CI على main اكتشف أن الـ Issues لا تطابق الخطة | [تشغيل backlog-sync الفاشل](https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/49154790948) |
+| Bug مربوط بالميزة والمهمة والفحص، ثم إصلاح وإعادة اختبار وإغلاق بالدليل | [BUG-01 #53](https://github.com/osamaalaa197/AI-Assisted-Software-Development/issues/53) |
 
 ## 7. المطلوب منكم (كتابيًا)
 | البند | قراركم |
