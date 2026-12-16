@@ -7,9 +7,11 @@ namespace GeoAssets.Tests.Integration;
 /// origin from Map__TileUrl, nosniff, Referrer-Policy, HSTS on hosts other than localhost.
 /// Cookie flags and photo headers are checked by the tasks that add them.
 /// </summary>
-public class SecurityHeadersTests
+/// The app migrates and seeds before serving (task-specs T-02 Q2), so these run on the PostGIS fixture.
+[Collection(PostGisCollection.Name)]
+public class SecurityHeadersTests(PostGisFixture db)
 {
-    // No database needed: headers are set on every response, including 503 and 404.
+    // Settings are checked before the database is reached, so a refused start needs no database.
     private const string NoDatabase = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=2";
 
     [Fact]
@@ -83,10 +85,10 @@ public class SecurityHeadersTests
         Assert.Contains("Map__TileUrl", error.Message);
     }
 
-    private static async Task<HttpResponseMessage> GetAsync(
+    private async Task<HttpResponseMessage> GetAsync(
         string baseAddress, string path, IReadOnlyDictionary<string, string?>? settings = null)
     {
-        using var factory = new ApiFactory(NoDatabase, settings: settings);
+        using var factory = new ApiFactory(db.ConnectionString, settings: settings);
         using var client = factory.CreateClient(new() { BaseAddress = new Uri(baseAddress) });
         return await client.GetAsync(path);
     }

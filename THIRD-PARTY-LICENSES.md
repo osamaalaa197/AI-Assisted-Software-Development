@@ -3,15 +3,43 @@
 
 Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MIT, PostgreSQL (ODbL for data). A paid licence is refused in any scope without BO approval (Q71).
 
-## Runtime NuGet packages (in the image, gated) — 4
+## Runtime NuGet packages (in the image, gated) — 32
 | Package | Version | Licence | Project |
 |---|---|---|---|
-| Microsoft.Extensions.DependencyInjection.Abstractions | 11.0.0 | MIT | https://dot.net/ |
-| Microsoft.Extensions.Logging.Abstractions | 11.0.0 | MIT | https://dot.net/ |
-| Npgsql | 11.0.0 | PostgreSQL | https://github.com/npgsql/npgsql |
-| System.Diagnostics.DiagnosticSource | 11.0.0 | MIT | https://dot.net/ |
+| EFCore.NamingConventions | 10.0.1 | Apache-2.0 |  |
+| Humanizer.Core | 2.14.1 | MIT | https://github.com/Humanizr/Humanizer |
+| Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.16 | MIT | https://asp.net/ |
+| Microsoft.Build.Framework | 18.0.2 | MIT | http://go.microsoft.com/fwlink/?LinkId=624683 |
+| Microsoft.CodeAnalysis.Analyzers | 3.11.0 | MIT | https://github.com/dotnet/roslyn-analyzers |
+| Microsoft.CodeAnalysis.Common | 5.0.0 | MIT | https://github.com/dotnet/roslyn |
+| Microsoft.CodeAnalysis.CSharp | 5.0.0 | MIT | https://github.com/dotnet/roslyn |
+| Microsoft.CodeAnalysis.CSharp.Workspaces | 5.0.0 | MIT | https://github.com/dotnet/roslyn |
+| Microsoft.CodeAnalysis.Workspaces.Common | 5.0.0 | MIT | https://github.com/dotnet/roslyn |
+| Microsoft.CodeAnalysis.Workspaces.MSBuild | 5.0.0 | MIT | https://github.com/dotnet/roslyn |
+| Microsoft.EntityFrameworkCore | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
+| Microsoft.EntityFrameworkCore.Abstractions | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
+| Microsoft.EntityFrameworkCore.Analyzers | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
+| Microsoft.EntityFrameworkCore.Design | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
+| Microsoft.EntityFrameworkCore.Relational | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
+| Microsoft.Extensions.DependencyModel | 10.0.16 | MIT | https://dot.net/ |
+| Microsoft.VisualStudio.SolutionPersistence | 1.0.52 | MIT | https://github.com/microsoft/vs-solutionpersistence |
+| Mono.TextTemplating | 3.0.0 | MIT | https://github.com/mono/t4 |
+| NetTopologySuite | 2.6.0 | BSD-3-Clause |  |
+| NetTopologySuite.IO.PostGis | 2.1.0 | BSD-3-Clause |  |
+| Newtonsoft.Json | 13.0.4 | MIT | https://www.newtonsoft.com/json |
+| Npgsql | 10.0.4 | PostgreSQL | https://github.com/npgsql/npgsql |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | PostgreSQL | https://github.com/npgsql/efcore.pg |
+| Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite | 10.0.4 | PostgreSQL | https://github.com/npgsql/efcore.pg |
+| Npgsql.NetTopologySuite | 10.0.4 | PostgreSQL | https://github.com/npgsql/npgsql |
+| System.CodeDom | 6.0.0 | MIT | https://dot.net/ |
+| System.Composition | 9.0.0 | MIT | https://dot.net/ |
+| System.Composition.AttributedModel | 9.0.0 | MIT | https://dot.net/ |
+| System.Composition.Convention | 9.0.0 | MIT | https://dot.net/ |
+| System.Composition.Hosting | 9.0.0 | MIT | https://dot.net/ |
+| System.Composition.Runtime | 9.0.0 | MIT | https://dot.net/ |
+| System.Composition.TypedParts | 9.0.0 | MIT | https://dot.net/ |
 
-## Development-only NuGet packages (tests and build, not in the image, not gated) — 57
+## Development-only NuGet packages (tests and build, not in the image, not gated) — 66
 | Package | Version | Licence | Project |
 |---|---|---|---|
 | BouncyCastle.Cryptography | 2.7.0 | MIT | https://www.bouncycastle.org/stable/nuget/csharp/website |
@@ -23,9 +51,15 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | Docker.DotNet.Enhanced.NPipe | 4.3.3 | MIT |  |
 | Docker.DotNet.Enhanced.Unix | 4.3.3 | MIT |  |
 | Docker.DotNet.Enhanced.X509 | 4.3.3 | MIT |  |
+| Microsoft.AspNetCore.Cryptography.Internal | 10.0.16 | MIT | https://asp.net/ |
+| Microsoft.AspNetCore.DataProtection | 10.0.16 | MIT | https://asp.net/ |
+| Microsoft.AspNetCore.DataProtection.Abstractions | 10.0.16 | MIT | https://asp.net/ |
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.16 | MIT | https://asp.net/ |
 | Microsoft.AspNetCore.TestHost | 10.0.16 | MIT | https://asp.net/ |
 | Microsoft.CodeCoverage | 17.14.1 | MIT | https://github.com/microsoft/vstest |
+| Microsoft.EntityFrameworkCore.Relational | 10.0.15 | MIT | https://docs.microsoft.com/ef/core/ |
+| Microsoft.Extensions.Caching.Abstractions | 10.0.16 | MIT | https://dot.net/ |
+| Microsoft.Extensions.Caching.Memory | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Configuration | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Configuration.Abstractions | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Configuration.Binder | 10.0.16 | MIT | https://dot.net/ |
@@ -35,7 +69,7 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | Microsoft.Extensions.Configuration.Json | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Configuration.UserSecrets | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.DependencyInjection | 10.0.16 | MIT | https://dot.net/ |
-| Microsoft.Extensions.DependencyModel | 10.0.16 | MIT | https://dot.net/ |
+| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Diagnostics | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Diagnostics.Abstractions | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.FileProviders.Abstractions | 10.0.16 | MIT | https://dot.net/ |
@@ -44,6 +78,7 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | Microsoft.Extensions.Hosting | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Hosting.Abstractions | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Logging | 10.0.16 | MIT | https://dot.net/ |
+| Microsoft.Extensions.Logging.Abstractions | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Logging.Configuration | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Logging.Console | 10.0.16 | MIT | https://dot.net/ |
 | Microsoft.Extensions.Logging.Debug | 10.0.16 | MIT | https://dot.net/ |
@@ -61,6 +96,8 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | SharpZipLib | 1.4.2 | MIT | https://github.com/icsharpcode/SharpZipLib |
 | SSH.NET | 2026.0.0 | MIT |  |
 | System.Diagnostics.EventLog | 10.0.16 | MIT | https://dot.net/ |
+| System.Security.Cryptography.Pkcs | 10.0.16 | MIT | https://dot.net/ |
+| System.Security.Cryptography.Xml | 10.0.16 | MIT | https://dot.net/ |
 | Testcontainers | 4.17.0 | MIT | https://dotnet.testcontainers.org/ |
 | Testcontainers.PostgreSql | 4.17.0 | MIT | https://dotnet.testcontainers.org/ |
 | xunit | 2.9.3 | Apache-2.0 |  |
