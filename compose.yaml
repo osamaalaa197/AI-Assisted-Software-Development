@@ -35,6 +35,7 @@ services:
       Map__TileUrl: ${Map__TileUrl:?set Map__TileUrl in .env}
       GEOASSETS_ADMIN_USERNAME: ${GEOASSETS_ADMIN_USERNAME:-}
       GEOASSETS_ADMIN_PASSWORD: ${GEOASSETS_ADMIN_PASSWORD:-}
+      ForwardedHeaders__KnownProxies: ${ForwardedHeaders__KnownProxies:-}
       Kestrel__Certificates__Default__Path: ${Kestrel__Certificates__Default__Path:?run bash scripts/dev/setup}
       Kestrel__Certificates__Default__KeyPath: ${Kestrel__Certificates__Default__KeyPath:?run bash scripts/dev/setup}
       DataProtection__CertificatePath: ${DataProtection__CertificatePath:?run bash scripts/dev/setup}

@@ -41,6 +41,7 @@ public static class AuthSetup
             .AddSignInManager();
         services.AddSingleton<ILookupNormalizer, IdentityLookupNormalizer>();
         services.AddSingleton<DummyPasswordHash>();
+        services.AddScoped<LoginThrottle>();
         SessionTicketStore.Register(services);
 
         services.AddAuthentication(IdentityConstants.ApplicationScheme)

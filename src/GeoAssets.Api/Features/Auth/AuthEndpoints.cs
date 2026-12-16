@@ -20,7 +20,9 @@ public static class AuthEndpoints
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var auth = app.MapGroup("/api/auth");
-        auth.MapPost("/login", LoginAsync).AllowAnonymous();
+        auth.MapGet("/antiforgery", Antiforgery).AllowAnonymous();
+        auth.MapPost("/login", LoginAsync).AllowAnonymous().DisableAntiforgery()
+            .RequireRateLimiting(Infrastructure.RequestProtection.LoginRateLimit);
         auth.MapPost("/logout", LogoutAsync);
         auth.MapGet("/me", MeAsync);
         return app;
@@ -40,26 +42,58 @@ public static class AuthEndpoints
         SignInManager<User> signIn,
         IPasswordHasher<User> hasher,
         DummyPasswordHash dummy,
+        LoginThrottle throttle,
         ILoggerFactory loggers)
     {
         var log = loggers.CreateLogger(SecurityLog.Category);
+        var cancel = context.RequestAborted;
+        if (!LoginOrigin.IsSameOrigin(context.Request))
+        {
+            SecurityLog.AccessDenied(log, null, context.Request.Method, context.Request.Path, StatusCodes.Status403Forbidden);
+            return Problems.Forbidden;
+        }
+
         var clientIp = ClientAddress.Of(context);
         var request = await ReadLoginAsync(context);
         var username = request.Username ?? "";
         var password = request.Password ?? "";
+        var counted = !string.IsNullOrWhiteSpace(username);
+
+        if (counted && await throttle.BlockedForAsync(username, clientIp, cancel) is { } wait)
+        {
+            SecurityLog.SignInFailed(log, SecurityLog.Reasons.Throttled, clientIp);
+            return new TooManyAttemptsResult(wait);
+        }
 
         var user = await FindActiveUserAsync(users, username);
         var verified = password.Length <= MaxPasswordLength && Verify(hasher, dummy, user, password);
 
         if (!verified || user is null)
         {
+            if (counted) await throttle.RecordFailureAsync(username, clientIp, cancel);
             SecurityLog.SignInFailed(log, SecurityLog.Reasons.InvalidCredentials, clientIp);
             return Problems.InvalidCredentials;
         }
 
+        await throttle.ClearAsync(username, clientIp, cancel);
         await signIn.SignInAsync(user, isPersistent: false);
+        // Antiforgery tokens are bound to the identity: issue a fresh one for the signed-in user (ADR-007 RV-SEC-03).
+        context.User = await signIn.CreateUserPrincipalAsync(user);
+        Infrastructure.RequestProtection.IssueXsrfToken(context);
         SecurityLog.SignInSucceeded(log, user.Id);
         return Results.NoContent();
+    }
+
+    /// <summary>Issues the <c>XSRF-TOKEN</c> cookie for the current (possibly anonymous) user.</summary>
+    private static IResult Antiforgery(HttpContext context)
+    {
+        Infrastructure.RequestProtection.IssueXsrfToken(context);
+        return Results.NoContent();
+    }
+
+    private sealed class TooManyAttemptsResult(TimeSpan wait) : IResult
+    {
+        public Task ExecuteAsync(HttpContext httpContext) => Infrastructure.RequestProtection.TooManyAttemptsAsync(httpContext, wait);
     }
 
     private static async Task<User?> FindActiveUserAsync(UserManager<User> users, string username)
@@ -117,6 +151,9 @@ public static class AuthEndpoints
     {
         public static readonly IResult InvalidCredentials =
             Infrastructure.Problems.Result(StatusCodes.Status400BadRequest, ErrorCodes.InvalidCredentials);
+
+        public static readonly IResult Forbidden =
+            Infrastructure.Problems.Result(StatusCodes.Status403Forbidden, ErrorCodes.Forbidden);
 
         public static readonly IResult Unauthenticated =
             Infrastructure.Problems.Result(StatusCodes.Status401Unauthorized, ErrorCodes.Unauthenticated);
