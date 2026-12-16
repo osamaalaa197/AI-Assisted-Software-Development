@@ -1,4 +1,5 @@
 using GeoAssets.Api.Data;
+using GeoAssets.Api.Features.Auth;
 using GeoAssets.Api.Features.Health;
 using GeoAssets.Api.Infrastructure;
 
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     AppDbContext.Configure(options, services.GetRequiredService<IConfiguration>().GetConnectionString("Default")!));
 builder.AddGeoAssetsDataProtection();
+builder.AddGeoAssetsAuth();
 
 var app = builder.Build();
 
@@ -17,7 +19,10 @@ await DatabaseStartup.RunAsync(app.Services);
 var tileOrigin = SecurityHeaders.TileOrigin(app.Configuration["Map:TileUrl"])!;
 app.UseSecurityHeaders(SecurityHeaders.ContentSecurityPolicy(tileOrigin));
 app.UseHsts();
+app.UseProblemExceptionHandler();
+app.UseGeoAssetsAuth();
 
 app.MapHealthEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();

@@ -65,7 +65,8 @@ public class SecurityHeadersTests(PostGisFixture db)
     {
         var response = await GetAsync("https://geoassets.test", "/no-such-path");
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        // Deny by default (ADR-007 FallbackPolicy, T-04): an anonymous request to an unknown path is refused with 401.
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Contains("frame-ancestors 'none'", Header(response, "Content-Security-Policy"));
         Assert.Equal("nosniff", Header(response, "X-Content-Type-Options"));
         Assert.Equal("strict-origin-when-cross-origin", Header(response, "Referrer-Policy"));
