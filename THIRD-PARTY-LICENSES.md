@@ -3,12 +3,13 @@
 
 Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MIT, PostgreSQL (ODbL for data). A paid licence is refused in any scope without BO approval (Q71).
 
-## Runtime NuGet packages (in the image, gated) — 32
+## Runtime NuGet packages (in the image, gated) — 35
 | Package | Version | Licence | Project |
 |---|---|---|---|
 | EFCore.NamingConventions | 10.0.1 | Apache-2.0 |  |
 | Humanizer.Core | 2.14.1 | MIT | https://github.com/Humanizr/Humanizer |
 | Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.16 | MIT | https://asp.net/ |
+| Microsoft.AspNetCore.OpenApi | 10.0.16 | MIT | https://asp.net/ |
 | Microsoft.Build.Framework | 18.0.2 | MIT | http://go.microsoft.com/fwlink/?LinkId=624683 |
 | Microsoft.CodeAnalysis.Analyzers | 3.11.0 | MIT | https://github.com/dotnet/roslyn-analyzers |
 | Microsoft.CodeAnalysis.Common | 5.0.0 | MIT | https://github.com/dotnet/roslyn |
@@ -21,7 +22,9 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | Microsoft.EntityFrameworkCore.Analyzers | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
 | Microsoft.EntityFrameworkCore.Design | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
 | Microsoft.EntityFrameworkCore.Relational | 10.0.16 | MIT | https://docs.microsoft.com/ef/core/ |
+| Microsoft.Extensions.ApiDescription.Server | 10.0.16 | MIT | https://asp.net/ |
 | Microsoft.Extensions.DependencyModel | 10.0.16 | MIT | https://dot.net/ |
+| Microsoft.OpenApi | 2.13.0 | MIT | https://github.com/Microsoft/OpenAPI.NET |
 | Microsoft.VisualStudio.SolutionPersistence | 1.0.52 | MIT | https://github.com/microsoft/vs-solutionpersistence |
 | Mono.TextTemplating | 3.0.0 | MIT | https://github.com/mono/t4 |
 | NetTopologySuite | 2.6.0 | BSD-3-Clause |  |
