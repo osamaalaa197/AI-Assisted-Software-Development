@@ -1,0 +1,67 @@
+# GeoAssets — run: cp .env.example .env → bash scripts/dev/setup → docker compose up --build
+# App on https://localhost:8443 (HTTPS only). ADR-001, ADR-011, ADR-007 §Certificates.
+name: geoassets
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Reachable from this machine only, for developer mode (docker compose up db + dotnet watch).
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8443:8443"
+    # Only the variables the app needs are passed in (not the whole .env).
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Default: ${ConnectionStrings__Default:?set ConnectionStrings__Default in .env}
+      Map__TileUrl: ${Map__TileUrl:?set Map__TileUrl in .env}
+      GEOASSETS_ADMIN_USERNAME: ${GEOASSETS_ADMIN_USERNAME:-}
+      GEOASSETS_ADMIN_PASSWORD: ${GEOASSETS_ADMIN_PASSWORD:-}
+      Kestrel__Certificates__Default__Path: ${Kestrel__Certificates__Default__Path:?run bash scripts/dev/setup}
+      Kestrel__Certificates__Default__KeyPath: ${Kestrel__Certificates__Default__KeyPath:?run bash scripts/dev/setup}
+      DataProtection__CertificatePath: ${DataProtection__CertificatePath:?run bash scripts/dev/setup}
+      DataProtection__CertificatePassword: ${DataProtection__CertificatePassword:?run bash scripts/dev/setup}
+    volumes:
+      - photos:/data/photos
+      # create_host_path: false — a missing certificate is an error, never an empty folder.
+      - type: bind
+        source: ./certs/tls.pem
+        target: /app/certs/tls.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./certs/tls-key.pem
+        target: /app/certs/tls-key.pem
+        read_only: true
+        bind:
+          create_host_path: false
+    secrets:
+      - dataprotection_cert
+    restart: unless-stopped
+
+secrets:
+  dataprotection_cert:
+    file: ./certs/dataprotection.pfx
+
+volumes:
+  db-data:
+  photos:
