@@ -11,3 +11,10 @@ __pycache__/
 *.pem
 *.key
 certs/
+
+# .NET build output
+bin/
+obj/
+TestResults/
+*.user
+.vs/
