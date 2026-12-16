@@ -71,7 +71,8 @@ public class StartupTests(PostGisFixture db) : IDisposable
         {
             ["Kestrel:Certificates:Default:Path"] = File("tls.pem"),
             ["Kestrel:Certificates:Default:KeyPath"] = File("tls-key.pem"),
-            ["DataProtection:CertificatePath"] = File("dataprotection.pfx"),
+            ["DataProtection:CertificatePath"] = TestCertificate.WritePfx(_dir),
+            ["DataProtection:CertificatePassword"] = TestCertificate.Password,
         };
     }
 }
