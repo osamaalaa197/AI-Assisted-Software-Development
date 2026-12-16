@@ -23,6 +23,29 @@ public sealed class PostGisFixture : IAsyncLifetime
         return new NpgsqlConnectionStringBuilder(ConnectionString) { Database = name }.ConnectionString;
     }
 
+    /// <summary>The shared database after the app has started on it once (migrated and seeded).</summary>
+    public async Task<string> StartedAppDatabaseAsync()
+    {
+        await _started.WaitAsync();
+        try
+        {
+            if (!_appStarted)
+            {
+                using var factory = new ApiFactory(ConnectionString);
+                factory.CreateClient().Dispose();
+                _appStarted = true;
+            }
+        }
+        finally
+        {
+            _started.Release();
+        }
+        return ConnectionString;
+    }
+
+    private readonly SemaphoreSlim _started = new(1, 1);
+    private bool _appStarted;
+
     public Task InitializeAsync() => _container.StartAsync();
 
     public Task DisposeAsync() => _container.DisposeAsync().AsTask();

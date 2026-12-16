@@ -1,0 +1,10 @@
+{
+  "name": "OSM relation 307584 (admin_level 2), as published incl. maritime extent",
+  "source_version": "version 174, 2026-11-11T18:36:33Z",
+  "extracted_at": "2026-12-16T20:42:50Z",
+  "licence": "ODbL 1.0 — © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+  "files_sha256": {
+    "osm-307584.json": "177b990c93f9cf3785f386d3e06e32ee85208783d72a230057409a29628d3d20",
+    "ksa-boundary.geojson": "63dd4ab6bb45adbdbe7c2bc766219a328b62af86d37db335f374d58e62d0407a"
+  }
+}

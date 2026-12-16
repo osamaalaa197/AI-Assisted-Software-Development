@@ -19,4 +19,12 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" Version="10.0.4" />
   </ItemGroup>
 
+  <!-- Pinned boundary files, loaded by the LoadKsaBoundary migration (ADR-008 v3.1, task-specs T-02 Q5). -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/boundary/ksa-boundary.geojson" LogicalName="GeoAssets.Boundary.ksa-boundary.geojson" />
+    <EmbeddedResource Include="../../data/boundary/boundary-source.json" LogicalName="GeoAssets.Boundary.boundary-source.json" />
+    <EmbeddedResource Include="../../data/boundary/check-result.json" LogicalName="GeoAssets.Boundary.check-result.json"
+                      Condition="Exists('../../data/boundary/check-result.json')" />
+  </ItemGroup>
+
 </Project>
