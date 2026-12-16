@@ -36,6 +36,24 @@ jobs:
           name: test-results
           path: TestResults/
 
+  boundary-check:
+    name: Boundary source check (TC-085, ADR-008 v3.1) — re-run on the committed files, no download
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned tooling (hashes required)
+        run: python -m pip install --require-hashes -r scripts/data/requirements.txt
+      - name: Rebuild the boundary and compare with the committed file
+        run: |
+          python scripts/data/build-boundary.py
+          git diff --exit-code -- data/boundary/ksa-boundary.geojson data/boundary/boundary-source.json \
+            || { echo "::error::ksa-boundary.geojson or boundary-source.json does not match a rebuild from osm-307584.json"; exit 1; }
+      - name: Re-run the check (fails on FAIL or a stale check-result.json)
+        run: python scripts/data/check-boundary.py --verify
+
   supply-chain:
     name: Supply-chain gates (secrets, NuGet vulnerabilities, licences, image)
     runs-on: ubuntu-latest

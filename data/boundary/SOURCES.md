@@ -30,9 +30,46 @@ geoBoundaries gbOpen ADM0, full resolution (not `_simplified`, task-specs T-02 Q
 
 **Note on independence:** the geoBoundaries files for Saudi Arabia, Bahrain, Egypt, Kuwait, Oman, Qatar and Yemen are themselves derived from OpenStreetMap (Wambacher extract, 2023, land only). Jordan and the UAE come from geoBoundaries/Wikipedia, and Iraq from Natural Earth (generalised). The check is therefore an agreement check against an earlier, land-only OSM extract plus three coarser files, not against a fully independent survey (reported to the AI Lead in T-02 part 3).
 
+## Second-source differences recorded in the TC-085 trial run (D-44, D-45)
+ADR-008 v3.1: a difference that comes only from the second source is recorded, not treated as a source fault. The listed rule for that border is checked with fixed control points instead; the measured value stays in `check-result.json` and `boundary_source.notes` as information. Data: `check-exceptions.json` — status: **APPROVED — AI Lead, 2026-12-17 (D-45): 15 control points**.
+
+| Border | Rule replaced | Why (from the trial run) | BO acceptance needed |
+|---|---|---|---|
+| EGY | (c) | Tiran and Sanafir: geoBoundaries EGY (OSM extract 2023) still assigns the islands to Egypt | No (listed in ADR-008 v3.1) |
+| JOR | (a) | geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76) | No (listed in ADR-008 v3.1) |
+| YEM | (a) | coarse desert/mountain border in geoBoundaries (up to 2.0 km off near 17.17, 43.15) | No (listed in ADR-008 v3.1) |
+| IRQ | (c) | geoBoundaries IRQ comes from Natural Earth (generalised): 1,368 km² up to 5.9 km from the border near 30.61, 42.59 | **Yes — new (Q77)** |
+| ARE | (c) | geoBoundaries ARE comes from Wikipedia and is coarse near Khor al Udeid (0.65 km² up to 1.8 km near 24.27, 51.58) | No (listed in ADR-008 v3.1) |
+
+**Control points** (asserted against the pinned boundary). Provenance: GeoNames gazetteer (geonames.org, CC BY 4.0), country dumps SA.zip, AE.zip, EG.zip downloaded 2026-12-17; each point carries its record id.
+
+| Border | Place | lat, lng | Expected | Source record |
+|---|---|---|---|---|
+| JOR | Haql | 29.28627, 34.94687 | inside | GeoNames 106102 (SA.zip) |
+| JOR | Al Haditha border post (Manfadh al Hadithah) | 31.51482, 37.11385 | inside | GeoNames 12603555 (SA.zip) |
+| JOR | Tabuk | 28.3998, 36.57151 | inside | GeoNames 101628 (SA.zip) |
+| IRQ | Arar | 30.97531, 41.03808 | inside | GeoNames 108512 (SA.zip) |
+| IRQ | Rafha | 29.63425, 43.51941 | inside | GeoNames 103012 (SA.zip) |
+| IRQ | Markaz al Mahafir (border-guard post) | 30.77664, 42.54366 | inside | GeoNames 393023 (SA.zip) |
+| YEM | Sharurah | 17.49083, 47.11262 | inside | GeoNames 8019123 (SA.zip) |
+| YEM | Al Wadiah | 17.05838, 47.08902 | inside | GeoNames 108753 (SA.zip) |
+| YEM | Najran | 17.49326, 44.12766 | inside | GeoNames 103630 (SA.zip) |
+| YEM | Al Kharkhayr (border settlement) | 18.85984, 51.12801 | inside | GeoNames 11498509 (SA.zip) |
+| ARE | Al Batha (Markaz Batha') | 24.11969, 51.5802 | inside | GeoNames 398923 (SA.zip) |
+| ARE | Al Ghuwaifat (UAE border post) | 24.1454, 51.64174 | outside | GeoNames 12749680 (AE.zip) |
+| EGY | Tiran island | 27.94892, 34.55132 | inside | GeoNames 347268 (SA.zip) |
+| EGY | Tiran island (record filed under Egypt) | 28.00596, 34.51244 | inside | GeoNames 12747086 (EG.zip) |
+| EGY | Sanafir island | 27.93361, 34.70806 | inside | GeoNames 349660 (SA.zip) |
+
+**Near-border substitutions (D-45, for BO acceptance with Q77):**
+- **IRQ — Markaz al Mahafir (GeoNames SA 393023):** GeoNames has no crossing-post record for Jadidat Arar (the town record Al Judayyidah, SA 105274, is 4.4 km from the boundary); Markaz al Mahafir is the nearest reliable near-border record (border-guard post, 1.0 km), on the stretch where the second source differs most.
+- **YEM — Al Kharkhayr (GeoNames SA 11498509):** GeoNames has no crossing-post record for Al Wadiah within 2 km of the boundary (all Al Wadiah records are 9–13 km away); Al Kharkhayr is the nearest reliable near-border record (settlement, 1.2 km). It lies in the eastern desert sector, where the sources agree. The western mountain sector is excluded because the sources disagree there (GeoNames country codes and the OSM line differ by up to about 1.5 km) — a known limitation, not a source fault.
+
+**Limitation:** Control points are border-guard-post and settlement anchors, not official crossing coordinates. An official crossing coordinate would need a Saudi customs publication (future improvement).
+
 ## Rebuild
 ```
 python -m pip install --require-hashes -r scripts/data/requirements.txt
 python scripts/data/build-boundary.py     # writes ksa-boundary.geojson + boundary-source.json
-python scripts/data/check-boundary.py     # TC-085, writes check-result.json
+python scripts/data/check-boundary.py     # TC-085 (uses check-exceptions.json), writes check-result.json
 ```

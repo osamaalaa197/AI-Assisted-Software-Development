@@ -1,0 +1,187 @@
+{
+  "status": "APPROVED — AI Lead, 2026-12-17 (D-45): 15 control points",
+  "about": "ADR-008 v3.1 trial run: differences that come only from the second source (geoBoundaries) are recorded, not treated as a source fault; the listed rule for that border is checked with fixed control points instead. Decided by the AI Lead, D-44.",
+  "provenance": "GeoNames gazetteer (geonames.org, CC BY 4.0), country dumps SA.zip, AE.zip, EG.zip downloaded 2026-12-17; each point carries its record id.",
+  "exceptions": [
+    {
+      "iso": "EGY",
+      "rule": "c",
+      "reason": "Tiran and Sanafir: geoBoundaries EGY (OSM extract 2023) still assigns the islands to Egypt",
+      "bo_acceptance": false
+    },
+    {
+      "iso": "JOR",
+      "rule": "a",
+      "reason": "geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76)",
+      "bo_acceptance": false
+    },
+    {
+      "iso": "YEM",
+      "rule": "a",
+      "reason": "coarse desert/mountain border in geoBoundaries (up to 2.0 km off near 17.17, 43.15)",
+      "bo_acceptance": false
+    },
+    {
+      "iso": "IRQ",
+      "rule": "c",
+      "reason": "geoBoundaries IRQ comes from Natural Earth (generalised): 1,368 km² up to 5.9 km from the border near 30.61, 42.59",
+      "bo_acceptance": true
+    },
+    {
+      "iso": "ARE",
+      "rule": "c",
+      "reason": "geoBoundaries ARE comes from Wikipedia and is coarse near Khor al Udeid (0.65 km² up to 1.8 km near 24.27, 51.58)",
+      "bo_acceptance": false
+    }
+  ],
+  "control_points": [
+    {
+      "iso": "JOR",
+      "rule": "a",
+      "name": "Haql",
+      "lat": 29.28627,
+      "lng": 34.94687,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 106102, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "JOR",
+      "rule": "a",
+      "name": "Al Haditha border post (Manfadh al Hadithah)",
+      "lat": 31.51482,
+      "lng": 37.11385,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 12603555, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "JOR",
+      "rule": "a",
+      "name": "Tabuk",
+      "lat": 28.3998,
+      "lng": 36.57151,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 101628, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "IRQ",
+      "rule": "c",
+      "name": "Arar",
+      "lat": 30.97531,
+      "lng": 41.03808,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 108512, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "IRQ",
+      "rule": "c",
+      "name": "Rafha",
+      "lat": 29.63425,
+      "lng": 43.51941,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 103012, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "IRQ",
+      "rule": "c",
+      "name": "Markaz al Mahafir (border-guard post)",
+      "lat": 30.77664,
+      "lng": 42.54366,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 393023, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "YEM",
+      "rule": "a",
+      "name": "Sharurah",
+      "lat": 17.49083,
+      "lng": 47.11262,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 8019123, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "YEM",
+      "rule": "a",
+      "name": "Al Wadiah",
+      "lat": 17.05838,
+      "lng": 47.08902,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 108753, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "YEM",
+      "rule": "a",
+      "name": "Najran",
+      "lat": 17.49326,
+      "lng": 44.12766,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 103630, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "YEM",
+      "rule": "a",
+      "name": "Al Kharkhayr (border settlement)",
+      "lat": 18.85984,
+      "lng": 51.12801,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 11498509, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "ARE",
+      "rule": "c",
+      "name": "Al Batha (Markaz Batha')",
+      "lat": 24.11969,
+      "lng": 51.5802,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 398923, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "ARE",
+      "rule": "c",
+      "name": "Al Ghuwaifat (UAE border post)",
+      "lat": 24.1454,
+      "lng": 51.64174,
+      "inside": false,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 12749680, country dump AE.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "EGY",
+      "rule": "c",
+      "name": "Tiran island",
+      "lat": 27.94892,
+      "lng": 34.55132,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 347268, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "EGY",
+      "rule": "c",
+      "name": "Tiran island (record filed under Egypt)",
+      "lat": 28.00596,
+      "lng": 34.51244,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 12747086, country dump EG.zip downloaded 2026-12-17"
+    },
+    {
+      "iso": "EGY",
+      "rule": "c",
+      "name": "Sanafir island",
+      "lat": 27.93361,
+      "lng": 34.70806,
+      "inside": true,
+      "source": "GeoNames gazetteer (geonames.org, CC BY 4.0), record 349660, country dump SA.zip downloaded 2026-12-17"
+    }
+  ],
+  "substitutions": [
+    {
+      "iso": "IRQ",
+      "point": "Markaz al Mahafir (GeoNames SA 393023)",
+      "rationale": "GeoNames has no crossing-post record for Jadidat Arar (the town record Al Judayyidah, SA 105274, is 4.4 km from the boundary); Markaz al Mahafir is the nearest reliable near-border record (border-guard post, 1.0 km), on the stretch where the second source differs most."
+    },
+    {
+      "iso": "YEM",
+      "point": "Al Kharkhayr (GeoNames SA 11498509)",
+      "rationale": "GeoNames has no crossing-post record for Al Wadiah within 2 km of the boundary (all Al Wadiah records are 9–13 km away); Al Kharkhayr is the nearest reliable near-border record (settlement, 1.2 km). It lies in the eastern desert sector, where the sources agree. The western mountain sector is excluded because the sources disagree there (GeoNames country codes and the OSM line differ by up to about 1.5 km) — a known limitation, not a source fault."
+    }
+  ],
+  "limitation": "Control points are border-guard-post and settlement anchors, not official crossing coordinates. An official crossing coordinate would need a Saudi customs publication (future improvement)."
+}

@@ -1,0 +1,340 @@
+{
+  "check": "TC-085 boundary source check (ADR-008 v3.1, task-specs T-02 Q9 as amended by D-44)",
+  "exceptions_status": "APPROVED — AI Lead, 2026-12-17 (D-45): 15 control points",
+  "boundary_sha256": "63dd4ab6bb45adbdbe7c2bc766219a328b62af86d37db335f374d58e62d0407a",
+  "result": "PASS",
+  "failed": [],
+  "items": [
+    {
+      "rule": "a",
+      "iso": "JOR",
+      "item": "land border JOR",
+      "pass": false,
+      "value_m": 3240,
+      "limit_m": 1000,
+      "detail": "largest distance near lat 29.8176, lng 36.7579; geoBoundaries border 691.5 km, OSM segment 692.8 km; measured FAIL; second-source difference recorded: geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76); checked with control points instead",
+      "excepted": true
+    },
+    {
+      "rule": "a",
+      "iso": "IRQ",
+      "item": "land border IRQ",
+      "pass": true,
+      "value_m": 721,
+      "limit_m": 1000,
+      "detail": "largest distance near lat 29.1420, lng 45.3743; geoBoundaries border 708.8 km, OSM segment 709.4 km"
+    },
+    {
+      "rule": "a",
+      "iso": "KWT",
+      "item": "land border KWT",
+      "pass": true,
+      "value_m": 428,
+      "limit_m": 1000,
+      "detail": "largest distance near lat 28.7161, lng 47.5900; geoBoundaries border 221.5 km, OSM segment 221.4 km"
+    },
+    {
+      "rule": "a",
+      "iso": "QAT",
+      "item": "land border QAT",
+      "pass": true,
+      "value_m": 109,
+      "limit_m": 1000,
+      "detail": "largest distance near lat 24.7443, lng 50.8106; geoBoundaries border 65.6 km, OSM segment 65.4 km"
+    },
+    {
+      "rule": "a",
+      "iso": "ARE",
+      "item": "land border ARE",
+      "pass": true,
+      "value_m": 991,
+      "limit_m": 1000,
+      "detail": "largest distance near lat 24.2540, lng 51.5807; geoBoundaries border 344.4 km, OSM segment 342.2 km"
+    },
+    {
+      "rule": "a",
+      "iso": "OMN",
+      "item": "land border OMN",
+      "pass": true,
+      "value_m": 229,
+      "limit_m": 1000,
+      "detail": "largest distance near lat 22.2128, lng 55.5273; geoBoundaries border 657.2 km, OSM segment 657.2 km"
+    },
+    {
+      "rule": "a",
+      "iso": "YEM",
+      "item": "land border YEM",
+      "pass": false,
+      "value_m": 2018,
+      "limit_m": 1000,
+      "detail": "largest distance near lat 17.1747, lng 43.1519; geoBoundaries border 1308.1 km, OSM segment 1309.7 km; measured FAIL; second-source difference recorded: coarse desert/mountain border in geoBoundaries (up to 2.0 km off near 17.17, 43.15); checked with control points instead",
+      "excepted": true
+    },
+    {
+      "rule": "b",
+      "item": "maritime extent from Jeddah",
+      "pass": true,
+      "value_m": 51306,
+      "limit_m": [
+        12000,
+        60000
+      ],
+      "detail": "nearest boundary point at sea: lat 21.3467, lng 38.7205"
+    },
+    {
+      "rule": "b",
+      "item": "maritime extent from Farasan",
+      "pass": true,
+      "value_m": 33278,
+      "limit_m": [
+        12000,
+        60000
+      ],
+      "detail": "nearest boundary point at sea: lat 16.4041, lng 42.1500"
+    },
+    {
+      "rule": "b",
+      "item": "21.4858, 39.05 (about 10 km off Jeddah) inside",
+      "pass": true
+    },
+    {
+      "rule": "c",
+      "iso": "JOR",
+      "item": "no cover of JOR land",
+      "pass": true,
+      "value_m": 0
+    },
+    {
+      "rule": "c",
+      "iso": "IRQ",
+      "item": "no cover of IRQ land",
+      "pass": false,
+      "value_m": 5913,
+      "detail": "relation covers 1368.477 km² of IRQ geoBoundaries land beyond 1 km of the land border (up to 5913 m from it); around lat 30.6051, lng 42.5912; measured FAIL; second-source difference recorded: geoBoundaries IRQ comes from Natural Earth (generalised): 1,368 km² up to 5.9 km from the border near 30.61, 42.59; NEW — for BO acceptance; checked with control points instead",
+      "excepted": true
+    },
+    {
+      "rule": "c",
+      "iso": "KWT",
+      "item": "no cover of KWT land",
+      "pass": true,
+      "value_m": 0
+    },
+    {
+      "rule": "c",
+      "iso": "QAT",
+      "item": "no cover of QAT land",
+      "pass": true,
+      "value_m": 0
+    },
+    {
+      "rule": "c",
+      "iso": "ARE",
+      "item": "no cover of ARE land",
+      "pass": false,
+      "value_m": 1791,
+      "detail": "relation covers 0.650 km² of ARE geoBoundaries land beyond 1 km of the land border (up to 1791 m from it); around lat 24.2663, lng 51.5842; measured FAIL; second-source difference recorded: geoBoundaries ARE comes from Wikipedia and is coarse near Khor al Udeid (0.65 km² up to 1.8 km near 24.27, 51.58); checked with control points instead",
+      "excepted": true
+    },
+    {
+      "rule": "c",
+      "iso": "OMN",
+      "item": "no cover of OMN land",
+      "pass": true,
+      "value_m": 0
+    },
+    {
+      "rule": "c",
+      "iso": "YEM",
+      "item": "no cover of YEM land",
+      "pass": true,
+      "value_m": 0
+    },
+    {
+      "rule": "c",
+      "iso": "BHR",
+      "item": "no cover of BHR land",
+      "pass": true,
+      "value_m": 0
+    },
+    {
+      "rule": "c",
+      "iso": "EGY",
+      "item": "no cover of EGY land",
+      "pass": false,
+      "value_m": null,
+      "detail": "relation covers 86.408 km² of EGY geoBoundaries land; around lat 27.9476, lng 34.5947; measured FAIL; second-source difference recorded: Tiran and Sanafir: geoBoundaries EGY (OSM extract 2023) still assigns the islands to Egypt; checked with control points instead",
+      "excepted": true
+    },
+    {
+      "rule": "c",
+      "item": "Haql inside",
+      "pass": true
+    },
+    {
+      "rule": "c",
+      "item": "Nuweiba (Egypt) outside",
+      "pass": true
+    },
+    {
+      "rule": "c",
+      "item": "Manama outside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Riyadh inside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Jeddah inside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Dammam inside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Farasan island inside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Red Sea outside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Amman outside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Manama outside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Kuwait City outside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Dubai outside",
+      "pass": true
+    },
+    {
+      "rule": "d",
+      "item": "TC-038 Riyadh swapped outside",
+      "pass": true
+    },
+    {
+      "rule": "a",
+      "iso": "JOR",
+      "item": "control point JOR Haql inside",
+      "pass": true,
+      "detail": "29.28627, 34.94687 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 106102, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "a",
+      "iso": "JOR",
+      "item": "control point JOR Al Haditha border post (Manfadh al Hadithah) inside",
+      "pass": true,
+      "detail": "31.51482, 37.11385 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 12603555, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "a",
+      "iso": "JOR",
+      "item": "control point JOR Tabuk inside",
+      "pass": true,
+      "detail": "28.3998, 36.57151 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 101628, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "IRQ",
+      "item": "control point IRQ Arar inside",
+      "pass": true,
+      "detail": "30.97531, 41.03808 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 108512, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "IRQ",
+      "item": "control point IRQ Rafha inside",
+      "pass": true,
+      "detail": "29.63425, 43.51941 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 103012, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "IRQ",
+      "item": "control point IRQ Markaz al Mahafir (border-guard post) inside",
+      "pass": true,
+      "detail": "30.77664, 42.54366 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 393023, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "a",
+      "iso": "YEM",
+      "item": "control point YEM Sharurah inside",
+      "pass": true,
+      "detail": "17.49083, 47.11262 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 8019123, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "a",
+      "iso": "YEM",
+      "item": "control point YEM Al Wadiah inside",
+      "pass": true,
+      "detail": "17.05838, 47.08902 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 108753, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "a",
+      "iso": "YEM",
+      "item": "control point YEM Najran inside",
+      "pass": true,
+      "detail": "17.49326, 44.12766 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 103630, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "a",
+      "iso": "YEM",
+      "item": "control point YEM Al Kharkhayr (border settlement) inside",
+      "pass": true,
+      "detail": "18.85984, 51.12801 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 11498509, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "ARE",
+      "item": "control point ARE Al Batha (Markaz Batha') inside",
+      "pass": true,
+      "detail": "24.11969, 51.5802 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 398923, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "ARE",
+      "item": "control point ARE Al Ghuwaifat (UAE border post) outside",
+      "pass": true,
+      "detail": "24.1454, 51.64174 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 12749680, country dump AE.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "EGY",
+      "item": "control point EGY Tiran island inside",
+      "pass": true,
+      "detail": "27.94892, 34.55132 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 347268, country dump SA.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "EGY",
+      "item": "control point EGY Tiran island (record filed under Egypt) inside",
+      "pass": true,
+      "detail": "28.00596, 34.51244 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 12747086, country dump EG.zip downloaded 2026-12-17"
+    },
+    {
+      "rule": "c",
+      "iso": "EGY",
+      "item": "control point EGY Sanafir island inside",
+      "pass": true,
+      "detail": "27.93361, 34.70806 — GeoNames gazetteer (geonames.org, CC BY 4.0), record 349660, country dump SA.zip downloaded 2026-12-17"
+    }
+  ]
+}

@@ -44,7 +44,9 @@ public static class BoundaryFiles
         {
             var value = item.TryGetProperty("value_m", out var v) && v.ValueKind == JsonValueKind.Number ? $" {v.GetInt64()} m" : "";
             var detail = item.TryGetProperty("detail", out var d) ? $" — {d.GetString()}" : "";
-            lines.Add($"{(item.GetProperty("pass").GetBoolean() ? "PASS" : "FAIL")} ({item.GetProperty("rule").GetString()}) " +
+            var excepted = item.TryGetProperty("excepted", out var x) && x.GetBoolean();
+            var state = excepted ? "EXCEPTED" : item.GetProperty("pass").GetBoolean() ? "PASS" : "FAIL";
+            lines.Add($"{state} ({item.GetProperty("rule").GetString()}) " +
                       $"{item.GetProperty("item").GetString()}{value}{detail}");
         }
         return string.Join("\n", lines);
