@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/TestResults/
+.git/
+.github/
+.vs/
+.vscode/
+docs/
+tests/
+certs/
+.env
+.env.*
+*.pfx
+*.pem
+*.key

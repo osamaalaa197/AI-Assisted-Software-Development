@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# GeoAssets — create the local certificates into certs/ (git-ignored). ADR-007 §Certificates, ADR-011,
+# task-specs T-01 (D-42 Q3, Q4). Run once per machine, after `cp .env.example .env`:
+#   bash scripts/dev/setup
+# - HTTPS: mkcert certificate for localhost, geoassets.test and this machine's LAN IP
+#   (override the IP with LAN_IP=192.168.x.y bash scripts/dev/setup) -> certs/tls.pem, certs/tls-key.pem
+# - Data Protection: self-signed openssl certificate -> certs/dataprotection.pfx; its password is written
+#   into .env (DataProtection__CertificatePassword).
+# Existing files are kept. To recreate one, delete it and run again (a new Data Protection certificate
+# means a new key ring: everyone signs in again, no data is lost).
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+
+fail() { echo "setup: $*" >&2; exit 1; }
+
+command -v mkcert >/dev/null 2>&1 || fail "mkcert is not installed. Install it, then run this script again:
+  Windows: winget install FiloSottile.mkcert   (then open a new terminal)
+  macOS:   brew install mkcert
+  Linux:   https://github.com/FiloSottile/mkcert#installation"
+command -v openssl >/dev/null 2>&1 || fail "openssl is not installed (it comes with Git for Windows, macOS and most Linux distributions)."
+[ -f .env ] || fail ".env not found. Run first: cp .env.example .env"
+
+mkdir -p certs
+chmod 700 certs
+
+detect_lan_ip() {
+  if [ -n "${LAN_IP:-}" ]; then echo "$LAN_IP"; return; fi
+  case "$(uname -s)" in
+    Linux) ip route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") { print $(i + 1); exit }}' ;;
+    Darwin) ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true ;;
+    MINGW* | MSYS* | CYGWIN*)
+      powershell.exe -NoProfile -Command \
+        "(Get-NetIPConfiguration | Where-Object { \$_.IPv4DefaultGateway } | Select-Object -First 1).IPv4Address.IPAddress" \
+        2>/dev/null | tr -d '\r' ;;
+  esac
+}
+
+# --- HTTPS certificate (mkcert) ---
+if [ -f certs/tls.pem ] && [ -f certs/tls-key.pem ]; then
+  echo "setup: HTTPS certificate exists (certs/tls.pem) - kept."
+else
+  lan_ip="$(detect_lan_ip || true)"
+  names=(localhost geoassets.test 127.0.0.1 ::1)
+  if [ -n "$lan_ip" ]; then
+    names+=("$lan_ip")
+  else
+    echo "setup: LAN IP not found - phone access will not work. Set it with LAN_IP=... and delete certs/tls*.pem to retry." >&2
+  fi
+  mkcert -install
+  mkcert -cert-file certs/tls.pem -key-file certs/tls-key.pem "${names[@]}"
+  echo "setup: HTTPS certificate created for: ${names[*]}"
+fi
+
+# --- Data Protection certificate (openssl) ---
+set_env() { # set_env NAME VALUE — replace the line in .env, or add it
+  local name="$1" value="$2" tmp
+  tmp="$(mktemp)"
+  if grep -q "^${name}=" .env; then
+    awk -v n="$name" -v v="$value" 'index($0, n "=") == 1 { print n "=" v; next } { print }' .env >"$tmp"
+  else
+    cat .env >"$tmp"
+    printf '%s=%s\n' "$name" "$value" >>"$tmp"
+  fi
+  cat "$tmp" >.env
+  rm -f "$tmp"
+}
+
+current_password="$(grep '^DataProtection__CertificatePassword=' .env | head -n 1 | cut -d= -f2- || true)"
+if [ -f certs/dataprotection.pfx ]; then
+  [ -n "$current_password" ] || fail "certs/dataprotection.pfx exists but .env has no DataProtection__CertificatePassword.
+  Delete certs/dataprotection.pfx and run again (a new key ring: users sign in again, no data is lost)."
+  echo "setup: Data Protection certificate exists (certs/dataprotection.pfx) - kept."
+else
+  password="$(openssl rand -hex 32)"
+  # Relative paths inside certs/ so Git Bash on Windows passes them unchanged to a native openssl.
+  work="certs/.tmp-dataprotection"
+  rm -rf "$work" && mkdir "$work"
+  trap 'rm -rf "$work"' EXIT
+  # MSYS_NO_PATHCONV: Git Bash on Windows would otherwise turn "/CN=..." into a file path.
+  MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes \
+    -subj "/CN=GeoAssets Data Protection" \
+    -keyout "$work/key.pem" -out "$work/cert.pem" 2>"$work/openssl.log" ||
+    { cat "$work/openssl.log" >&2; fail "openssl could not create the Data Protection certificate."; }
+  openssl pkcs12 -export -inkey "$work/key.pem" -in "$work/cert.pem" \
+    -out certs/dataprotection.pfx -passout "pass:$password"
+  set_env DataProtection__CertificatePassword "$password"
+  echo "setup: Data Protection certificate created; its password is in .env."
+fi
+
+# The container runs as a non-root user: it must be able to read the mounted files.
+# certs/ itself stays private to this user (700).
+chmod 644 certs/tls.pem certs/tls-key.pem certs/dataprotection.pfx
+
+echo
+echo "setup: done. Next: docker compose up --build  ->  https://localhost:8443"
+echo "Phone on the same network: trust the local CA from $(mkcert -CAROOT)/rootCA.pem on the phone (README, Phone)."
