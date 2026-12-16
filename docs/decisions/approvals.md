@@ -8,7 +8,7 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 |---|---|---|
 | G1 Business Analysis | Business Owner (the manager) | — |
 | G2 Product Design | Business Owner | The AI Lead reported a verbal delegation of the prototype approval. **The BO wrote on 2026-12-14 that no delegation or approval is to be assumed unless it was issued explicitly** — so the delegation is **not** relied on: G2 is recorded as approved only when the BO (or a delegation he gives in writing) approves explicitly |
-| G3 Engineering Plan | Business Owner | — |
+| G3 Engineering Plan | Business Owner | **Approved in writing 2026-12-16** (D-41) |
 | G6 Release | Business Owner | — |
 
 ## G1
@@ -53,14 +53,21 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 
 | File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
 |---|---|---|---|---|---|---|
-| prototype/index.html | `b963b5b0c241` | `bec0ebd68738` (full: `bec0ebd687389f018ed93c1c9b977c030d007a981d751b7357d9c86b91d51b8b`) | v1.4.3 (D-24) then **v1.4.4 (D-33)**: keyboard photo picker, focus at pager edges and after dialogs, date input without "/", touch targets ≥ 44 px incl. map controls, unique ids, titles, Riyadh time — after the Arabic UX re-review. Earlier: v1.4.3 Arabic UX & accessibility defect fixes (bidi, focus, keyboard map, contrast, plurals, digits, dates, touch targets, labels, field errors) | Defect correction (D-24) | No screen, flow or field changed | **Pending BO acceptance** (asked in G3-review.md §7) |
+| prototype/index.html | `b963b5b0c241` | `fd8e1e338dd3` (full: `fd8e1e338dd3c378ccaebcfdecc5aaa5e943cf8591481eecd7092421005e00ef`) | v1.4.3 (D-24) then **v1.4.4 (D-33)**: keyboard photo picker, focus at pager edges and after dialogs, date input without "/", touch targets ≥ 44 px incl. map controls, unique ids, titles, Riyadh time — after the Arabic UX re-review. Earlier: v1.4.3 Arabic UX & accessibility defect fixes (bidi, focus, keyboard map, contrast, plurals, digits, dates, touch targets, labels, field errors) | Defect correction (D-24) | No screen, flow or field changed | **Pending BO acceptance** (asked in G3-review.md §7) |
 | ui-spec.md | `7cc2937bea40` | `b9fc64664acc` | **2026-12-14 (D-39): §6 messages added for API codes without prototype text, v1.4.4.** §13 rules; 2026-12-13 (D-34) keyboard rules for map picker and photo field (RV-AR-29); focus rule for Tab out of a field and "Remove photo" (RV-AR-28) and digit fix (٥ ميجابايت, RV-AR-15) and the design-system link (D-30). Earlier: tokens and contrast figures corrected to the real prototype values; mobile tab bar text matched to the prototype; §13 Arabic/accessibility rules | Correction | Developers build from correct values | Pending |
 | screen-fr-matrix.md | `e9655095389c` | `2721cf439c1f` | FR-03 added to SCR-01; version header and status (D-25) | Editorial | None | Pending |
 | personas.md, sitemap.md, user-flows.md | changed | changed | Version header only | Editorial | None | Pending |
 | screen-specs.md | — (did not exist) | `8aa7b15fc4db` | Per-screen rationale, alternatives and states | **New document after approval** | Adds detail, no new scope | **Needs review and approval** |
 
 ## G3
-Pending — submitted with [G3-review.md](../03-engineering/G3-review.md) v6.1 (BO feedback 4 closed, D-37; independent-review fixes D-39). The BO's decision on G3 is requested **in writing** and will be stored in `docs/decisions/evidence/`.
+| Field | Value |
+|---|---|
+| Decision | **Approved** — "موافق على اعتماد Engineering Planning & Technical Specifications — G3، وفق الخطة التنفيذية v6.1 والمواصفات الهندسية للمهام v1.1. يمكنك بدء Implementation." |
+| Approved by / when | Business Owner, 2026-12-16 |
+| Evidence | Written message, stored verbatim: [evidence/2026-12-16-bo-feedback-5-G3-approval.md](evidence/2026-12-16-bo-feedback-5-G3-approval.md) (level: **Written**) |
+| Exact version | Commit `d956aa0` (on GitHub main; CI run 49400576599 green) · tag `phase-03-approved` on that commit · SHA-256: implementation-plan.md `0d265b40976e0b4d0aff6e4d0b7649ea32a63431cc22796acb4fbdbeeb5d50f2`, task-specs.md `5b4c80835d3a8fdc0af442edd3f8c7167ef6c0cc84e4312f474782e7174b0f98`, G3-review.md `7898d7791afba1e2fbfe2ef0f0b8ab75801262147472ddc6d0d0174bfd6dd474` |
+| Conditions from the BO | Measure from the first task and recalibrate after v0.1 (no re-estimation before); verify the boundary source, accuracy, licence and spatial tests during the related tasks; parallel agents only where they add real value; any substantial engineering change is documented with its impact and goes back for approval; no bug closed before the original re-test and the affected regression pass |
+| Not covered | **G2 is not approved** — the BO asks to complete the visual review (live map, proximity warning, map popup) and to remove behaviour that contradicts approved decisions (done in prototype v1.4.5, D-41) |
 
 ## Lesson recorded
 From G3 onwards every gate decision is requested in writing (message or e-mail) and stored as evidence before the gate is marked passed. Verbal approvals are still recorded, but as `Verbal` until confirmed.

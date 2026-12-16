@@ -2,7 +2,7 @@
 
 AI-assisted delivery of the GeoAssets system through a full, gated software lifecycle.
 
-> Status: **Phase 03 — Engineering plan submitted for Gate G3 (G1 approved in writing; G2 approval requested from the BO). See [G3-review.md](docs/03-engineering/G3-review.md).**
+> Status: **Phase 04 — Implementation started. G1 and G3 approved in writing (G3 on 2026-12-16, D-41); G2 visual review continues in parallel (prototype v1.4.5).**
 
 ## How this project is run
 - AI instructions: [`CLAUDE.md`](CLAUDE.md)
@@ -17,7 +17,7 @@ AI-assisted delivery of the GeoAssets system through a full, gated software life
 |---|---|---|
 | 01 Business Analysis | `docs/01-business-analysis/` | ✅ Approved (G1) |
 | 02 Product Design | `docs/02-product-design/` | ⏳ G2 approval requested (visual review pack 2026-12-14) |
-| 03 Engineering Planning | `docs/03-engineering/` | Submitted for G3 |
+| 03 Engineering Planning | `docs/03-engineering/` | ✅ Approved (G3, written, 2026-12-16) |
 | 04 Implementation | `src/` | Not started |
 | 05 Testing & QA | `docs/05-qa/` | Not started |
 | 06 Release & Delivery | `docs/06-release/` | Not started |

@@ -410,6 +410,7 @@ button.cmp-r{cursor:pointer}button.cmp-r:hover{color:var(--text)}
 .rsum .dupn{color:#B3261E;font-weight:600}
 .rsum:hover{box-shadow:0 0 0 2px var(--primary),0 2px 6px rgba(0,0,0,.28)}
 
+/* ---- v1.4.5 (2026-12-16, BO message 5, D-41): dashboard drill-down only in CR mode (OE-03 is future); boundary demo hint no longer says "tap the sea" (A-02 revised: waters inside the approved extent are accepted). Submitted for G2 together with v1.4.4 visual pack. */
 /* ---- v1.4.4 (D-33): re-review fixes — keyboard photo picker, focus at pager edges and after dialogs, aria-invalid, 44 px targets, unique ids, date formats, Riyadh time, page titles ---- */
 /* ---- v1.4.3: independent review fixes (Arabic UX & accessibility) ---- */
 bdi,.num-t{unicode-bidi:isolate}
@@ -659,7 +660,7 @@ const fmtN=n=>n.toLocaleString(lang==="ar"?"ar-SA":"en-US");
 const catName=id=>{const c=cats.find(c=>c.id==id);return c?c[lang]:""};
 const badge=s=>`<span class="badge ${s}"><span class="shape ${s}"></span>${t(s)}</span>`;
 const dist=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180;const dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-const inKSA=(la,ln)=>la>=16.3&&la<=32.2&&ln>=34.5&&ln<=55.7; // prototype only: the real app checks the official boundary polygon (A-02)
+const inKSA=(la,ln)=>la>=16.3&&la<=32.2&&ln>=34.5&&ln<=55.7; // prototype only: the real app checks the approved extent incl. the Kingdom's waters (A-02 revised, ADR-008 v3.1)
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const bd=s=>`<bdi>${esc(s)}</bdi>`; // RV-AR-01: user-typed text is isolated so mixed Arabic/English never reorders the sentence around it
 // RV-AR-06: CLDR plural categories (Arabic has zero/one/two/few/many/other)
@@ -819,17 +820,17 @@ function scrDashboard(){
  const S=["GOOD","MAINT","OUT"],col={GOOD:"var(--good)",MAINT:"var(--maint)",OUT:"var(--out)"};
  const set=dashSet();const tot=set.length;const sc={GOOD:0,MAINT:0,OUT:0};set.forEach(a=>sc[a.st]++);
  const cc=cats.map(c=>({c,n:set.filter(a=>a.cat===c.id).length})).sort((a,b)=>b.n-a.n);const max=Math.max(1,...cc.map(x=>x.n));
- const D=[];const dr=(f,b)=>{D.push([f,b]);return `data-dr="${D.length-1}"`};
+ const D=[];const dr=(f,b)=>{D.push([f,b]);return `data-dr="${D.length-1}"`};const BT=cr?"button":"div"; // drill-down only as a future CR (OE-03 future, BO 2026-12-14)
  const hm=d=>digits(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:false}).format(d)); // RV-AR-19
  // ---- approved baseline (Q33): total, by status, by category ----
  const baseline=`<div class="dash">
   <section class="panel total" aria-labelledby="tt"><div class="help" id="tt">${t("total")}</div><div class="v num-t">${fmtN(tot)}</div>
    <div class="stack" role="img" aria-label="${S.map(s=>t(s)+" "+fmtN(sc[s])).join("، ")}">${S.map(s=>`<span style="width:${tot?sc[s]/tot*100:0}%;background:${col[s]}"></span>`).join("")}</div>
-   <div class="st-rows"><div class="help" style="margin-top:6px">${t("bySt")}</div>${S.map(s=>`<button class="st-row" ${dr({sts:[s]})}>${badge(s)}<b class="num-t">${fmtN(sc[s])}</b></button>`).join("")}</div>
+   <div class="st-rows"><div class="help" style="margin-top:6px">${t("bySt")}</div>${S.map(s=>`<${BT} class="st-row" ${cr?dr({sts:[s]}):""}>${badge(s)}<b class="num-t">${fmtN(sc[s])}</b></${BT}>`).join("")}</div>
   </section>
   <section class="panel" aria-labelledby="bc"><h2 id="bc">${t("byCat")}</h2><div class="bars">
-   ${cc.map(({c,n})=>`<button class="bar" ${dr({cats:[c.id]})}><span>${esc(c[lang])}</span><span class="track"><span class="fill" style="width:${n/max*100}%"></span></span><b class="num-t">${fmtN(n)}</b></button>`).join("")}
-  </div><div class="help dash-note">${ic("search")}${t("dashNote")}</div></section>
+   ${cc.map(({c,n})=>`<${BT} class="bar" ${cr?dr({cats:[c.id]}):""}><span>${esc(c[lang])}</span><span class="track"><span class="fill" style="width:${n/max*100}%"></span></span><b class="num-t">${fmtN(n)}</b></${BT}>`).join("")}
+  </div>${cr?`<div class="help dash-note">${ic("search")}${t("dashNote")}</div>`:""}</section>
  </div>`;
  let top="",extra="";
  if(cr){
@@ -1039,7 +1040,7 @@ function scrForm(id){
  <div class="loc-row"><button type="button" class="btn sm" id="gps">${ic("locate")}${t("myLoc")}</button><button type="button" class="btn sm" id="ctr">${ic("pin")}${t("placeCenter")}</button><span class="coords num-t" dir="ltr" id="coords"></span></div>
  <div id="loc-msg" aria-live="polite"></div>
  <div class="form-actions"><a class="btn" href="${backH}">${t("cancel")}</a><button class="btn primary">${t("save")}</button></div></section></form>
- <p class="help" dir="ltr" style="margin-top:14px">Demo: pick “${esc(cats[0][lang])}”, then tap the centre of the map to see the proximity warning. Tap the sea or outside KSA to see the boundary error.</p>`,"SCR-06 Asset form · SCR-08 proximity panel");
+ <p class="help" dir="ltr" style="margin-top:14px">Demo: pick “${esc(cats[0][lang])}”, then tap the centre of the map to see the proximity warning. Tap outside the Kingdom (e.g. in a neighbouring country) to see the boundary error. Points at sea inside the Kingdom's approved extent are accepted (A-02, BO 2026-12-14); this demo uses a simplified outline.</p>`,"SCR-06 Asset form · SCR-08 proximity panel");
  const pm=L.map("pickmap").setView(a?[a.lat,a.lng]:[24.7136,46.6753],a?17:16);tiles(pm);if(cr)mapViewCtl(pm,false);
  let marker=null;const others=L.layerGroup().addTo(pm);
  const cn=document.getElementById("fn"),fno=document.getElementById("fno");cn.oninput=()=>{document.getElementById("cn").textContent=digits(cn.value.length+"/100")};fno.oninput=()=>{document.getElementById("cno").textContent=digits(fno.value.length+"/1000")};
