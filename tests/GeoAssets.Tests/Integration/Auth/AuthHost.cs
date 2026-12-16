@@ -26,7 +26,7 @@ public sealed class AuthHost : IDisposable
 
     private readonly WebApplicationFactory<Program> _factory;
 
-    public FakeClock Clock { get; } = new(new DateTimeOffset(2026, 12, 17, 6, 0, 0, TimeSpan.Zero));
+    public FakeClock Clock { get; } = new(DateTimeOffset.UtcNow);
     public CountingHasher Hasher { get; } = new();
     public LogCapture Logs { get; } = new();
     public string ConnectionString { get; }
