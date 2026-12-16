@@ -2,9 +2,12 @@
 // Part of TC-081 (shell screens): the screens the visual harness captures.
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import type ar from '../../shared/lib/i18n/ar.json';
 import { renderRoute } from './render';
 
-const shellRoutes: [path: string, headingKey: string, titleKey: string][] = [
+type Key = Exclude<keyof typeof ar, 'errors'>;
+
+const shellRoutes: [path: string, headingKey: Key, titleKey: Key][] = [
   ['/', 'dashboard', 'dashboard'],
   ['/map', 'map', 'map'],
   ['/assets', 'assets', 'assets'],

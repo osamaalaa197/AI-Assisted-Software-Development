@@ -2,6 +2,7 @@
 // web/scripts/extract-strings.mjs from the prototype and ui-spec §6 — never typed by hand (task-specs T-03).
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { formatNumber } from '../format';
 import ar from './ar.json';
 import en from './en.json';
 
@@ -48,5 +49,8 @@ export function initI18n(lang: Lang = storedLang()) {
     interpolation: { escapeValue: false }, // React escapes text; no HTML is ever injected (ADR-005 v1.1)
     returnNull: false,
   });
+  // {{count, num}} in plural texts: digits follow the UI language (D-11), as the prototype's pl().
+  i18next.services.formatter?.add('num', (value: unknown, lng: string | undefined) =>
+    typeof value === 'number' ? formatNumber(value, lng === 'en' ? 'en' : 'ar') : String(value));
   return i18next;
 }
