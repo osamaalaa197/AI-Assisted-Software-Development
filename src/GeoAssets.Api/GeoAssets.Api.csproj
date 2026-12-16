@@ -6,8 +6,25 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!-- EF Core 10 line: EF Core 11 targets net11.0 only (task-specs T-02 Q1, D-43). -->
   <ItemGroup>
-    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" Version="10.0.4" />
+  </ItemGroup>
+
+  <!-- Pinned boundary files, loaded by the LoadKsaBoundary migration (ADR-008 v3.1, task-specs T-02 Q5). -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/boundary/ksa-boundary.geojson" LogicalName="GeoAssets.Boundary.ksa-boundary.geojson" />
+    <EmbeddedResource Include="../../data/boundary/boundary-source.json" LogicalName="GeoAssets.Boundary.boundary-source.json" />
+    <EmbeddedResource Include="../../data/boundary/check-result.json" LogicalName="GeoAssets.Boundary.check-result.json"
+                      Condition="Exists('../../data/boundary/check-result.json')" />
   </ItemGroup>
 
 </Project>

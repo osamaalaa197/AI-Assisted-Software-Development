@@ -4,3 +4,5 @@
 *.jpg binary
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+# Pinned boundary sources: bytes kept exactly as downloaded so their SHA-256 stays true (ADR-008 v3.1).
+data/boundary/** -text

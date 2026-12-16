@@ -6,6 +6,8 @@ WORKDIR /src
 COPY src/GeoAssets.Api/GeoAssets.Api.csproj src/GeoAssets.Api/
 RUN dotnet restore src/GeoAssets.Api/GeoAssets.Api.csproj
 COPY src/GeoAssets.Api/ src/GeoAssets.Api/
+# Boundary files embedded into the assembly (ADR-008 v3.1, task-specs T-02 Q5).
+COPY data/boundary/ksa-boundary.geojson data/boundary/boundary-source.json data/boundary/check-result.json* data/boundary/
 RUN dotnet publish src/GeoAssets.Api/GeoAssets.Api.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

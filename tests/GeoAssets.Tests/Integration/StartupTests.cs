@@ -4,7 +4,8 @@ namespace GeoAssets.Tests.Integration;
 /// TC-073 (partial) — the app fails fast with a clear message when a required setting is missing
 /// (ADR-011 v1.1) and, outside Development, when a certificate file is missing (T-01, D-42 Q3).
 /// </summary>
-public class StartupTests : IDisposable
+[Collection(PostGisCollection.Name)]
+public class StartupTests(PostGisFixture db) : IDisposable
 {
     private const string AnyConnectionString = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none";
     private readonly string _dir = Directory.CreateTempSubdirectory("geoassets-certs-").FullName;
@@ -40,7 +41,7 @@ public class StartupTests : IDisposable
     [Fact]
     public void TC073_App_Starts_WithCertificateFiles_OutsideDevelopment()
     {
-        using var factory = new ApiFactory(AnyConnectionString, "Production", CertificateSettings());
+        using var factory = new ApiFactory(db.ConnectionString, "Production", CertificateSettings());
 
         using var client = factory.CreateClient();
 
@@ -70,7 +71,8 @@ public class StartupTests : IDisposable
         {
             ["Kestrel:Certificates:Default:Path"] = File("tls.pem"),
             ["Kestrel:Certificates:Default:KeyPath"] = File("tls-key.pem"),
-            ["DataProtection:CertificatePath"] = File("dataprotection.pfx"),
+            ["DataProtection:CertificatePath"] = TestCertificate.WritePfx(_dir),
+            ["DataProtection:CertificatePassword"] = TestCertificate.Password,
         };
     }
 }

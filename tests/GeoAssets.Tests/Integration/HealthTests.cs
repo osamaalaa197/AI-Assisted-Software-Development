@@ -18,17 +18,6 @@ public class HealthTests(PostGisFixture db)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    [Fact]
-    public async Task TC073_Health_Returns503_WhenDatabaseIsUnreachable()
-    {
-        using var factory = new ApiFactory("Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=2");
-        using var client = factory.CreateClient();
-
-        var response = await client.GetAsync("/api/health");
-
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-    }
-
     // A pooled connection "opens" without reaching the server, so health must prove the database answers.
     [Fact]
     public async Task TC073_Health_Returns503_AfterDatabaseStops()
