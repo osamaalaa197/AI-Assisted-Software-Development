@@ -1,5 +1,5 @@
 # API Contract
-**Version 1.3 · 2026-12-14 · Status: submitted for Gate G3** (1.3: date-range meaning in Riyadh time; `/assets/nearby` built in two steps — inside check in T-08, list in T-10 — review-08, D-39; 1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
+**Version 1.4 · 2026-12-17 · Status: 1.3 submitted for Gate G3; 1.4 pending BO acceptance** (1.4: codes for 401, 403, 429, 500 and antiforgery rejection — T-04 Q1, D-46; 1.3: date-range meaning in Riyadh time; `/assets/nearby` built in two steps — inside check in T-08, list in T-10 — review-08, D-39; 1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
 
 Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing calls send header `X-XSRF-TOKEN`. The full machine-readable contract is generated as OpenAPI at `/openapi/v1.json` during implementation and must match this table.
 
@@ -49,6 +49,11 @@ RFC 9457 *Problem Details*: `{ "type", "title", "status", "code", "errors": { "f
 | `USERNAME_TAKEN`, `CATEGORY_NAME_TAKEN`, `CATEGORY_IN_USE` | uniqueness / R-04 |
 | `SELF_ROLE_CHANGE`, `SELF_DEACTIVATE`, `LAST_ACTIVE_ADMIN` | R-05 |
 | `INVALID_CREDENTIALS` | FR-01, NFR-05 |
+| `UNAUTHENTICATED` | 401: no valid session (missing, revoked, expired, user inactive or changed — FR-08) (T-04 Q1, D-46) |
+| `FORBIDDEN` | 403: role not allowed (FR-02), or `POST /auth/login` without a matching `Origin` (T-04 Q2) |
+| `ANTIFORGERY_INVALID` | 400: write request without a valid `X-XSRF-TOKEN` for the current user; the SPA re-fetches the token and retries once (T-04 Q1) |
+| `TOO_MANY_ATTEMPTS` | 429: sign-in throttled (failure counter or rate limiter); `Retry-After` header in seconds (T-04 Q1) |
+| `INTERNAL_ERROR` | 500: unexpected error; no exception type, message or stack trace outside Development (T-04 Q1) |
 
 ## Conventions
 Dates ISO-8601 UTC in JSON. Coordinates WGS84 decimal degrees, **never rounded on input or storage**; JSON output with 7 decimals (≈ 1 cm). Enum values in English upper case. Asset number is the only human id shown; internal ids are not shown in the UI.
