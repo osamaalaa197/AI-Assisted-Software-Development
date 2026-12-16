@@ -31,25 +31,27 @@ public sealed class AuthHost : IDisposable
     public LogCapture Logs { get; } = new();
     public string ConnectionString { get; }
 
-    private AuthHost(string connectionString, string environment, IReadOnlyDictionary<string, string?>? settings)
+    private AuthHost(string connectionString, string environment, IReadOnlyDictionary<string, string?>? settings,
+        Action<IServiceCollection>? services)
     {
         ConnectionString = connectionString;
         _factory = new ApiFactory(connectionString, environment, settings).WithWebHostBuilder(builder =>
         {
             builder.ConfigureLogging(logging => logging.AddProvider(Logs).SetMinimumLevel(LogLevel.Trace));
-            builder.ConfigureServices(services =>
+            builder.ConfigureServices(collection =>
             {
-                services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
-                services.Replace(ServiceDescriptor.Scoped<IPasswordHasher<User>>(_ => Hasher));
-                services.AddSingleton<IStartupFilter, TestClientIpFilter>();
+                collection.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
+                collection.Replace(ServiceDescriptor.Scoped<IPasswordHasher<User>>(_ => Hasher));
+                collection.AddSingleton<IStartupFilter, TestClientIpFilter>();
             });
+            if (services is not null) builder.ConfigureServices(services);
         });
         _factory.CreateClient().Dispose(); // start now: migrations and seed run before the first test request
     }
 
     public static async Task<AuthHost> StartAsync(PostGisFixture db, string environment = "Development",
-        IReadOnlyDictionary<string, string?>? settings = null) =>
-        new(await db.StartedAppDatabaseAsync(), environment, settings);
+        IReadOnlyDictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null) =>
+        new(await db.StartedAppDatabaseAsync(), environment, settings, services);
 
     public IServiceProvider Services => _factory.Services;
 
