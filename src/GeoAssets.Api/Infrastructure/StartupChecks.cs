@@ -1,7 +1,7 @@
 namespace GeoAssets.Api.Infrastructure;
 
 /// <summary>
-/// Fail fast with a clear message when a required setting is missing (ADR-011 v1.1) and, outside
+/// Fail fast with a clear message when a required setting is missing or invalid (ADR-011 v1.1) and, outside
 /// Development, when a certificate file is missing (T-01, D-42 Q3). Names are given as the
 /// environment variables of .env.example.
 /// </summary>
@@ -21,6 +21,11 @@ public static class StartupChecks
         if (string.IsNullOrWhiteSpace(configuration.GetConnectionString("Default")))
         {
             problems.Add("ConnectionStrings__Default is not set.");
+        }
+
+        if (SecurityHeaders.TileOrigin(configuration["Map:TileUrl"]) is null)
+        {
+            problems.Add("Map__TileUrl is not an http(s) tile URL (e.g. https://tile.openstreetmap.org/{z}/{x}/{y}.png).");
         }
 
         if (!environment.IsDevelopment())

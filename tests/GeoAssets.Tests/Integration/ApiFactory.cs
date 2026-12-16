@@ -9,10 +9,13 @@ public sealed class ApiFactory(
     string environment = "Development",
     IReadOnlyDictionary<string, string?>? settings = null) : WebApplicationFactory<Program>
 {
+    public const string DefaultTileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(environment);
         builder.UseSetting("ConnectionStrings:Default", connectionString);
+        builder.UseSetting("Map:TileUrl", DefaultTileUrl);
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             builder.UseSetting(key, value);
