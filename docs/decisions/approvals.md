@@ -69,6 +69,12 @@ One record per gate: **what** exactly was approved (artifact, version, commit, f
 | Conditions from the BO | Measure from the first task and recalibrate after v0.1 (no re-estimation before); verify the boundary source, accuracy, licence and spatial tests during the related tasks; parallel agents only where they add real value; any substantial engineering change is documented with its impact and goes back for approval; no bug closed before the original re-test and the affected regression pass |
 | Not covered | **G2 is not approved** — the BO asks to complete the visual review (live map, proximity warning, map popup) and to remove behaviour that contradicts approved decisions (done in prototype v1.4.5, D-41) |
 
+**Changes after approval:**
+
+| File | SHA-256 at approval (12) | Today (12) | What changed | Type | Impact | Status |
+|---|---|---|---|---|---|---|
+| task-specs.md | `5b4c80835d3a` | `c7e8ecace6e5` | v1.2: §T-01 "Decisions added during the build" (Q1–Q8, D-42) — answers to choices the spec left open, asked before coding as phase-04 step 1 requires | Clarification within the approved design; no scope, business rule, TC or new dependency beyond ADR-004/011 | T-01 only; later tasks follow Q1 (rule-class namespaces) and Q5 (`/api/health`) | **Needs BO acceptance** (proposed as editorial) |
+
 ## Lesson recorded
 From G3 onwards every gate decision is requested in writing (message or e-mail) and stored as evidence before the gate is marked passed. Verbal approvals are still recorded, but as `Verbal` until confirmed.
 

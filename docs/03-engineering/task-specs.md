@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.1 · 2026-12-14 · Status: submitted for Gate G3** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.2 · 2026-12-16 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -40,6 +40,17 @@
 **Data.** None (database created by T-02).
 **Errors / edge cases.** App refuses to start without certificates in non-development; health returns 200 only when the DB connection opens.
 **Depends on.** — · **Unblocks.** T-02, T-03.
+**Decisions added during the build (2026-12-16, AI Lead, issue #14 — agent proposals accepted; later tasks follow them).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | How TC-074 finds "rule classes" | Rule classes live in a `Rules` namespace (`Features/<Name>/Rules/`, `Shared/Rules/`); every type in `Shared/Domain/` counts as rule code too. The architecture test checks those namespaces |
+| Q2 | Variables of `.env.example` | `ASPNETCORE_ENVIRONMENT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `ConnectionStrings__Default`, `Map__TileUrl`, `GEOASSETS_ADMIN_USERNAME`, `GEOASSETS_ADMIN_PASSWORD` and the certificate settings of Q3 |
+| Q3 | Certificate form | HTTPS: mkcert PEM (`certs/tls.pem`, `certs/tls-key.pem`) loaded by Kestrel through `Kestrel__Certificates__Default__Path` / `__KeyPath`. Data Protection: `openssl` `.pfx` (`certs/dataprotection.pfx`), password written into `.env` by setup (`DataProtection__CertificatePassword`), mounted as a Docker secret. T-01 only checks that both files exist outside Development (refuse to start otherwise); wiring Data Protection to the database stays in T-02/T-04 |
+| Q4 | mkcert missing | `scripts/dev/setup` stops with a clear install hint (README links to mkcert); it installs nothing |
+| Q5 | `/health` and the database | Plain `NpgsqlConnection` (Npgsql, PostgreSQL licence; no health-check package); path `/api/health` (contract base path); 200 when the connection opens, 503 otherwise |
+| Q6 | NuGet licence inventory tool | `nuget-license` dotnet tool (Apache-2.0) + a small script that writes `THIRD-PARTY-LICENSES.md` and fails when a runtime package's licence is not on the ADR-011 allow-list |
+| Q7 | Secret scan in CI | gitleaks CLI binary downloaded in CI (MIT, no key); not `gitleaks-action` (needs a licence key for organisation repositories) |
+| Q8 | Tile hosts in the CSP | T-01: `img-src` gets only the origin of `Map__TileUrl`; how the Esri hybrid hosts are configured is decided in T-13 |
 
 ## T-02 — Database foundation and boundary (S0)
 **Goal.** Schema, extensions, boundary and seed in place, with the boundary source checked.
