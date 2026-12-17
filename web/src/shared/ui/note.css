@@ -1,0 +1,3 @@
+/* Ported from the G2 prototype (v1.4.4): .note (inline notice) — .err-n error variant */
+.note { display: flex; gap: 10px; border-radius: var(--r); padding: 12px 14px; margin-top: 12px; font-size: 14px; border: 1px solid; }
+.note.err-n { border-color: var(--err-line); background: var(--out-t); color: var(--err-ink); }

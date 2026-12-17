@@ -1,10 +1,12 @@
-// Placeholder session until T-05 (task-specs T-03 Q6, D-48): a fixed Admin, the prototype's mock user.
-// T-05 replaces this hook with the real session (GET /api/auth/me); every route is open until then.
-export type Role = 'ADMIN' | 'VIEWER';
-export type Session = { fullName: string; username: string; role: Role };
+// The signed-in user (GET /auth/me) for screens inside the session guard (app/RequireSession) — T-05 replaced the
+// T-03 placeholder (task-specs T-03 Q6). `null` only for the moment between sign-out and the guard's redirect.
+// The server still enforces every role rule (FR-02).
+import type { Me, Role } from '../api/auth';
+import { useMe } from './useMe';
 
-const placeholder: Session = { fullName: 'خالد العتيبي', username: 'khalid', role: 'ADMIN' };
+export type { Role };
+export type Session = Pick<Me, 'fullName' | 'username' | 'role'>;
 
-export function useSession(): Session {
-  return placeholder;
+export function useSession(): Session | null {
+  return useMe().data ?? null;
 }

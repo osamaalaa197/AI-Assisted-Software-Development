@@ -1,11 +1,17 @@
 // AppShell (design-system catalogue): header with navigation, language switch, user and sign-out; bottom tab
 // bar on mobile (ui-spec §3). Converted from the prototype's shell() (G2 v1.4.4), CR (proposal) parts left out.
+// Sign-out (T-05) ends the session on the server; if it fails other than with 401, the page body shows the error
+// with Retry instead of pretending the user is signed out (the session may still be live).
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useSession } from '../features/auth/hooks/useSession';
+import { useSignOut } from '../features/auth/hooks/useSignOut';
+import { ApiError } from '../shared/api/client';
 import { initials } from '../shared/lib/text';
 import { setLang, type Lang } from '../shared/lib/i18n';
+import { ErrorState } from '../shared/ui/ErrorState';
 import { Icon, type IconName } from '../shared/ui/Icon';
+import '../shared/ui/brand.css';
 import '../shared/ui/button.css';
 import './shell.css';
 
@@ -23,8 +29,11 @@ function section(path: string) {
 export function Shell() {
   const { t, i18n } = useTranslation();
   const session = useSession();
-  const admin = session.role === 'ADMIN';
+  const signOut = useSignOut();
   const active = section(useLocation().pathname);
+  if (!session) return null; // signed out: the session guard is redirecting to sign-in
+  const signOutFailed = signOut.isError && !(signOut.error instanceof ApiError && signOut.error.status === 401);
+  const admin = session.role === 'ADMIN';
   const lang = i18n.language as Lang;
   const other: Lang = lang === 'ar' ? 'en' : 'ar';
 
@@ -68,13 +77,14 @@ export function Shell() {
             <span className="avatar" aria-hidden="true">{initials(session.fullName)}</span>
             <span className="meta"><bdi>{session.fullName}</bdi><small>{t(session.role)}</small></span>
           </div>
-          <Link className="icon-btn" to="/login" title={t('signout')} aria-label={t('signout')}>
+          <button type="button" className="icon-btn" title={t('signout')} aria-label={t('signout')}
+            disabled={signOut.isPending} onClick={() => signOut.mutate()}>
             <Icon name="out" flip />
-          </Link>
+          </button>
         </div>
       </header>
       <main>
-        <Outlet />
+        {signOutFailed ? <ErrorState error={signOut.error} onRetry={() => signOut.mutate()} /> : <Outlet />}
       </main>
       <nav className="tabbar" aria-label={t('mainNav')}>
         {link(nav[0]!)}

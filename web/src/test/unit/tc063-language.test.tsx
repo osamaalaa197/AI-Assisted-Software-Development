@@ -35,7 +35,7 @@ describe('TC-063 language and direction', () => {
     expect(await screen.findByRole('heading', { level: 1, name: en.dashboard })).toBeInTheDocument();
     const nav = screen.getAllByRole('navigation', { name: en.mainNav })[0]!;
     for (const label of [en.dashboard, en.assets, en.categories, en.users]) expect(nav).toHaveTextContent(label);
-    expect(screen.getByRole('link', { name: en.signout })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.signout })).toBeInTheDocument();
     expect(document.title).toBe(`${en.dashboard} · ${en.app}`);
     // No Arabic letter is left in the English shell except the user's own name (user text, shown as entered)
     // and the language switch, which names the other language in that language («العربية», lang="ar").
@@ -59,7 +59,7 @@ describe('TC-063 language and direction', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
     expect(storedLang()).toBe('ar');
     renderRoute('/', storedLang());
-    await act(() => userEvent.click(screen.getByRole('button', { name: ar.lang })));
+    await act(async () => userEvent.click(await screen.findByRole('button', { name: ar.lang })));
     expect(document.documentElement).toHaveAttribute('dir', 'ltr');
   });
 

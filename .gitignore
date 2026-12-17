@@ -24,4 +24,6 @@ web/node_modules/
 src/GeoAssets.Api/wwwroot/
 web/test-results/
 web/playwright-report/
+# Saved E2E session (e2e/auth.setup.ts): a live session cookie of the run's admin
+web/e2e/.auth/
 web/blob-report/

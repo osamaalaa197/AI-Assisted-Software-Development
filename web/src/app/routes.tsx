@@ -1,4 +1,5 @@
 // Routes fixed by task-specs T-03 (SCR ids from screen-fr-matrix). Feature pages are reached only through here.
+// Every route except sign-in is behind the session guard (T-05).
 import type { RouteObject } from 'react-router';
 import { AssetDetailsPage } from '../features/assets/pages/AssetDetailsPage';
 import { AssetFormPage } from '../features/assets/pages/AssetFormPage';
@@ -10,12 +11,17 @@ import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
 import { UsersPage } from '../features/users/pages/UsersPage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RequireSession } from './RequireSession';
 import { Shell } from './Shell';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <SignInPage /> }, // SCR-01
   {
-    element: <Shell />,
+    element: (
+      <RequireSession>
+        <Shell />
+      </RequireSession>
+    ),
     children: [
       { path: '/', element: <DashboardPage /> }, // SCR-02
       { path: '/map', element: <AssetMapPage /> }, // SCR-03

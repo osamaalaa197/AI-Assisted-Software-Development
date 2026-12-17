@@ -29,6 +29,7 @@ for (const lang of LANGS) {
 test('TC081_shell_targets_are_at_least_44px_on_mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await page.locator('h1').waitFor(); // the shell renders once the session check has answered (T-05)
   const targets = page.locator('header.top a:visible, header.top button:visible, nav.tabbar a:visible');
   const count = await targets.count();
   expect(count).toBeGreaterThan(5);

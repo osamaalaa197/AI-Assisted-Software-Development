@@ -71,7 +71,7 @@ jobs:
           path: web/test-results/
 
   e2e:
-    name: E2E on the compose stack (Playwright + axe, TC-081 visual) — T-03
+    name: E2E on the compose stack (Playwright + axe, TC-081 visual) — T-03, sign-in T-05
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -96,8 +96,13 @@ jobs:
           cp .env.example .env
           pw="$(openssl rand -hex 16)"
           sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${pw}/" .env
+          admin_pw="$(openssl rand -hex 12)"
+          echo "::add-mask::${admin_pw}"
           sed -i "s/^GEOASSETS_ADMIN_USERNAME=.*/GEOASSETS_ADMIN_USERNAME=e2e.admin/" .env
-          sed -i "s/^GEOASSETS_ADMIN_PASSWORD=.*/GEOASSETS_ADMIN_PASSWORD=$(openssl rand -hex 12)/" .env
+          sed -i "s/^GEOASSETS_ADMIN_PASSWORD=.*/GEOASSETS_ADMIN_PASSWORD=${admin_pw}/" .env
+          # Playwright signs in as this first admin (T-05: e2e/auth.setup.ts, TC-001, TC-005).
+          echo "E2E_ADMIN_USERNAME=e2e.admin" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_PASSWORD=${admin_pw}" >> "$GITHUB_ENV"
           bash scripts/dev/setup
       - name: Start app, db and the tile stub
         run: |
