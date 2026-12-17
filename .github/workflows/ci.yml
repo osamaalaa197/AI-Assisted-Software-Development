@@ -211,5 +211,6 @@ jobs:
 
       - name: Image scan (Trivy, High/Critical fail)
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
-            image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress geoassets:ci
+          # .trivyignore: named exceptions only, each with a decision and an expiry date (D-47).
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" "$TRIVY_IMAGE" \
+            image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress --ignorefile /.trivyignore geoassets:ci
