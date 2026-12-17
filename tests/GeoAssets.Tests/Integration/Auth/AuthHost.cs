@@ -53,6 +53,10 @@ public sealed class AuthHost : IDisposable
         IReadOnlyDictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null) =>
         new(await db.StartedAppDatabaseAsync(), environment, settings, services);
 
+    /// <summary>The API on a new, empty database (only the seeded first admin), for tests that count admins (TC-017).</summary>
+    public static async Task<AuthHost> StartFreshAsync(PostGisFixture db) =>
+        new(await db.CreateEmptyDatabaseAsync(), "Development", null, null);
+
     public IServiceProvider Services => _factory.Services;
 
     /// <summary>A browser-like client: HTTPS, its own cookie jar, the app's Origin, optionally its own client IP.</summary>

@@ -1,6 +1,7 @@
 using GeoAssets.Api.Data;
 using GeoAssets.Api.Features.Auth;
 using GeoAssets.Api.Features.Health;
+using GeoAssets.Api.Features.Users;
 using GeoAssets.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,6 +42,7 @@ app.UseGeoAssetsRequestProtection();
 
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
+app.MapUsersEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

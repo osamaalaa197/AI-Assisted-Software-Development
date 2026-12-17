@@ -5,6 +5,14 @@ public static class ErrorCodes
 {
     public const string InvalidCredentials = "INVALID_CREDENTIALS";
     public const string InvalidValue = "INVALID_VALUE";
+    public const string Required = "REQUIRED";
+    public const string MaxLength = "MAX_LENGTH";
+
+    // T-07: users (FR-04, R-05).
+    public const string UsernameTaken = "USERNAME_TAKEN";
+    public const string SelfRoleChange = "SELF_ROLE_CHANGE";
+    public const string SelfDeactivate = "SELF_DEACTIVATE";
+    public const string LastActiveAdmin = "LAST_ACTIVE_ADMIN";
 
     // T-04 Q1 (D-46): codes for responses the contract gave only a status.
     public const string Unauthenticated = "UNAUTHENTICATED";
