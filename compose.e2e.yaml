@@ -1,0 +1,20 @@
+# E2E environment (task-specs T-03): docker compose -f compose.yaml -f compose.e2e.yaml up -d --build
+# Adds "tiles", a stub that answers every tile path with one blank PNG; Map__TileUrl points to it (and so the CSP).
+# Playwright runs on the host against https://localhost:8443 with the mkcert CA trusted. Never the real OSM servers.
+services:
+  tiles:
+    image: nginx:1.28.1-alpine
+    ports:
+      - "127.0.0.1:8444:8444"
+    volumes:
+      - ./web/e2e/tiles/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/e2e/tiles/blank-256.png:/usr/share/nginx/html/blank-256.png:ro
+      - ./certs/tls.pem:/certs/tls.pem:ro
+      - ./certs/tls-key.pem:/certs/tls-key.pem:ro
+
+  app:
+    depends_on:
+      tiles:
+        condition: service_started
+    environment:
+      Map__TileUrl: https://localhost:8444/{z}/{x}/{y}.png

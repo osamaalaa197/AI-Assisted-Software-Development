@@ -1,0 +1,15 @@
+/* Ported from the G2 prototype (v1.4.4): document-wide rules (tokens only). */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5; }
+::selection { background: var(--primary-t2); color: var(--text); }
+* { scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+a { color: var(--primary); text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.num-t { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+bdi, .num-t { unicode-bidi: isolate; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.login-main { display: grid; place-items: center; padding: 32px; min-height: 100vh; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

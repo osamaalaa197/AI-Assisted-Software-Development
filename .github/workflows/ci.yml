@@ -1,5 +1,5 @@
-# Build, tests and the supply-chain gates of ADR-011 v1.2 that apply before web/ exists (T-01, TC-079 part).
-# The npm gates (npm audit, npm licence inventory) are added by T-03. traceability.yml stays as is.
+# Build, tests and the supply-chain gates of ADR-011 v1.2 (T-01; web/, E2E and the npm gates added by T-03).
+# traceability.yml stays as is.
 name: ci
 on:
   pull_request:
@@ -27,6 +27,10 @@ jobs:
         run: dotnet restore GeoAssets.sln
       - name: Build
         run: dotnet build GeoAssets.sln -c Release --no-restore
+      - name: OpenAPI document is up to date (written by the build, input of the web client — T-03 Q2)
+        run: |
+          git diff --exit-code -- web/openapi.json \
+            || { echo "::error::web/openapi.json differs from the API. Build the API and commit web/openapi.json."; exit 1; }
       - name: Test (Testcontainers starts postgis/postgis:17-3.5)
         run: dotnet test GeoAssets.sln -c Release --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults
       - name: Upload test results
@@ -35,6 +39,94 @@ jobs:
         with:
           name: test-results
           path: TestResults/
+
+  web:
+    name: Web (generated files, lint, types, unit tests, build) — T-03
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Generated files are up to date (tokens, AR/EN strings incl. a message for every API error code, API types)
+        run: npm run gen:check
+      - name: Lint (feature boundaries, no raw colours, react/no-danger)
+        run: npm run lint
+      - name: Unit tests (Vitest)
+        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=test-results/unit.xml
+      - name: Build (tsc strict + Vite)
+        run: npm run build:app
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-unit-results
+          path: web/test-results/
+
+  e2e:
+    name: E2E on the compose stack (Playwright + axe, TC-081 visual) — T-03
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies and the Playwright browsers
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium webkit
+      - name: Trust a local CA (mkcert) for Chromium (NSS) and the system store (WebKit)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mkcert libnss3-tools
+          mkdir -p "$HOME/.pki/nssdb"
+          certutil -d "sql:$HOME/.pki/nssdb" -N --empty-password 2>/dev/null || true
+      - name: Settings for this run (throw-away values, never reused)
+        run: |
+          cp .env.example .env
+          pw="$(openssl rand -hex 16)"
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${pw}/" .env
+          sed -i "s/^GEOASSETS_ADMIN_USERNAME=.*/GEOASSETS_ADMIN_USERNAME=e2e.admin/" .env
+          sed -i "s/^GEOASSETS_ADMIN_PASSWORD=.*/GEOASSETS_ADMIN_PASSWORD=$(openssl rand -hex 12)/" .env
+          bash scripts/dev/setup
+      - name: Start app, db and the tile stub
+        run: |
+          docker compose -f compose.yaml -f compose.e2e.yaml up -d --build
+          for i in $(seq 1 60); do
+            curl -fsS https://localhost:8443/api/health && exit 0
+            sleep 3
+          done
+          docker compose -f compose.yaml -f compose.e2e.yaml logs app
+          exit 1
+      - name: Playwright (Chromium + WebKit, axe; TC-081 visual in Chromium)
+        working-directory: web
+        env:
+          E2E_BASE_URL: https://localhost:8443
+        run: npx playwright test
+      - name: Upload Playwright report (differences above the threshold are listed here)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report/
+            web/test-results/
+      - name: Compose logs
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.e2e.yaml logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose -f compose.yaml -f compose.e2e.yaml down -v
 
   boundary-check:
     name: Boundary source check (TC-085, ADR-008 v3.1) — re-run on the committed files, no download
@@ -55,7 +147,7 @@ jobs:
         run: python scripts/data/check-boundary.py --verify
 
   supply-chain:
-    name: Supply-chain gates (secrets, NuGet vulnerabilities, licences, image)
+    name: Supply-chain gates (TC-079 — secrets, NuGet/npm vulnerabilities, licences, image)
     runs-on: ubuntu-latest
     env:
       GITLEAKS_VERSION: 8.30.1
@@ -88,12 +180,27 @@ jobs:
           dotnet list GeoAssets.sln package --vulnerable --include-transitive --format json > vulnerable.json
           python3 scripts/ci/nuget-vulnerabilities.py vulnerable.json
 
-      - name: NuGet licence inventory and allow-list (runtime gated, development listed)
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: npm install (web)
+        working-directory: web
+        run: npm ci
+
+      - name: npm vulnerabilities (High/Critical fail)
+        working-directory: web
+        run: npm audit --audit-level=high
+
+      - name: Licence inventory and allow-list — NuGet and npm (shipped packages gated, development listed)
         run: |
           dotnet nuget-license -i src/GeoAssets.Api/GeoAssets.Api.csproj -t -o Json > runtime.json
           # Development-only packages are listed, not gated: a package without an SPDX licence must not stop the run here.
           dotnet nuget-license -i tests/GeoAssets.Tests/GeoAssets.Tests.csproj -t -o Json > dev.json || true
-          python3 scripts/ci/licenses.py runtime.json dev.json
+          # npm: production dependencies are bundled into the image (gated); the full list is the inventory.
+          (cd web && npx license-checker --production --json > ../npm-prod.json && npx license-checker --json > ../npm-all.json)
+          python3 scripts/ci/licenses.py runtime.json dev.json npm-prod.json npm-all.json
           if ! git diff --exit-code -- THIRD-PARTY-LICENSES.md; then
             echo "::error::THIRD-PARTY-LICENSES.md is out of date. Regenerate it (scripts/ci/licenses.py) and commit."
             exit 1
@@ -104,5 +211,6 @@ jobs:
 
       - name: Image scan (Trivy, High/Critical fail)
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
-            image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress geoassets:ci
+          # .trivyignore: named exceptions only, each with a decision and an expiry date (D-47).
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" "$TRIVY_IMAGE" \
+            image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress --ignorefile /.trivyignore geoassets:ci
