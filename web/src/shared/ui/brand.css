@@ -1,0 +1,4 @@
+/* Ported from the G2 prototype (v1.4.4): .brand (logo mark + app name) — header (AppShell) and sign-in page */
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.brand .mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: grid; place-items: center; color: var(--on-primary); }
+.brand .mark svg { width: 20px; height: 20px; }

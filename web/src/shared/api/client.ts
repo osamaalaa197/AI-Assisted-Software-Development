@@ -35,20 +35,48 @@ function cookie(name: string): string | undefined {
   return entry ? decodeURIComponent(entry.slice(name.length + 1)) : undefined;
 }
 
-/** Calls the API; `path` may carry a query string after a typed path. */
-export async function apiFetch<T = unknown>(path: ApiPath | `${ApiPath}?${string}`, init: RequestInit = {}): Promise<T> {
-  const method = (init.method ?? 'GET').toUpperCase();
+async function send(path: string, init: RequestInit, method: string, write: boolean): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
-  if (!SAFE_METHODS.has(method)) {
+  if (write) {
     const token = cookie('XSRF-TOKEN');
     if (token) headers.set('X-XSRF-TOKEN', token);
   }
-  let response: Response;
   try {
-    response = await fetch(path, { ...init, method, headers, credentials: 'same-origin' });
+    return await fetch(path, { ...init, method, headers, credentials: 'same-origin' });
   } catch (error) {
     throw new NetworkError(error);
+  }
+}
+
+/** A fresh `XSRF-TOKEN` cookie for the current user (api-contract GET /auth/antiforgery). */
+async function fetchXsrfToken() {
+  const response = await send('/api/auth/antiforgery', {}, 'GET', false);
+  if (!response.ok) throw new ApiError(response.status, null);
+}
+
+async function isAntiforgeryRejection(response: Response) {
+  if (response.status !== 400) return false;
+  try {
+    return ((await response.clone().json()) as ProblemDetails).code === 'ANTIFORGERY_INVALID';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Calls the API; `path` may carry a query string after a typed path. Writes carry the antiforgery token: fetched
+ * first when there is none yet; on ANTIFORGERY_INVALID a fresh token is fetched and the request retried once
+ * (task-specs T-04 Q1, D-46) — a second rejection is thrown like any error (its message is the 500 message).
+ */
+export async function apiFetch<T = unknown>(path: ApiPath | `${ApiPath}?${string}`, init: RequestInit = {}): Promise<T> {
+  const method = (init.method ?? 'GET').toUpperCase();
+  const write = !SAFE_METHODS.has(method);
+  if (write && !cookie('XSRF-TOKEN')) await fetchXsrfToken();
+  let response = await send(path, init, method, write);
+  if (write && (await isAntiforgeryRejection(response))) {
+    await fetchXsrfToken();
+    response = await send(path, init, method, write);
   }
   if (!response.ok) {
     let problem: ProblemDetails | null = null;

@@ -2,9 +2,12 @@
 // CI: against the compose stack (compose.yaml + compose.e2e.yaml) on https://localhost:8443 with the mkcert CA
 // trusted; never the real tile servers (ADR-006). E2E_BASE_URL overrides it (local runs: `vite preview`).
 // TC-081 visual conformance runs in Chromium only, against the G2 prototype baselines in src/test/visual/baseline/.
+// Sessions (T-05 Q2): the "setup" project signs in once as the E2E admin (E2E_ADMIN_USERNAME / E2E_ADMIN_PASSWORD,
+// the first admin of the run's .env) and Chromium/WebKit reuse it; the visual project fakes GET /api/auth/me.
 import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.E2E_BASE_URL ?? 'https://localhost:8443';
+const ADMIN_STATE = 'e2e/.auth/admin.json'; // written by e2e/auth.setup.ts (same path as ADMIN_STATE in e2e/support.ts)
 
 export default defineConfig({
   testDir: 'e2e',
@@ -26,8 +29,19 @@ export default defineConfig({
     ignoreHTTPSErrors: process.env.E2E_INSECURE_LOCAL === '1',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } }, testIgnore: /tc081-visual/ },
-    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1366, height: 768 } }, testIgnore: /tc081-visual/ },
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
+      dependencies: ['setup'],
+      testIgnore: /tc081-visual/,
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
+      dependencies: ['setup'],
+      testIgnore: /tc081-visual/,
+    },
     { name: 'visual', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } }, testMatch: /tc081-visual/ },
   ],
 });

@@ -11,5 +11,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .num-t { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 bdi, .num-t { unicode-bidi: isolate; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.login-main { display: grid; place-items: center; padding: 32px; min-height: 100vh; }
+@media (min-width: 821px) { .show-m { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

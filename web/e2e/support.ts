@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export type Lang = 'ar' | 'en';
 export const LANGS: Lang[] = ['ar', 'en'];
@@ -28,6 +28,33 @@ export const strings: Record<Lang, Record<string, unknown>> = {
   en: JSON.parse(readFileSync(join(web, 'src/shared/lib/i18n/en.json'), 'utf8')),
 };
 export const text = (lang: Lang, key: string) => strings[lang][key] as string;
+
+/**
+ * The E2E admin: the first admin of the run's .env (CI passes the throw-away values, T-05 Q2). The session saved by
+ * auth.setup.ts is used by every Chromium/WebKit test unless the test opens a signed-out context itself.
+ */
+export const ADMIN = {
+  username: process.env.E2E_ADMIN_USERNAME ?? '',
+  password: process.env.E2E_ADMIN_PASSWORD ?? '',
+};
+export const ADMIN_STATE = join(here, '.auth/admin.json');
+export const SIGNED_OUT = { cookies: [], origins: [] };
+
+/** POST /api/auth/login with the app's Origin (T-04 Q2), as the browser sends it. */
+export async function signInByApi(request: APIRequestContext, username: string, password: string) {
+  if (!username || !password) throw new Error('Set E2E_ADMIN_USERNAME and E2E_ADMIN_PASSWORD (the first admin of .env).');
+  const origin = new URL((await request.get('/api/health')).url()).origin;
+  const response = await request.post('/api/auth/login', { data: { username, password }, headers: { Origin: origin } });
+  expect(response.status(), 'sign-in of the E2E admin').toBe(204);
+}
+
+/** The prototype's mock Admin (G2 v1.4.4), shown in the header of the TC-081 baselines. */
+export const PROTOTYPE_ADMIN = { id: 1, fullName: 'خالد العتيبي', username: 'khalid', role: 'ADMIN' };
+
+/** Answers GET /api/auth/me in the browser only (T-05 Q1/Q2): for UI-only checks; the server enforces roles. */
+export async function fakeSession(page: Page, me: { id: number; fullName: string; username: string; role: string }) {
+  await page.route('**/api/auth/me', (route) => route.fulfill({ json: me }));
+}
 
 /** Language chosen before the page loads (as a returning user). */
 export async function useLang(page: Page, lang: Lang) {
@@ -88,8 +115,10 @@ export async function openPrototype(page: Page, hash: string, lang: Lang) {
 /**
  * Opens an app screen for the visual comparison: same language, body hidden, fonts loaded. The app's CSP
  * (style-src 'self') refuses an injected <style>, so the body is hidden through the element's style instead.
+ * The header shows the prototype's user, as in the baselines (T-05 Q2): the session answer is faked in the browser.
  */
 export async function openApp(page: Page, path: string, lang: Lang) {
+  await fakeSession(page, PROTOTYPE_ADMIN);
   await useLang(page, lang);
   await page.goto(path);
   await page.locator('h1').waitFor();

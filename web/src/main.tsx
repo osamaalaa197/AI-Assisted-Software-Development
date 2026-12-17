@@ -12,8 +12,9 @@ import { routes } from './app/routes';
 import { initI18n } from './shared/lib/i18n';
 
 initI18n();
+const router = createBrowserRouter(routes);
 createRoot(document.getElementById('app')!).render(
   <StrictMode>
-    <App router={createBrowserRouter(routes)} queryClient={createQueryClient()} />
+    <App router={router} queryClient={createQueryClient(router)} />
   </StrictMode>,
 );
