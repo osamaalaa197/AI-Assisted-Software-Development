@@ -3,7 +3,7 @@
 
 Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MIT, PostgreSQL (ODbL for data); OFL-1.1 for font packages only (@fontsource/ibm-plex-sans-arabic; task-specs T-03 Q3, D-48). A paid licence is refused in any scope without BO approval (Q71).
 
-## Runtime NuGet packages (in the image, gated) — 35
+## Runtime NuGet packages (in the image, gated) — 39
 | Package | Version | Licence | Project |
 |---|---|---|---|
 | EFCore.NamingConventions | 10.0.1 | Apache-2.0 |  |
@@ -34,6 +34,10 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | PostgreSQL | https://github.com/npgsql/efcore.pg |
 | Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite | 10.0.4 | PostgreSQL | https://github.com/npgsql/efcore.pg |
 | Npgsql.NetTopologySuite | 10.0.4 | PostgreSQL | https://github.com/npgsql/npgsql |
+| SkiaSharp | 4.159.0 | MIT | https://go.microsoft.com/fwlink/?linkid=868515 |
+| SkiaSharp.NativeAssets.Linux.NoDependencies | 4.159.0 | MIT | https://go.microsoft.com/fwlink/?linkid=868515 |
+| SkiaSharp.NativeAssets.macOS | 4.159.0 | MIT | https://go.microsoft.com/fwlink/?linkid=868515 |
+| SkiaSharp.NativeAssets.Win32 | 4.159.0 | MIT | https://go.microsoft.com/fwlink/?linkid=868515 |
 | System.CodeDom | 6.0.0 | MIT | https://dot.net/ |
 | System.Composition | 9.0.0 | MIT | https://dot.net/ |
 | System.Composition.AttributedModel | 9.0.0 | MIT | https://dot.net/ |
