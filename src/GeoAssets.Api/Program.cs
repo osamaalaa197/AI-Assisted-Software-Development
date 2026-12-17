@@ -1,5 +1,6 @@
 using GeoAssets.Api.Data;
 using GeoAssets.Api.Features.Auth;
+using GeoAssets.Api.Features.Categories;
 using GeoAssets.Api.Features.Health;
 using GeoAssets.Api.Infrastructure;
 
@@ -41,6 +42,7 @@ app.UseGeoAssetsRequestProtection();
 
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
+app.MapCategoryEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

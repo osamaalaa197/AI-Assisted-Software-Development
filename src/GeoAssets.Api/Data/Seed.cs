@@ -1,3 +1,4 @@
+using GeoAssets.Api.Shared;
 using GeoAssets.Api.Shared.Domain;
 using GeoAssets.Api.Shared.Rules;
 using Microsoft.AspNetCore.Identity;
@@ -11,7 +12,7 @@ namespace GeoAssets.Api.Data;
 /// </summary>
 public static class Seed
 {
-    /// <summary>FR-19, Arabic + English as in the SRS. <c>name_ar_norm</c> = <c>name_ar</c> until T-06 recomputes it.</summary>
+    /// <summary>FR-19, Arabic + English as in the SRS; <c>name_ar_norm</c> = <c>ArabicText.Normalise(name_ar)</c> (T-06 Q8).</summary>
     public static readonly (string Ar, string En)[] Categories =
     [
         ("أعمدة الإنارة", "Street lights"),
@@ -22,7 +23,7 @@ public static class Seed
     public static async Task CategoriesAsync(AppDbContext db, CancellationToken cancel)
     {
         if (await db.Categories.AnyAsync(cancel)) return; // only on a fresh installation
-        db.Categories.AddRange(Categories.Select(c => new Category { NameAr = c.Ar, NameArNorm = c.Ar, NameEn = c.En }));
+        db.Categories.AddRange(Categories.Select(c => new Category { NameAr = c.Ar, NameArNorm = ArabicText.Normalise(c.Ar), NameEn = c.En }));
         await db.SaveChangesAsync(cancel);
     }
 

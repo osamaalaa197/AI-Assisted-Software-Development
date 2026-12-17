@@ -26,14 +26,19 @@ export const BY_STATUS: Record<string, { status: number; key: ErrorKey }> = {
   INTERNAL_ERROR: { status: 500, key: 'errors.http500' },
 };
 
-/** API field names whose message is one ui-spec §6 row for both (date range; location). */
-const FIELD_ROW: Record<string, string> = { from: 'dateRange', to: 'dateRange', lat: 'location', lng: 'location' };
+/** API field names whose message is one ui-spec §6 row for several fields (date range; location; name length). */
+const FIELD_ROW: Record<string, string> = {
+  from: 'dateRange', to: 'dateRange', lat: 'location', lng: 'location', nameAr: 'name', nameEn: 'name',
+};
 
-/** Message key for one error; `field` picks a per-field message (e.g. MAX_LENGTH on notes). */
+/**
+ * Message key for one error; `field` picks that field's own code from `errors` (task-specs T-06 Q1: two fields may
+ * fail with different codes) and its per-field message (e.g. MAX_LENGTH on notes).
+ */
 export function errorKey(error: unknown, field?: string): ErrorKey {
   if (error instanceof NetworkError) return 'errors.network';
   if (!(error instanceof ApiError)) return 'errors.http500';
-  const code = error.problem?.code ?? (field ? error.problem?.errors?.[field]?.[0] : undefined);
+  const code = (field ? error.problem?.errors?.[field]?.[0] : undefined) ?? error.problem?.code;
   const byStatus = code ? BY_STATUS[code] : undefined;
   if (byStatus) return byStatus.key;
   if (code) {

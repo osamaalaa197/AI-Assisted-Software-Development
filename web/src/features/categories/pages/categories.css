@@ -1,0 +1,8 @@
+/* SCR-09 row layout as the prototype's inline styles: narrow actions column, buttons on one line, reason below. */
+.actions-col { width: 1%; background: var(--th-bg); }
+.row-actions { white-space: nowrap; }
+.row-actions .help { margin-top: 4px; white-space: normal; }
+/* Prototype .ghost-danger (row Delete button) and the delete dialog's item line. */
+.ghost-danger { color: var(--out); border-color: var(--err-line); }
+.ghost-danger:hover { background: var(--out-t); }
+.dlg-item { margin: 0; color: var(--muted); }

@@ -1,8 +1,11 @@
 // TC-065 (shared rule: every task that renders user text adds its surface): the header shows the signed-in
-// user's full name as text, never as HTML.
-import { screen } from '@testing-library/react';
+// user's full name as text, never as HTML; SCR-09 shows category names (table, row button names, delete dialog)
+// as text (T-06).
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { renderRoute } from './render';
+import en from '../../shared/lib/i18n/en.json';
+import { json, renderRoute } from './render';
 
 const payloads = ['<img src=x onerror="window.__xss=1">', '<script>window.__xss=1</script>'];
 
@@ -17,6 +20,21 @@ describe('TC-065 header user text', () => {
     const name = await screen.findByText(payload);
     expect(name.tagName).toBe('BDI');
     expect(document.querySelector('header img, header script')).toBeNull();
+    expect((window as { __xss?: number }).__xss).toBeUndefined();
+  });
+});
+
+describe('TC-065 category names (SCR-09)', () => {
+  it.each(payloads)('TC065_category_names_are_text_not_html %#', async (payload) => {
+    (globalThis as { __name?: string }).__name = 'Admin';
+    const user = userEvent.setup();
+    const rows = [{ id: 7, nameAr: payload, nameEn: payload, assetCount: 0 }];
+    renderRoute('/categories', 'en', { api: (path) => (path === '/api/categories' ? json(200, rows) : undefined) });
+    const cells = await screen.findAllByText(payload);
+    expect(cells.map((c) => c.tagName)).toEqual(['BDI', 'BDI']);
+    await user.click(screen.getByRole('button', { name: `${en.del}: ${payload}` }));
+    expect(within(screen.getByRole('dialog')).getByText(payload).tagName).toBe('BDI');
+    expect(document.querySelector('main img, main script, dialog img, dialog script')).toBeNull();
     expect((window as { __xss?: number }).__xss).toBeUndefined();
   });
 });
