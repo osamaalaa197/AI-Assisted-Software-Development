@@ -4,7 +4,7 @@
 
 # The SPA (web/), built into the API's wwwroot (task-specs T-03 Q1, D-48). The string/token/API-type checks
 # run in CI (web job); here only the type check and the bundle.
-FROM node:22-bookworm-slim AS web
+FROM node:26-bookworm-slim AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
