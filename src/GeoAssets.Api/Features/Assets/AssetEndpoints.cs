@@ -1,3 +1,4 @@
+using System.Globalization;
 using GeoAssets.Api.Data;
 using GeoAssets.Api.Features.Assets.Rules;
 using GeoAssets.Api.Infrastructure;
@@ -22,8 +23,8 @@ public static class AssetEndpoints
         public string? Name { get; set; }
         public int? CategoryId { get; set; }
         public string? Status { get; set; }
-        public double? Lat { get; set; }
-        public double? Lng { get; set; }
+        public string? Lat { get; set; }
+        public string? Lng { get; set; }
         public string? Notes { get; set; }
     }
 
@@ -32,8 +33,8 @@ public static class AssetEndpoints
         public string? Name { get; set; }
         public int? CategoryId { get; set; }
         public string? Status { get; set; }
-        public double? Lat { get; set; }
-        public double? Lng { get; set; }
+        public string? Lat { get; set; }
+        public string? Lng { get; set; }
         public string? Notes { get; set; }
         public uint? Version { get; set; }
     }
@@ -49,6 +50,14 @@ public static class AssetEndpoints
         double Lat, double Lng, string? Notes, DateTime RegisteredAt, DateTime UpdatedAt,
         bool HasPhoto, uint Version);
 
+    public sealed record NearbyItem(long Id, string AssetNumber, string Name, double DistanceM);
+
+    /// <summary>
+    /// The answer of <c>GET /assets/nearby</c> (api-contract v1.4): the inside check is built in T-08, the
+    /// <c>nearby</c> list is filled by T-10 (task-specs D-39), so it is always empty here.
+    /// </summary>
+    public sealed record NearbyResponse(bool InsideKsa, NearbyItem[] Nearby);
+
     public static IEndpointRouteBuilder MapAssetEndpoints(this IEndpointRouteBuilder app)
     {
         const string path = "/api/assets";
@@ -56,6 +65,11 @@ public static class AssetEndpoints
             .Produces<AssetResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
+        app.MapGet(path + "/nearby", NearbyAsync).RequireAuthorization(AuthSetup.AdminPolicy)
+            .Produces<NearbyResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
         app.MapPost(path, CreateAsync).RequireAuthorization(AuthSetup.AdminPolicy)
             .Accepts<CreateAssetForm>("multipart/form-data")
             .Produces<AssetResponse>(StatusCodes.Status201Created)
@@ -80,6 +94,43 @@ public static class AssetEndpoints
         var asset = await db.Assets.AsNoTracking().Include(a => a.Category)
             .SingleOrDefaultAsync(a => a.Id == id && !a.IsArchived, cancel);
         return asset is null ? AssetNotFound : Results.Ok(ToResponse(asset));
+    }
+
+    /// <summary>
+    /// Inside check for the map and the asset form (FR-22, FR-26; task-specs T-08 part 2). Coordinates arrive as
+    /// text so a non-numeric value is reported as <c>INVALID_COORDINATE</c> like a missing or out-of-range one
+    /// (TC-077). Without <c>categoryId</c> only <c>insideKsa</c> is answered; the <c>nearby</c> list is T-10.
+    /// </summary>
+    private static async Task<IResult> NearbyAsync(
+        string? lat, string? lng, string? categoryId, string? excludeId,
+        AppDbContext db, CancellationToken cancel)
+    {
+        var errors = new Dictionary<string, string[]>();
+        var latitude = AssetInput.Coordinate(lat, -90, 90);
+        var longitude = AssetInput.Coordinate(lng, -180, 180);
+        if (latitude is null) errors["lat"] = [ErrorCodes.InvalidCoordinate];
+        if (longitude is null) errors["lng"] = [ErrorCodes.InvalidCoordinate];
+
+        int? parsedCategoryId = null;
+        if (categoryId is not null)
+        {
+            if (int.TryParse(categoryId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) && id > 0)
+                parsedCategoryId = id;
+            else
+                errors["categoryId"] = [ErrorCodes.InvalidValue];
+        }
+
+        if (excludeId is not null &&
+            !(long.TryParse(excludeId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var excluded) && excluded > 0))
+            errors["excludeId"] = [ErrorCodes.InvalidValue];
+
+        if (parsedCategoryId is int category && !await CategoryExistsAsync(db, category, cancel))
+            errors["categoryId"] = [ErrorCodes.InvalidValue];
+
+        if (errors.Count > 0) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
+
+        var inside = await InsideKsaAsync(db, new GeoPoint(latitude!.Value, longitude!.Value), cancel);
+        return Results.Ok(new NearbyResponse(inside, []));
     }
 
     private static async Task<IResult> CreateAsync(

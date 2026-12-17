@@ -360,6 +360,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assets/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    lat?: string;
+                    lng?: string;
+                    categoryId?: string;
+                    excludeId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NearbyResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/assets": {
         parameters: {
             query?: never;
@@ -1081,10 +1148,8 @@ export interface components {
             /** Format: int32 */
             categoryId?: null | number | string;
             status?: null | string;
-            /** Format: double */
-            lat?: null | number | string;
-            /** Format: double */
-            lng?: null | number | string;
+            lat?: null | string;
+            lng?: null | string;
             notes?: null | string;
         };
         CreateUserRequest: {
@@ -1104,6 +1169,18 @@ export interface components {
             username: string;
             role: string;
         };
+        NearbyItem: {
+            /** Format: int64 */
+            id: number | string;
+            assetNumber: string;
+            name: string;
+            /** Format: double */
+            distanceM: number | string;
+        };
+        NearbyResponse: {
+            insideKsa: boolean;
+            nearby: components["schemas"]["NearbyItem"][];
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -1120,10 +1197,8 @@ export interface components {
             /** Format: int32 */
             categoryId?: null | number | string;
             status?: null | string;
-            /** Format: double */
-            lat?: null | number | string;
-            /** Format: double */
-            lng?: null | number | string;
+            lat?: null | string;
+            lng?: null | string;
             notes?: null | string;
             /** Format: uint32 */
             version?: null | number | string;
