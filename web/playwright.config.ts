@@ -14,7 +14,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }], ['junit', { outputFile: 'test-results/junit.xml' }]] : 'list',
   snapshotPathTemplate: 'src/test/visual/baseline/{arg}{ext}',
   expect: {
-    // Q7 (D-46): differences above 2 % of the pixels fail and are listed in the report.
+    // Q7 (D-48): differences above 2 % of the pixels fail and are listed in the report.
     toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled', caret: 'hide', scale: 'css' },
   },
   use: {

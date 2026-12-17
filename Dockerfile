@@ -2,7 +2,7 @@
 # Multi-stage: build the SPA with Node, build the API with the SDK, run on the ASP.NET Core runtime as a non-root
 # user, HTTPS only on 8443.
 
-# The SPA (web/), built into the API's wwwroot (task-specs T-03 Q1, D-46). The string/token/API-type checks
+# The SPA (web/), built into the API's wwwroot (task-specs T-03 Q1, D-48). The string/token/API-type checks
 # run in CI (web job); here only the type check and the bundle.
 FROM node:22-bookworm-slim AS web
 WORKDIR /src/web

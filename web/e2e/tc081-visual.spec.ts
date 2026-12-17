@@ -1,5 +1,5 @@
 // TC-081 (part: harness and the shell screens): each shell screen (AR/EN, 1366/390 px, light) is compared with
-// the G2 prototype (v1.4.4) screen. In T-03 only the shell is compared (Q7, D-46): the header and, on mobile,
+// the G2 prototype (v1.4.4) screen. In T-03 only the shell is compared (Q7, D-48): the header and, on mobile,
 // the tab bar are captured as elements (the body is hidden), so the threshold maxDiffPixelRatio 0.02 applies to
 // the shell itself, not to an almost empty page. Differences above it fail and are listed in the report.
 // Baselines: BASELINE=prototype npx playwright test --project=visual --update-snapshots=all
