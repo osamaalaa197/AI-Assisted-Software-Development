@@ -11,7 +11,7 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build:app
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY src/GeoAssets.Api/GeoAssets.Api.csproj src/GeoAssets.Api/
 RUN dotnet restore src/GeoAssets.Api/GeoAssets.Api.csproj
