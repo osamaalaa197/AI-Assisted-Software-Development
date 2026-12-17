@@ -1,6 +1,6 @@
 // TC-065 (shared rule: every task that renders user text adds its surface): the header shows the signed-in
 // user's full name as text, never as HTML.
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderRoute } from './render';
 
@@ -17,6 +17,26 @@ describe('TC-065 header user text', () => {
     const name = await screen.findByText(payload);
     expect(name.tagName).toBe('BDI');
     expect(document.querySelector('header img, header script')).toBeNull();
+    expect((window as { __xss?: number }).__xss).toBeUndefined();
+  });
+});
+
+// T-07: the users table (full name and username) and the set-password dialog title show user text as text.
+describe('TC-065 users screen user text', () => {
+  it.each(payloads)('TC065_users_table_and_dialog_title_show_names_as_text_not_html %#', async (payload) => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    const evil = { id: 7, fullName: payload, username: payload, role: 'VIEWER', isActive: true, createdAt: '2026-12-01T08:00:00Z' };
+    renderRoute('/users', 'en', {
+      api: (path) => (path === '/api/users' ? new Response(JSON.stringify([evil]), { status: 200, headers: { 'Content-Type': 'application/json' } }) : undefined),
+    });
+
+    await screen.findByRole('button', { name: `Password: ${payload}` });
+    const cells = within(screen.getByRole('main')).getAllByText(payload);
+    expect(cells.map((c) => c.tagName)).toEqual(['BDI', 'BDI']);
+    await user.click(screen.getByRole('button', { name: `Password: ${payload}` }));
+    expect(screen.getByRole('dialog')).toHaveAccessibleName(`Password: ${payload}`);
+    expect(document.querySelector('main img, main script, dialog img, dialog script')).toBeNull();
     expect((window as { __xss?: number }).__xss).toBeUndefined();
   });
 });
