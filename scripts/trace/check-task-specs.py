@@ -8,13 +8,15 @@ Checks docs/03-engineering/task-specs.md against the plan's task table:
     depends, directly or through other tasks, on every task holding a part (D-39);
   - every TC / FR / NFR / ADR id mentioned exists; every Parts item ends with a check.
 Exit 1 on any problem. Run from the repository root."""
-import re, sys, glob
+import re, sys
+from pathlib import Path
 plan = open('docs/03-engineering/implementation-plan.md', encoding='utf-8').read()
 specs = open('docs/03-engineering/task-specs.md', encoding='utf-8').read()
 tcs = set(re.findall(r'^\| (TC-\d{3}) \|', open('docs/05-qa/test-cases.md', encoding='utf-8').read(), re.M))
 srs = open('docs/01-business-analysis/SRS.md', encoding='utf-8').read()
 frs = set(re.findall(r'^\| ((?:FR|NFR)-\d{2}) \|', srs, re.M))
-adrs = {re.match(r'.*/(ADR-\d{3})', p).group(1) for p in glob.glob('docs/03-engineering/adr/ADR-*.md')}
+# pathlib + as_posix(): the same match with '/' (Linux CI) or '\\' (Windows) separators
+adrs = {re.match(r'.*/(ADR-\d{3})', p.as_posix()).group(1) for p in Path('docs/03-engineering/adr').glob('ADR-*.md')}
 
 def expand(text):
     """TC ids in a 'TC closed' / 'Closes' text -> {id: is_part}."""
