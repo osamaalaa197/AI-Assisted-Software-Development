@@ -26,6 +26,7 @@ public static class AssetEndpoints
         public string? Lat { get; set; }
         public string? Lng { get; set; }
         public string? Notes { get; set; }
+        public IFormFile? Photo { get; set; }
     }
 
     public sealed class UpdateAssetForm
@@ -37,6 +38,8 @@ public static class AssetEndpoints
         public string? Lng { get; set; }
         public string? Notes { get; set; }
         public uint? Version { get; set; }
+        public bool? RemovePhoto { get; set; }
+        public IFormFile? Photo { get; set; }
     }
 
     public sealed record CategoryRef(int Id, string NameAr, string NameEn);
@@ -70,6 +73,14 @@ public static class AssetEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden);
+        app.MapGet(path + "/{id:long}/photo", GetPhotoAsync).RequireAuthorization()
+            .Produces<byte[]>(StatusCodes.Status200OK, "image/jpeg", "image/png")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        app.MapGet(path + "/{id:long}/thumbnail", GetThumbnailAsync).RequireAuthorization()
+            .Produces<byte[]>(StatusCodes.Status200OK, "image/jpeg", "image/png")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
         app.MapPost(path, CreateAsync).RequireAuthorization(AuthSetup.AdminPolicy)
             .Accepts<CreateAssetForm>("multipart/form-data")
             .Produces<AssetResponse>(StatusCodes.Status201Created)
@@ -133,12 +144,44 @@ public static class AssetEndpoints
         return Results.Ok(new NearbyResponse(inside, []));
     }
 
+    /// <summary>
+    /// Serves the re-encoded photo or its thumbnail with the headers of ADR-010 v1.1. Archived assets, missing rows
+    /// and missing files are all 404, and the files stay reachable only through these signed-in endpoints.
+    /// </summary>
+    private static Task<IResult> GetPhotoAsync(
+        long id, AppDbContext db, IPhotoStore photoStore, HttpContext context, CancellationToken cancel) =>
+        ServePhotoAsync(id, false, db, photoStore, context, cancel);
+
+    private static Task<IResult> GetThumbnailAsync(
+        long id, AppDbContext db, IPhotoStore photoStore, HttpContext context, CancellationToken cancel) =>
+        ServePhotoAsync(id, true, db, photoStore, context, cancel);
+
+    private static async Task<IResult> ServePhotoAsync(
+        long id, bool thumbnail, AppDbContext db, IPhotoStore photoStore, HttpContext context,
+        CancellationToken cancel)
+    {
+        var asset = await db.Assets.AsNoTracking()
+            .SingleOrDefaultAsync(a => a.Id == id && !a.IsArchived, cancel);
+        if (asset?.PhotoPath is not { Length: > 0 } photoPath) return AssetNotFound;
+
+        var bytes = await photoStore.ReadAsync(photoPath, thumbnail, cancel);
+        if (bytes is null) return AssetNotFound;
+
+        var extension = Path.GetExtension(photoPath).ToLowerInvariant();
+        var contentType = extension == ".png" ? "image/png" : "image/jpeg";
+        context.Response.Headers["Content-Disposition"] = $"inline; filename=\"{asset.AssetNumber}{extension}\"";
+        context.Response.Headers["Cache-Control"] = "private, max-age=300";
+        return Results.File(bytes, contentType);
+    }
+
     private static async Task<IResult> CreateAsync(
-        [FromForm] CreateAssetForm? form, AppDbContext db, CancellationToken cancel)
+        [FromForm] CreateAssetForm? form, AppDbContext db, IPhotoStore photoStore, CancellationToken cancel)
     {
         form ??= new CreateAssetForm();
         var (values, errors) = AssetInput.Check(form.Name, form.CategoryId, form.Status, form.Lat, form.Lng, form.Notes);
-        if (values is null) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
+        var photo = await ReadPhotoAsync(form.Photo, cancel);
+        if (photo.ErrorCode is not null) errors["photo"] = [photo.ErrorCode];
+        if (values is null || errors.Count > 0) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
         if (!await CategoryExistsAsync(db, values.CategoryId, cancel)) return UnknownCategory;
         if (!await InsideKsaAsync(db, values.Location, cancel)) return OutsideKsa;
 
@@ -153,72 +196,177 @@ public static class AssetEndpoints
             SearchText = "",
             IsArchived = false,
         };
-        await using var transaction = await db.Database.BeginTransactionAsync(cancel);
-        db.Assets.Add(asset);
+
+        StagedPhoto? staged = null;
+        string? expectedPhotoPath = null;
+        var committed = false;
         try
         {
-            await db.SaveChangesAsync(cancel);
-        }
-        catch (DbUpdateException error) when (error.InnerException is PostgresException
-                                              {
-                                                  SqlState: PostgresErrorCodes.ForeignKeyViolation,
-                                              })
-        {
-            return UnknownCategory;
-        }
+            if (photo.Photo is { } processed)
+                staged = await photoStore.StageAsync(processed.Original, processed.Thumbnail, processed.Extension, cancel);
 
-        // The number arrives from the database on insert; search_text needs it, so the same row is updated once.
-        // registered_at and updated_at are both the database's now() of this transaction (server time).
-        await db.Entry(asset).ReloadAsync(cancel);
-        asset.SearchText = AssetInput.SearchText(asset.Name, asset.AssetNumber);
-        await db.SaveChangesAsync(cancel);
-        await transaction.CommitAsync(cancel);
+            await using var transaction = await db.Database.BeginTransactionAsync(cancel);
+            db.Assets.Add(asset);
+            try
+            {
+                await db.SaveChangesAsync(cancel);
+            }
+            catch (DbUpdateException error) when (error.InnerException is PostgresException
+                                                  {
+                                                      SqlState: PostgresErrorCodes.ForeignKeyViolation,
+                                                  })
+            {
+                return UnknownCategory;
+            }
+
+            // The number arrives from the database on insert; search_text needs it, so the same row is updated once.
+            // registered_at and updated_at are both the database's now() of this transaction (server time).
+            await db.Entry(asset).ReloadAsync(cancel);
+            asset.SearchText = AssetInput.SearchText(asset.Name, asset.AssetNumber);
+            await db.SaveChangesAsync(cancel);
+
+            // Save order of task-specs T-08: staged file -> DB insert/update -> move -> commit.
+            if (staged is not null)
+            {
+                expectedPhotoPath = StoredPhotoPath(asset.Id, staged);
+                asset.PhotoPath = await photoStore.CommitAsync(staged, asset.Id, cancel);
+                await db.SaveChangesAsync(cancel);
+            }
+            await transaction.CommitAsync(cancel);
+            committed = true;
+        }
+        finally
+        {
+            if (!committed && staged is not null)
+                await CleanupStagedAsync(photoStore, staged, expectedPhotoPath);
+        }
 
         var created = await ResponseByIdAsync(db, asset.Id, cancel);
         return Results.Created($"/api/assets/{asset.Id}", created);
     }
 
     private static async Task<IResult> UpdateAsync(
-        long id, [FromForm] UpdateAssetForm? form, AppDbContext db, CancellationToken cancel)
+        long id, [FromForm] UpdateAssetForm? form, AppDbContext db, IPhotoStore photoStore, CancellationToken cancel)
     {
         form ??= new UpdateAssetForm();
         var (values, errors) = AssetInput.Check(form.Name, form.CategoryId, form.Status, form.Lat, form.Lng, form.Notes);
+        var photo = await ReadPhotoAsync(form.Photo, cancel);
+        if (photo.ErrorCode is not null) errors["photo"] = [photo.ErrorCode];
         if (form.Version is null) errors["version"] = [ErrorCodes.InvalidValue];
         if (values is null || errors.Count > 0) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
         if (!await CategoryExistsAsync(db, values.CategoryId, cancel)) return UnknownCategory;
         if (!await InsideKsaAsync(db, values.Location, cancel)) return OutsideKsa;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancel);
-        var asset = await db.Assets.SingleOrDefaultAsync(a => a.Id == id && !a.IsArchived, cancel);
-        if (asset is null) return AssetNotFound;
-
-        db.Entry(asset).Property(a => a.Version).OriginalValue = form.Version!.Value;
-        asset.Name = values.Name;
-        asset.CategoryId = values.CategoryId;
-        asset.Status = values.Status;
-        asset.Location = GeoPointMapper.ToPoint(values.Location);
-        asset.Notes = values.Notes;
-        asset.SearchText = AssetInput.SearchText(values.Name, asset.AssetNumber);
-        asset.UpdatedAt = await db.Database.SqlQueryRaw<DateTime>("SELECT now() AS \"Value\"").SingleAsync(cancel);
+        StagedPhoto? staged = null;
+        string? expectedPhotoPath = null;
+        var committed = false;
+        string? oldPhotoPath = null;
+        string? newPhotoPath = null;
+        var photoChanged = false;
         try
         {
-            await db.SaveChangesAsync(cancel);
+            if (photo.Photo is { } processed)
+                staged = await photoStore.StageAsync(processed.Original, processed.Thumbnail, processed.Extension, cancel);
+
+            await using var transaction = await db.Database.BeginTransactionAsync(cancel);
+            var asset = await db.Assets.SingleOrDefaultAsync(a => a.Id == id && !a.IsArchived, cancel);
+            if (asset is null) return AssetNotFound;
+
+            oldPhotoPath = asset.PhotoPath;
+            db.Entry(asset).Property(a => a.Version).OriginalValue = form.Version!.Value;
+            asset.Name = values.Name;
+            asset.CategoryId = values.CategoryId;
+            asset.Status = values.Status;
+            asset.Location = GeoPointMapper.ToPoint(values.Location);
+            asset.Notes = values.Notes;
+            asset.SearchText = AssetInput.SearchText(values.Name, asset.AssetNumber);
+            asset.UpdatedAt = await db.Database.SqlQueryRaw<DateTime>("SELECT now() AS \"Value\"").SingleAsync(cancel);
+            try
+            {
+                await db.SaveChangesAsync(cancel);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict;
+            }
+            catch (DbUpdateException error) when (error.InnerException is PostgresException
+                                                  {
+                                                      SqlState: PostgresErrorCodes.ForeignKeyViolation,
+                                                  })
+            {
+                return UnknownCategory;
+            }
+
+            // A new photo wins over removePhoto=true (AI Lead decision, T-08 Q5). The old file is deleted only
+            // after a successful commit; a failure here leaves the old photo untouched (TC-083).
+            if (staged is not null)
+            {
+                expectedPhotoPath = StoredPhotoPath(asset.Id, staged);
+                newPhotoPath = await photoStore.CommitAsync(staged, asset.Id, cancel);
+                asset.PhotoPath = newPhotoPath;
+                photoChanged = true;
+                await db.SaveChangesAsync(cancel);
+            }
+            else if (form.RemovePhoto == true)
+            {
+                asset.PhotoPath = null;
+                newPhotoPath = null;
+                photoChanged = true;
+                await db.SaveChangesAsync(cancel);
+            }
+
+            await transaction.CommitAsync(cancel);
+            committed = true;
         }
-        catch (DbUpdateConcurrencyException)
+        finally
         {
-            return Conflict;
-        }
-        catch (DbUpdateException error) when (error.InnerException is PostgresException
-                                              {
-                                                  SqlState: PostgresErrorCodes.ForeignKeyViolation,
-                                              })
-        {
-            return UnknownCategory;
+            if (!committed && staged is not null)
+                await CleanupStagedAsync(photoStore, staged, expectedPhotoPath);
         }
 
-        await transaction.CommitAsync(cancel);
+        if (committed && photoChanged && oldPhotoPath is not null &&
+            !string.Equals(oldPhotoPath, newPhotoPath, StringComparison.Ordinal))
+            await TryDeletePhotoAsync(photoStore, oldPhotoPath);
+
         var updated = await ResponseByIdAsync(db, id, cancel);
         return updated is null ? AssetNotFound : Results.Ok(updated);
+    }
+
+    private static async Task<PhotoProcessingResult> ReadPhotoAsync(IFormFile? photo, CancellationToken cancel)
+    {
+        if (photo is null) return new PhotoProcessingResult(null, null);
+        await using var stream = photo.OpenReadStream();
+        using var memory = new MemoryStream();
+        await stream.CopyToAsync(memory, cancel);
+        return PhotoProcessor.Process(memory.ToArray());
+    }
+
+    private static string StoredPhotoPath(long assetId, StagedPhoto staged) =>
+        $"{assetId}/{staged.Token}{staged.Extension}";
+
+    private static async Task CleanupStagedAsync(IPhotoStore photoStore, StagedPhoto staged, string? expectedPath)
+    {
+        try
+        {
+            await photoStore.DiscardAsync(staged, CancellationToken.None);
+        }
+        catch
+        {
+            // Best effort: the original error is already on its way to the exception handler.
+        }
+        if (expectedPath is not null) await TryDeletePhotoAsync(photoStore, expectedPath);
+    }
+
+    private static async Task TryDeletePhotoAsync(IPhotoStore photoStore, string photoPath)
+    {
+        try
+        {
+            await photoStore.DeleteAsync(photoPath, CancellationToken.None);
+        }
+        catch
+        {
+            // The asset save is already committed; an orphaned old file is better than a failed response.
+        }
     }
 
     private static Task<bool> CategoryExistsAsync(AppDbContext db, int categoryId, CancellationToken cancel) =>

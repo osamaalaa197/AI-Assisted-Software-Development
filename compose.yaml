@@ -33,6 +33,7 @@ services:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ConnectionStrings__Default: ${ConnectionStrings__Default:?set ConnectionStrings__Default in .env}
       Map__TileUrl: ${Map__TileUrl:?set Map__TileUrl in .env}
+      Photos__Root: /data/photos
       GEOASSETS_ADMIN_USERNAME: ${GEOASSETS_ADMIN_USERNAME:-}
       GEOASSETS_ADMIN_PASSWORD: ${GEOASSETS_ADMIN_PASSWORD:-}
       ForwardedHeaders__KnownProxies: ${ForwardedHeaders__KnownProxies:-}
