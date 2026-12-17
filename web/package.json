@@ -46,6 +46,7 @@
     "jsdom": "31.3.0",
     "leaflet": "1.9.4",
     "leaflet.markercluster": "1.5.3",
+    "license-checker": "25.0.1",
     "openapi-typescript": "7.13.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",

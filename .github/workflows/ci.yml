@@ -147,7 +147,7 @@ jobs:
         run: python scripts/data/check-boundary.py --verify
 
   supply-chain:
-    name: Supply-chain gates (secrets, NuGet vulnerabilities, licences, image)
+    name: Supply-chain gates (TC-079 — secrets, NuGet/npm vulnerabilities, licences, image)
     runs-on: ubuntu-latest
     env:
       GITLEAKS_VERSION: 8.30.1
@@ -180,12 +180,27 @@ jobs:
           dotnet list GeoAssets.sln package --vulnerable --include-transitive --format json > vulnerable.json
           python3 scripts/ci/nuget-vulnerabilities.py vulnerable.json
 
-      - name: NuGet licence inventory and allow-list (runtime gated, development listed)
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: npm install (web)
+        working-directory: web
+        run: npm ci
+
+      - name: npm vulnerabilities (High/Critical fail)
+        working-directory: web
+        run: npm audit --audit-level=high
+
+      - name: Licence inventory and allow-list — NuGet and npm (shipped packages gated, development listed)
         run: |
           dotnet nuget-license -i src/GeoAssets.Api/GeoAssets.Api.csproj -t -o Json > runtime.json
           # Development-only packages are listed, not gated: a package without an SPDX licence must not stop the run here.
           dotnet nuget-license -i tests/GeoAssets.Tests/GeoAssets.Tests.csproj -t -o Json > dev.json || true
-          python3 scripts/ci/licenses.py runtime.json dev.json
+          # npm: production dependencies are bundled into the image (gated); the full list is the inventory.
+          (cd web && npx license-checker --production --json > ../npm-prod.json && npx license-checker --json > ../npm-all.json)
+          python3 scripts/ci/licenses.py runtime.json dev.json npm-prod.json npm-all.json
           if ! git diff --exit-code -- THIRD-PARTY-LICENSES.md; then
             echo "::error::THIRD-PARTY-LICENSES.md is out of date. Regenerate it (scripts/ci/licenses.py) and commit."
             exit 1
