@@ -159,6 +159,17 @@ describe('TC-005 session guard, return URL and sign-out', () => {
     expect(await screen.findByRole('heading', { level: 1, name: en.signin })).toBeInTheDocument();
   });
 
+  it('TC005_session_ended_during_use_goes_to_sign_in_with_a_return_url', async () => {
+    const r = renderRoute('/assets?q=1', 'en');
+    await screen.findByRole('heading', { level: 1, name: en.assets });
+    r.session.me = null; // e.g. deactivated by an admin (FR-08): every answer is now 401
+    await r.queryClient
+      .fetchQuery({ queryKey: ['assets'], queryFn: () => apiFetch('/api/auth/me') }) // any screen query
+      .catch(() => undefined);
+    await waitFor(() => expect(r.where()).toBe(signInPath('/assets?q=1')));
+    expect(await screen.findByRole('heading', { level: 1, name: en.signin })).toBeInTheDocument();
+  });
+
   it('TC005_session_check_failure_other_than_401_shows_the_error_with_retry', async () => {
     let down = true;
     renderRoute('/', 'en', { api: (path) => (path === '/api/auth/me' && down ? problem(500, 'INTERNAL_ERROR') : undefined) });

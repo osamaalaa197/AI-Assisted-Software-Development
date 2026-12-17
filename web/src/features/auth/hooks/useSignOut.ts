@@ -14,6 +14,7 @@ export function useSignOut() {
   };
   return useMutation({
     mutationFn: logout,
+    meta: { ownErrors: true },
     onSuccess: signedOut,
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) signedOut();

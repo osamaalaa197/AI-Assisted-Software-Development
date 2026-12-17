@@ -40,6 +40,7 @@ export function renderRoute(path: string, lang: Lang = 'ar', options: { me?: Me 
   const i18n = initI18n(lang);
   void i18n.changeLanguage(lang);
   const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const queryClient = createQueryClient(router);
   const where = () => router.state.location.pathname + router.state.location.search;
-  return { i18n, router, where, calls, session, ...render(<App router={router} queryClient={createQueryClient()} />) };
+  return { i18n, router, queryClient, where, calls, session, ...render(<App router={router} queryClient={queryClient} />) };
 }

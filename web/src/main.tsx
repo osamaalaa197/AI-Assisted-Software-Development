@@ -15,6 +15,6 @@ initI18n();
 const router = createBrowserRouter(routes);
 createRoot(document.getElementById('app')!).render(
   <StrictMode>
-    <App router={router} queryClient={createQueryClient()} />
+    <App router={router} queryClient={createQueryClient(router)} />
   </StrictMode>,
 );

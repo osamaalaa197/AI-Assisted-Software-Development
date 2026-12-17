@@ -11,7 +11,7 @@ import { errorKey } from '../../../shared/api/errors';
 import { setLang, type Lang } from '../../../shared/lib/i18n';
 import { Icon } from '../../../shared/ui/Icon';
 import { login, ME_KEY } from '../api/auth';
-import { useMe } from '../hooks/useMe';
+import { isSignedOut, useMe } from '../hooks/useMe';
 import { safeReturnUrl } from '../lib/returnUrl';
 import '../../../shared/ui/brand.css';
 import '../../../shared/ui/button.css';
@@ -69,6 +69,7 @@ export function SignInPage() {
 
   const signIn = useMutation({
     mutationFn: ({ username, password }: Record<FieldName, string>) => login(username, password),
+    meta: { ownErrors: true }, // a 403 here is the Origin check (T-04 Q2): its message, not the 403 page
     onSuccess: async () => {
       // The session check runs again for the new session; the fresh XSRF-TOKEN cookie is read on the next write.
       queryClient.removeQueries({ queryKey: ME_KEY });
@@ -77,7 +78,8 @@ export function SignInPage() {
     onError: (error) => setMessage(t(errorKey(error))),
   });
 
-  if (me.data) return <Navigate to={target} replace />;
+  // A failed re-check keeps the last user in `data`: a 401 after it still means signed out.
+  if (me.data && !isSignedOut(me)) return <Navigate to={target} replace />;
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
