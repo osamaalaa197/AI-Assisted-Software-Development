@@ -25,11 +25,19 @@ if (!OpenApiDocumentBuild.IsRunning)
     app.UseHsts();
 }
 
+// The built SPA (web/ → wwwroot) is served by the API (ADR-001, task-specs T-03 Q1): static files after the
+// security headers; any other non-file path gets index.html for the client router, never a path under /api.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapHealthEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.MapFallback("/api/{**path}", () => Results.NotFound()).ExcludeFromDescription();
+app.MapFallbackToFile("index.html");
 
 app.Run();
