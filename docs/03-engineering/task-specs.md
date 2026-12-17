@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.8 · 2026-12-17 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.9 · 2026-12-17 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -157,6 +157,15 @@
 **Parts.** 1. Sign-in page + guard — check: TC-001 E2E (other letter case → lands on the dashboard), TC-005 E2E (sign-out ends the session). 2. Role navigation, 401/403/404 — check: TC-006.
 **Errors / edge cases.** Antiforgery token fetched before the first write and re-read after sign-in; error codes mapped to approved messages.
 **Depends on.** T-03, T-04 · **Unblocks.** T-06, T-07, T-09, T-12, T-14.
+
+**Decisions added during the build (2026-12-17, AI Lead, issue #20, PR #80, D-49 — agent proposals accepted; later tasks follow them).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | How E2E gets a Viewer for TC-006 (no `POST /users` before T-07) | Playwright answers `GET /api/auth/me` with a Viewer in the browser. This is a UI-only check; server enforcement is TC-007/TC-076. T-07 may switch to a real Viewer |
+| Q2 | How existing E2E tests get a session | A setup project signs in once (storageState); CI passes the admin credentials. TC-081 visual fakes `/auth/me` with the prototype user so the G2 baselines still apply. TC-001/TC-005 sign in themselves |
+| Q3 | Viewer opens an admin-only route | The 403 page renders in place, inside the shell, as in the prototype. `/403` stays for API 403 answers |
+| Q4 | Signed-in user opens `/login` | Redirect to the return URL, or `/` |
+*Also done without a question (no behaviour beyond the spec):* the return-URL parameter is named `returnUrl`; a deliberate sign-out opens `/login` with no return URL; a failed sign-out (other than 401) keeps the user in place and shows ErrorState with Retry, because the session may still be live; 4xx answers are never retried.
 
 ## T-06 — Categories end to end (S2)
 **Goal.** Manage categories (bilingual, unique, delete guard), and provide the Arabic normaliser.
