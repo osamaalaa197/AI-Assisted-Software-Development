@@ -3,7 +3,7 @@
   python3 scripts/trace/test-report.py --release v0.1 [--junit results/*.xml results.trx ...] [--commit SHA] [--gate]
 Reads docs/05-qa/test-cases.md (what must be tested), docs/05-qa/results/<release>.csv (manual + earlier rows)
 and optional CI test reports — JUnit XML (Vitest, Playwright) or .trx (dotnet test) — whose test names contain
-the TC id, e.g. TC038_.... Writes the merged CSV back,
+the TC id, e.g. TC038_..., plus docs/05-qa/results/ci-jobs.csv (TCs verified by a CI job). Writes the merged CSV back,
 prints coverage / execution / pass rate per feature and the features NOT ready for acceptance (LIFECYCLE.md §2).
 --gate exits 1 if any feature of the release is not ready (use in CI / G5)."""
 import re, sys, csv, os, glob, argparse, datetime, xml.etree.ElementTree as ET
@@ -51,6 +51,18 @@ for f in a.junit:
         prev=rows.get(k)
         if prev and prev.get('commit')==a.commit and prev['result']=='Fail': continue   # any failing test of a TC fails the TC
         rows[k]={'tc':k,'result':res,'date':today,'commit':a.commit,'by':'CI','evidence':os.path.basename(f),'notes':name.strip()}
+# TCs verified by a CI job, not by a named test (e.g. TC-079, the supply-chain gates): one row per TC, release and
+# commit in docs/05-qa/results/ci-jobs.csv, evidence = the URL of the job run. Used only for the build being reported;
+# a failing named test of the same TC on that build still wins.
+JOBS='docs/05-qa/results/ci-jobs.csv'
+if os.path.exists(JOBS):
+    for j in csv.DictReader(open(JOBS,encoding='utf-8')):
+        if j['release']!=a.release or j['commit']!=a.commit: continue
+        if j['result'] not in ('Pass','Fail','Blocked','NotRun') or not j['evidence'].startswith('https://'):
+            sys.exit(f"{JOBS}: {j['tc']}: result must be Pass/Fail/Blocked/NotRun and evidence a job URL")
+        prev=rows.get(j['tc'])
+        if prev and prev.get('commit')==a.commit and prev['result']=='Fail': continue   # a failing named test wins
+        rows[j['tc']]={'tc':j['tc'],'result':j['result'],'date':j['date'],'commit':j['commit'],'by':'CI','evidence':j['evidence'],'notes':j['notes']}
 # TC parts (task-specs shared rule "TC parts", D-39): a TC passes only when its owning task — the one listing it in
 # "Closes." without "(part …)" — is merged; until then a passing part is recorded as NotRun with what has passed.
 # Merged tasks = TIME-LOG §Build rows with a Merged time. A failing part still records Fail.

@@ -1,6 +1,7 @@
 # Test results
 One CSV per release (`v0.1.csv` … `v1.0.csv`) with columns `tc,result,date,commit,by,evidence,notes`; `result` ∈ **Pass, Fail, Blocked, NotRun**.
 - **Automated** rows come from CI: `python3 scripts/trace/test-report.py --release v0.1 --commit <sha> --junit <reports>`. The reports are the CI artifacts of that commit: JUnit XML from Vitest (`web-unit-results/unit.xml`) and Playwright (`playwright-report/test-results/junit.xml`), and `.trx` from `dotnet test` (`test-results/results.trx`). Each automated test's name contains its TC id, e.g. `TC038_...`.
+- **TCs verified by a CI job** without a named test (e.g. TC-079, the supply-chain gates): one row in `ci-jobs.csv` (`tc,release,commit,result,date,evidence,notes`, evidence = the URL of the job run on that commit). `test-report.py` takes it for the build being reported; a failing named test of the same TC on that build still wins.
 - **TC parts** (task-specs shared rule): a TC passes only when its owning task (the one listing it in "Closes." without "(part …)") is merged, i.e. it has a TIME-LOG §Build row with a Merged time. Until then a passing part is recorded as `NotRun`, with a note naming the owner. A failing part still records `Fail`.
 - The traceability matrix's Result column is generated from these files (`gen-matrix.py`).
 - **Manual** rows (TCs marked `M`) are added by the tester with the date, the build/commit tested and an evidence file in `evidence/` (screenshot, short video, log).
