@@ -13,7 +13,7 @@
       "iso": "JOR",
       "rule": "a",
       "reason": "geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76)",
-      "bo_acceptance": false
+      "bo_acceptance": true
     },
     {
       "iso": "YEM",

@@ -43,7 +43,7 @@ public class BoundarySourceCheckTests(PostGisFixture db)
             Assert.Contains($"PASS ({point.GetProperty("rule").GetString()}) control point {point.GetProperty("iso").GetString()} " +
                             point.GetProperty("name").GetString(), notes);
         }
-        Assert.Contains("NEW — for BO acceptance", notes); // Iraq (D-44, Q77)
+        Assert.Contains("NEW — for BO acceptance", notes); // Jordan and Iraq (D-44, Q77)
     }
 
     [Fact]

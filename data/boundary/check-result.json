@@ -12,7 +12,7 @@
       "pass": false,
       "value_m": 3240,
       "limit_m": 1000,
-      "detail": "largest distance near lat 29.8176, lng 36.7579; geoBoundaries border 691.5 km, OSM segment 692.8 km; measured FAIL; second-source difference recorded: geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76); checked with control points instead",
+      "detail": "largest distance near lat 29.8176, lng 36.7579; geoBoundaries border 691.5 km, OSM segment 692.8 km; measured FAIL; second-source difference recorded: geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76); NEW — for BO acceptance; checked with control points instead",
       "excepted": true
     },
     {
