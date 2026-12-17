@@ -12,6 +12,8 @@ export type ProblemDetails = {
   status?: number;
   code?: string;
   errors?: Record<string, string[]>;
+  /** CATEGORY_IN_USE: assets (active and archived) that use the category (task-specs T-06 Q2). */
+  count?: number;
 };
 
 export class ApiError extends Error {
