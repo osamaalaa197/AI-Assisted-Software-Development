@@ -1,4 +1,5 @@
 using GeoAssets.Api.Data;
+using GeoAssets.Api.Features.Auth;
 using GeoAssets.Api.Features.Health;
 using GeoAssets.Api.Infrastructure;
 
@@ -7,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     AppDbContext.Configure(options, services.GetRequiredService<IConfiguration>().GetConnectionString("Default")!));
 builder.AddGeoAssetsDataProtection();
+builder.AddGeoAssetsAuth();
+builder.AddGeoAssetsRequestProtection();
 // OpenAPI document of the contract (task-specs T-03 Q2, D-48): served only in Development (api-contract).
 builder.Services.AddOpenApi();
 
@@ -20,24 +23,33 @@ if (!OpenApiDocumentBuild.IsRunning)
     DataProtectionSetup.WarnWhenUnencrypted(app);
     await DatabaseStartup.RunAsync(app.Services);
 
+    app.UseGeoAssetsForwardedHeaders();
     var tileOrigin = SecurityHeaders.TileOrigin(app.Configuration["Map:TileUrl"])!;
     app.UseSecurityHeaders(SecurityHeaders.ContentSecurityPolicy(tileOrigin));
     app.UseHsts();
 }
+app.UseProblemExceptionHandler();
 
 // The built SPA (web/ → wwwroot) is served by the API (ADR-001, task-specs T-03 Q1): static files after the
-// security headers; any other non-file path gets index.html for the client router, never a path under /api.
+// security headers and before authentication, so the app's files load without a session (T-04 deny by default
+// covers endpoints); any other non-file path gets index.html for the client router, never a path under /api.
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+app.UseGeoAssetsAuth();
+app.UseGeoAssetsRequestProtection();
+
 app.MapHealthEndpoints();
+app.MapAuthEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
+// Unknown API paths: 404 for a signed-in user, 401 without a session (deny by default, ADR-007 RV-SEC-18).
 app.MapFallback("/api/{**path}", () => Results.NotFound()).ExcludeFromDescription();
-app.MapFallbackToFile("index.html");
+// The SPA shell is public: its routes decide on sign-in through GET /api/auth/me (T-05).
+app.MapFallbackToFile("index.html").AllowAnonymous();
 
 app.Run();

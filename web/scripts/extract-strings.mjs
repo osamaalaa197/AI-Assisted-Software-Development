@@ -62,6 +62,15 @@ const ERROR_ROWS = {
   'Unexpected error (500)': 'http500',
 };
 const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry'];
+// api-contract v1.4 codes shown by their HTTP status with that status's message (task-specs T-04 Q1, D-46); the same
+// list as BY_STATUS in src/shared/api/errors.ts. They need no ui-spec §6 row; any other code still does.
+const BY_STATUS = {
+  UNAUTHENTICATED: 'http500', // 401 → sign-in page (T-05)
+  FORBIDDEN: 'http500', // 403 → 403 page (T-05)
+  ANTIFORGERY_INVALID: 'http500', // fresh token + one retry first (T-05)
+  TOO_MANY_ATTEMPTS: 'http429',
+  INTERNAL_ERROR: 'http500',
+};
 
 // ---------- 1. prototype table ----------
 function slice(html, start, end) {
@@ -184,8 +193,13 @@ for (const [a, b] of [['ar', 'en'], ['en', 'ar']]) {
   for (const key of keysOf(a)) if (!other.has(key)) problems.push(`key "${key}" exists in ${a} but not in ${b}`);
 }
 for (const lang of ['ar', 'en']) {
-  for (const code of [...apiCodes(), ...NON_API_KEYS]) {
-    if (!(code in result[lang].errors)) problems.push(`no ${lang} message for error "${code}" (ui-spec §6 → errors.${code})`);
+  const codes = apiCodes();
+  for (const code of [...codes, ...NON_API_KEYS]) {
+    const key = BY_STATUS[code] ?? code;
+    if (!(key in result[lang].errors)) problems.push(`no ${lang} message for error "${code}" (ui-spec §6 → errors.${key})`);
+  }
+  for (const code of Object.keys(BY_STATUS)) {
+    if (!codes.includes(code)) problems.push(`BY_STATUS lists "${code}", which is not in api-contract §Errors`);
   }
 }
 if (problems.length) {
