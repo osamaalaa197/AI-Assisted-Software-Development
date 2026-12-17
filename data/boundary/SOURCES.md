@@ -36,7 +36,7 @@ ADR-008 v3.1: a difference that comes only from the second source is recorded, n
 | Border | Rule replaced | Why (from the trial run) | BO acceptance needed |
 |---|---|---|---|
 | EGY | (c) | Tiran and Sanafir: geoBoundaries EGY (OSM extract 2023) still assigns the islands to Egypt | No (listed in ADR-008 v3.1) |
-| JOR | (a) | geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76) | No (listed in ADR-008 v3.1) |
+| JOR | (a) | geoBoundaries JOR comes from Wikipedia and is coarse (up to 3.2 km off near 29.82, 36.76) | **Yes — new (Q77)** |
 | YEM | (a) | coarse desert/mountain border in geoBoundaries (up to 2.0 km off near 17.17, 43.15) | No (listed in ADR-008 v3.1) |
 | IRQ | (c) | geoBoundaries IRQ comes from Natural Earth (generalised): 1,368 km² up to 5.9 km from the border near 30.61, 42.59 | **Yes — new (Q77)** |
 | ARE | (c) | geoBoundaries ARE comes from Wikipedia and is coarse near Khor al Udeid (0.65 km² up to 1.8 km near 24.27, 51.58) | No (listed in ADR-008 v3.1) |
