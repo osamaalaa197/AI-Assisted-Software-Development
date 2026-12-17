@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.9 · 2026-12-17 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.10 · 2026-12-17 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -206,6 +206,16 @@
 4. Concurrency and transaction tests on real PostGIS — check: TC-082, TC-083 photo cases incl. "replace then forced DB error keeps the old photo".
 **Errors / edge cases.** Lat/lng swapped is refused by the boundary, not by validation; a photo upload above 6 MB returns 413 before decoding.
 **Depends on.** T-02, T-06 · **Unblocks.** T-09, T-10, T-12, T-14, T-16.
+
+**Decisions added during the build (2026-12-17, AI Lead, issue #23, D-52 — agent proposals accepted; later tasks follow them).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | Where the edit form gets `version` | The `Asset` DTO returned by GET, POST and PUT carries `version` (the row's `xmin`); PUT sends it back (api-contract: "`version` (from GET)"). T-09 reads it from the DTO |
+| Q2 | Where photos are stored | Setting `Photos:Root` (`Photos__Root=/data/photos` in `compose.yaml` and `.env.example`, on the `photos` volume); unset → `photos` under the content root |
+| Q3 | Which SkiaSharp packages | `SkiaSharp` 4.159.0 + `SkiaSharp.NativeAssets.Linux.NoDependencies` 4.159.0 (MIT; the library ADR-010 names; runs in the Linux image without extra system libraries) |
+| Q4 | Thumbnail file name | Beside the photo: `{assetId}/{guid}_thumb.{jpg\|png}` |
+| Q5 | PUT with a new photo and `removePhoto=true` | The new photo wins: the photo is replaced, not removed |
+| Q6 | What "5 MB" and "6 MB" mean | Mebibytes: photo ≤ 5 MiB (5,242,880 bytes); request ≤ 6 MiB, larger → 413 before decoding |
 
 ## T-09 — Asset form converted from the prototype (S4)
 **Goal.** Register and edit an asset on desktop and phone, keyboard included.
