@@ -11,7 +11,7 @@ jobs:
   traceability:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Methodology consistency (skills, workflow, instructions, links)
         run: python3 scripts/trace/check-methodology.py
       - name: Requirement coverage (AC, FR, rules, NFR)
@@ -42,7 +42,7 @@ jobs:
       contents: read
       issues: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Issues match scripts/github/backlog (title, milestone, body)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
