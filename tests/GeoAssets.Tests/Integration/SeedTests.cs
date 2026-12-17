@@ -17,9 +17,9 @@ public class SeedTests(PostGisFixture db)
 
         Assert.Equal(
         [
-            "Street lights|أعمدة الإنارة|أعمدة الإنارة",
-            "Trees|الأشجار|الأشجار",
-            "Signboards|اللوحات الإرشادية|اللوحات الإرشادية",
+            "Street lights|أعمدة الإنارة|اعمده الاناره", // name_ar_norm = ArabicText.Normalise(name_ar) since T-06
+            "Trees|الأشجار|الاشجار",
+            "Signboards|اللوحات الإرشادية|اللوحات الارشاديه",
         ], categories);
     }
 

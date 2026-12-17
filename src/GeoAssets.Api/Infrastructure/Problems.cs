@@ -15,6 +15,22 @@ public static class Problems
     public static IResult Result(int status, string code) =>
         Results.Json(Body(status, code), Json, "application/problem+json", status);
 
+    /// <summary>
+    /// 400 with field errors (api-contract §Errors, task-specs T-06 Q1): <c>errors</c> lists every field with its
+    /// codes; the top-level <c>code</c> is the first field's first code.
+    /// </summary>
+    public static IResult FieldErrors(int status, IReadOnlyDictionary<string, string[]> errors) =>
+        Results.Json(new Dictionary<string, object>(Body(status, errors.First().Value[0])) { ["errors"] = errors },
+            Json, "application/problem+json", status);
+
+    /// <summary>A problem with extra members, e.g. <c>count</c> of <c>CATEGORY_IN_USE</c> (task-specs T-06 Q2).</summary>
+    public static IResult Result(int status, string code, IReadOnlyDictionary<string, object> extensions)
+    {
+        var body = new Dictionary<string, object>(Body(status, code));
+        foreach (var (name, value) in extensions) body[name] = value;
+        return Results.Json(body, Json, "application/problem+json", status);
+    }
+
     public static Task WriteAsync(HttpContext context, int status, string code)
     {
         context.Response.StatusCode = status;
@@ -22,12 +38,12 @@ public static class Problems
         return context.Response.WriteAsJsonAsync(Body(status, code), Json, "application/problem+json");
     }
 
-    private static object Body(int status, string code) => new
+    private static Dictionary<string, object> Body(int status, string code) => new()
     {
-        type = $"https://www.rfc-editor.org/rfc/rfc9110#status.{status}",
-        title = TitleOf(status),
-        status,
-        code,
+        ["type"] = $"https://www.rfc-editor.org/rfc/rfc9110#status.{status}",
+        ["title"] = TitleOf(status),
+        ["status"] = status,
+        ["code"] = code,
     };
 
     private static string TitleOf(int status) => status switch
@@ -36,6 +52,7 @@ public static class Problems
         401 => "Unauthorized",
         403 => "Forbidden",
         404 => "Not Found",
+        409 => "Conflict",
         413 => "Content Too Large",
         429 => "Too Many Requests",
         _ => "Internal Server Error",
