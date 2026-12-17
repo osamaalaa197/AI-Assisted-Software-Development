@@ -31,6 +31,14 @@ const shapes = {
   lock: [<rect key="a" x="3" y="11" width="18" height="11" rx="2" />, <path key="b" d="M7 11V7a5 5 0 0 1 10 0v4" />],
   alert: [<circle key="a" cx="12" cy="12" r="10" />, <path key="b" d="M12 8v4M12 16h.01" />],
   refresh: [<path key="a" d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />],
+  // Dialog, Toast and the row actions of SCR-09 / SCR-10 (T-07 Q2)
+  check: [<circle key="a" cx="12" cy="12" r="10" />, <path key="b" d="m9 12 2 2 4-4" />],
+  x: [<path key="a" d="M18 6 6 18M6 6l12 12" />],
+  edit: [<path key="a" d="M12 20h9M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z" />],
+  trash: [<path key="a" d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />],
+  key: [<circle key="a" cx="7.5" cy="15.5" r="5.5" />, <path key="b" d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />],
+  pause: [<circle key="a" cx="12" cy="12" r="10" />, <path key="b" d="M10 15V9M14 15V9" />],
+  play: [<circle key="a" cx="12" cy="12" r="10" />, <path key="b" d="m10 8 6 4-6 4Z" />],
 } satisfies Record<string, ReactElement[]>;
 
 export type IconName = keyof typeof shapes;

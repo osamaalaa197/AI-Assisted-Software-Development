@@ -1,0 +1,12 @@
+/* Ported from the G2 prototype (v1.4.4): dialog, .dlg-b, .dlg-f, .btn.danger — colours from tokens only (the
+   prototype's backdrop and shadow colours are the --text and --sh-2 tokens here). */
+dialog { border: 0; border-radius: var(--r-lg); padding: 0; width: min(460px, 92vw); box-shadow: var(--sh-2); color: var(--text); background: var(--surface); }
+dialog::backdrop { background: color-mix(in srgb, var(--text) 45%, transparent); }
+dialog[open] { animation: dlg-pop .2s var(--ease); }
+@keyframes dlg-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+.dlg-b { padding: 22px 22px 8px; }
+.dlg-b h2 { margin: 0 0 8px; font-size: 18px; }
+.dlg-f { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 22px 20px; }
+.btn.danger { background: var(--out); border-color: var(--out); color: var(--on-primary); }
+.btn.danger:hover { background: var(--out); filter: brightness(.9); }
+@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
