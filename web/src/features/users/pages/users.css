@@ -20,5 +20,6 @@
 @media (max-width: 820px) {
   /* prototype: th, td { padding: 10px }; row buttons icon-only (labels are .hide-m) — RV-AR-31 checked in E2E at 390 px */
   .users-table th, .users-table td { padding: 10px; }
+  .users-table .avatar { display: none; } /* T-07 Q10 (AI Lead): the prototype's table is 423–444 px wide at 390 px (RV-AR-31) */
   .field select { min-height: 44px; } /* RV-AR-10 */
 }
