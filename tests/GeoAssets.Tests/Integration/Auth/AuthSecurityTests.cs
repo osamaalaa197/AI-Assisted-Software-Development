@@ -103,13 +103,13 @@ public class AuthSecurityTests(PostGisFixture db)
         using (var anonymous = host.Browser())
         {
             await anonymous.FetchAntiforgeryAsync();
-            await CollectAllAsync(anonymous, collected);
+            await CollectAllAsync(host, anonymous, collected);
         }
         foreach (var user in new[] { admin, viewer })
         {
             using var browser = host.Browser();
             collected.Add(await TextOfAsync(await browser.SignInAsync(user)));
-            await CollectAllAsync(browser, collected);
+            await CollectAllAsync(host, browser, collected);
         }
 
         var secrets = new List<string>();
@@ -184,11 +184,11 @@ public class AuthSecurityTests(PostGisFixture db)
         }
     }
 
-    private static async Task CollectAllAsync(TestBrowser browser, List<string> collected)
+    private static async Task CollectAllAsync(AuthHost host, TestBrowser browser, List<string> collected)
     {
         foreach (var key in RoleMatrix.InCallOrder(RoleMatrix.Expected.Keys))
         {
-            collected.Add(await TextOfAsync(await AuthorizationTests.CallAsync(browser, key)));
+            collected.Add(await TextOfAsync(await AuthorizationTests.CallAsync(browser, key, host)));
         }
     }
 

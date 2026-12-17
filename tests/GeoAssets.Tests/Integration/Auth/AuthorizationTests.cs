@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using GeoAssets.Api.Shared.Domain;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -65,7 +66,7 @@ public class AuthorizationTests(PostGisFixture db)
 
         foreach (var key in RoleMatrix.Expected.Where(e => e.Value != Access.Anonymous).Select(e => e.Key))
         {
-            var response = await CallAsync(anonymous, key);
+            var response = await CallAsync(anonymous, key, host);
 
             Assert.True(response.StatusCode == HttpStatusCode.Unauthorized, $"{key}: {response.StatusCode}");
             Assert.Equal("UNAUTHENTICATED", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
@@ -83,7 +84,7 @@ public class AuthorizationTests(PostGisFixture db)
 
         foreach (var key in RoleMatrix.Expected.Where(e => e.Value == Access.Admin).Select(e => e.Key))
         {
-            var response = await CallAsync(browser, key);
+            var response = await CallAsync(browser, key, host);
 
             Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{key}: {response.StatusCode}");
             Assert.Equal("FORBIDDEN", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
@@ -102,7 +103,7 @@ public class AuthorizationTests(PostGisFixture db)
 
         foreach (var key in RoleMatrix.InCallOrder(RoleMatrix.Expected.Where(e => e.Value == Access.SignedIn).Select(e => e.Key)))
         {
-            var response = await CallAsync(browser, key);
+            var response = await CallAsync(browser, key, host);
 
             Assert.True(response.StatusCode is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden), $"{key}: {response.StatusCode}");
         }
@@ -115,11 +116,29 @@ public class AuthorizationTests(PostGisFixture db)
                 .Select(method => (Key: $"{method} /{e.RoutePattern.RawText!.TrimStart('/')}", Endpoint: e)))
             .ToDictionary(x => x.Key, x => x.Endpoint);
 
-    internal static Task<HttpResponseMessage> CallAsync(TestBrowser browser, string key)
+    /// <summary>
+    /// Calls an endpoint the way a browser would: GET without a body; a write with the content type the endpoint
+    /// accepts (T-08 form endpoints are bound as multipart, JSON endpoints as JSON, others as an empty JSON object).
+    /// </summary>
+    internal static Task<HttpResponseMessage> CallAsync(TestBrowser browser, string key, AuthHost host)
     {
         var method = new HttpMethod(RoleMatrix.Method(key));
         var request = new HttpRequestMessage(method, RoleMatrix.CallablePath(key));
-        if (method != HttpMethod.Get) request.Content = JsonContent.Create(new { });
+        if (method != HttpMethod.Get)
+        {
+            var accepts = MappedEndpoints(host)[key].Metadata.GetOrderedMetadata<IAcceptsMetadata>()
+                .SelectMany(a => a.ContentTypes).ToList();
+            if (accepts.Contains("multipart/form-data", StringComparer.OrdinalIgnoreCase))
+            {
+                var form = new MultipartFormDataContent();
+                form.Add(new StringContent(""), "notes");
+                request.Content = form;
+            }
+            else
+            {
+                request.Content = JsonContent.Create(new { });
+            }
+        }
         return browser.SendAsync(request);
     }
 
