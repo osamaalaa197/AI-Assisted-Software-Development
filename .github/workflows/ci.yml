@@ -117,7 +117,9 @@ jobs:
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
-        run: npx playwright test
+        # The browsers trust the mkcert CA through NSS / the system store; Playwright's API requests run in Node,
+        # which reads only its own bundle, so the same CA is added for them (sign-in setup, TC-005 replay, T-05).
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test
       - name: Upload Playwright report (differences above the threshold are listed here)
         if: always()
         uses: actions/upload-artifact@v4
