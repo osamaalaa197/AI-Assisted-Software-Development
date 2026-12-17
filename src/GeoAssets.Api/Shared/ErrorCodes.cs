@@ -8,6 +8,10 @@ public static class ErrorCodes
     public const string Required = "REQUIRED";
     public const string MaxLength = "MAX_LENGTH";
 
+    // T-06: categories (FR-17, FR-18, R-04).
+    public const string CategoryNameTaken = "CATEGORY_NAME_TAKEN";
+    public const string CategoryInUse = "CATEGORY_IN_USE";
+
     // T-07: users (FR-04, R-05).
     public const string UsernameTaken = "USERNAME_TAKEN";
     public const string SelfRoleChange = "SELF_ROLE_CHANGE";

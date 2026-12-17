@@ -1,0 +1,10 @@
+/* Ported from the G2 prototype (v1.4.4): table, th, td, td .sub, .num-t (design-system Table; desktop list). */
+table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+th, td { padding: 12px 16px; text-align: start; border-bottom: 1px solid var(--border); font-size: 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--th-bg); font-weight: 600; color: var(--muted); font-size: 13px; }
+td .sub, td .help { color: var(--muted); font-size: 13px; }
+.num-t { font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
+@media (max-width: 820px) {
+  th, td { padding: 10px; }
+}
