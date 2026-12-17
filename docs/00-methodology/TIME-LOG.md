@@ -49,6 +49,7 @@ Read by `scripts/trace/build-time.py` (plan-vs-actual per slice, fix ratio, the 
 
 | Date | Task | Slice | Started | Merged | AI Lead min | PR review min | Agent min | CI min | Send-backs | Send-back review min | Hand-fix min | Defects after merge | Tests added | Tokens | Cost USD | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | T-05 | S1 | 2026-12-17 12:40 | 2026-12-17 13:11 | — | — | 55 | 15 | 0 | 0 | 0 | — | 66 | — | — | PR #80 (merged). AI Lead min and PR review min to be filled by the AI Lead; defects after merge open until found. Agent min estimated (≈ 45 build + ≈ 10 CI fix: Node did not trust the mkcert CA, `b714448`). CI min = sum of job durations of the 2 CI runs. Tests added = 56 unit + 10 E2E specs. Tokens and cost not visible to the agent. 4 questions asked before coding (T-05 Q1–Q4) |
 
 ## Note on these figures
 - From Phase 04 (plan v5.0) each row is **AI Lead time**; the AI agent's run time and tokens go in their own columns of the §Build table (machine cost, not added to the AI Lead's time).
