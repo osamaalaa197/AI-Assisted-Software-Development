@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import './dialog.css';
 
 type Props = {
-  title: string;
+  /** Text, or text with user values in <bdi> (ui-spec §13 bidi isolation). */
+  title: ReactNode;
   submitLabel: string;
   onSubmit: () => void;
   onClose: () => void;
