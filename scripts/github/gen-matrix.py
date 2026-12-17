@@ -56,6 +56,21 @@ L=lambda i,url:f'[{i}]({url})'
 import os
 MAP=dict(l.rstrip('\n').split('\t') for l in open('scripts/github/issue-map.tsv',encoding='utf-8') if '\t' in l) if os.path.exists('scripts/github/issue-map.tsv') else {}
 iss=lambda i:L(f'{i} #{MAP[i]}',f'{GH}/issues/{MAP[i]}') if i in MAP else L(i,f'{GH}/issues?q=is%3Aissue+in%3Atitle+%22{i}%3A%22')
+# Result column (LIFECYCLE §5): from docs/05-qa/results/<release>.csv (test-report.py) — per TC its latest row; per
+# FEAT "passed / required TCs (release @ commit)", plus failures; "designed" while none of its TCs has a result.
+import csv,glob
+res={}
+for fn in sorted(glob.glob('docs/05-qa/results/v*.csv'),key=lambda x:ORDER.index(os.path.basename(x)[:-4]) if os.path.basename(x)[:-4] in ORDER else 99):
+    for r in csv.DictReader(open(fn,encoding='utf-8')):
+        n=int(r['tc'][3:])
+        if n not in res or r['date']>=res[n]['date']: res[n]={**r,'release':os.path.basename(fn)[:-4]}
+def result(tcs):
+    req=[n for n in tcs if n in closed]
+    got=[res[n] for n in req if n in res and res[n]['result'] in ('Pass','Fail')]
+    if not got: return 'designed'
+    last=max(got,key=lambda r:r['date'])
+    fails=sum(r['result']=='Fail' for r in got)
+    return f"{sum(r['result']=='Pass' for r in got)}/{len(req)} pass{f', {fails} fail' if fails else ''} ({last['release']} @ {last['commit'][:7]})"
 out=[]
 for f,c in feats.items():
     ts=[t for t in tasks if f in re.findall(r'FEAT-\d\d',t[3])]
@@ -67,7 +82,7 @@ for f,c in feats.items():
     mine=sorted(n for n,fs in tc2f.items() if f in fs)
     anchor=slug(tc_head[f]) if f in tc_head else nfr_anchor
     tccell=f"[{rng(mine,'TC',3)}](test-cases.md#{anchor})" if mine else '—'
-    out.append(f"| {br.get(f,'—')} | {frcell} | {iss(f)} | {uscell} | {sccell} | {adr.get(f,'—')} | {', '.join(iss(t[0]) for t in ts)} | {tccell} | designed | — | {rel} |")
+    out.append(f"| {br.get(f,'—')} | {frcell} | {iss(f)} | {uscell} | {sccell} | {adr.get(f,'—')} | {', '.join(iss(t[0]) for t in ts)} | {tccell} | {result(mine)} | — | {rel} |")
 allfr=set(fr2f)
 frtask=set().union(*[ids(t[4],'FR') for t in tasks]);allus=set().union(*[ids(c[3],'US') for c in feats.values()])
 us_tc=set().union(*[ids(c[2],'US') for c in tcs])
