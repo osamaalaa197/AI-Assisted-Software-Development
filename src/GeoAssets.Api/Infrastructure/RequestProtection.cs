@@ -3,6 +3,7 @@ using System.Net;
 using System.Threading.RateLimiting;
 using GeoAssets.Api.Shared;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -17,6 +18,9 @@ public static class RequestProtection
     public const string LoginRateLimit = "login";
     public const string XsrfCookie = "XSRF-TOKEN";
     public const string XsrfHeader = "X-XSRF-TOKEN";
+
+    /// <summary>Multipart upload request limit of ADR-010 v1.1 (6 MiB, including the form overhead).</summary>
+    private const long MaxUploadBytes = 6 * 1024 * 1024;
 
     private static readonly HashSet<string> WriteMethods = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -113,9 +117,71 @@ public static class RequestProtection
                 await Problems.WriteAsync(context, StatusCodes.Status400BadRequest, ErrorCodes.AntiforgeryInvalid);
                 return;
             }
+
+            // Multipart uploads are capped at 6 MiB before the form is parsed (ADR-010 v1.1, TC-030). The stream
+            // wrapper also covers a chunked body or a lying Content-Length; the exception handler maps its 413.
+            if (WriteMethods.Contains(context.Request.Method) && AcceptsMultipart(context))
+            {
+                if (context.Request.ContentLength > MaxUploadBytes)
+                {
+                    await Problems.WriteAsync(context, StatusCodes.Status413PayloadTooLarge, ErrorCodes.InvalidValue);
+                    return;
+                }
+                context.Request.Body = new LimitedReadStream(context.Request.Body, MaxUploadBytes);
+            }
+
             await next(context);
         });
         app.UseAntiforgery(); // form-bound endpoints (later tasks) require the framework middleware too
+    }
+
+    private static bool AcceptsMultipart(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetOrderedMetadata<IAcceptsMetadata>()
+            .Any(a => a.ContentTypes.Contains("multipart/form-data", StringComparer.OrdinalIgnoreCase)) == true;
+
+    /// <summary>Throws a 413 <see cref="BadHttpRequestException"/> as soon as more than the upload limit is read.</summary>
+    private sealed class LimitedReadStream(Stream inner, long limit) : Stream
+    {
+        private long _read;
+
+        public override bool CanRead => inner.CanRead;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var read = inner.Read(buffer, offset, count);
+            Count(read);
+            return read;
+        }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            var read = await inner.ReadAsync(buffer, cancellationToken);
+            Count(read);
+            return read;
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        private void Count(int read)
+        {
+            _read += read;
+            if (_read > limit)
+                throw new BadHttpRequestException("Request body too large.", StatusCodes.Status413PayloadTooLarge);
+        }
+
+        public override void Flush() => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     private static List<IPAddress> KnownProxies(string? setting)

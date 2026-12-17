@@ -1,9 +1,13 @@
 using GeoAssets.Api.Data;
+using GeoAssets.Api.Features.Assets;
+using GeoAssets.Api.Features.Assets.Rules;
 using GeoAssets.Api.Features.Auth;
 using GeoAssets.Api.Features.Categories;
 using GeoAssets.Api.Features.Health;
 using GeoAssets.Api.Features.Users;
 using GeoAssets.Api.Infrastructure;
+using GeoAssets.Api.Shared;
+using Microsoft.AspNetCore.Http.Features;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +16,8 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
 builder.AddGeoAssetsDataProtection();
 builder.AddGeoAssetsAuth();
 builder.AddGeoAssetsRequestProtection();
+builder.Services.AddSingleton<IPhotoStore, FilePhotoStore>();
+builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = PhotoRules.MaxRequestBytes);
 // OpenAPI document of the contract (task-specs T-03 Q2, D-48): served only in Development (api-contract).
 builder.Services.AddOpenApi();
 
@@ -44,6 +50,7 @@ app.UseGeoAssetsRequestProtection();
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
 app.MapCategoryEndpoints();
+app.MapAssetEndpoints();
 app.MapUsersEndpoints();
 
 if (app.Environment.IsDevelopment())

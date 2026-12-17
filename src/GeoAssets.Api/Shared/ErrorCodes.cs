@@ -18,6 +18,14 @@ public static class ErrorCodes
     public const string SelfDeactivate = "SELF_DEACTIVATE";
     public const string LastActiveAdmin = "LAST_ACTIVE_ADMIN";
 
+    // T-08: assets (FR-09–FR-15, FR-20–FR-22, FR-28; ADR-008, ADR-010).
+    public const string InvalidCoordinate = "INVALID_COORDINATE";
+    public const string OutsideKsa = "OUTSIDE_KSA";
+    public const string Conflict = "CONFLICT";
+    public const string PhotoType = "PHOTO_TYPE";
+    public const string PhotoSize = "PHOTO_SIZE";
+    public const string PhotoDimensions = "PHOTO_DIMENSIONS";
+
     // T-04 Q1 (D-46): codes for responses the contract gave only a status.
     public const string Unauthenticated = "UNAUTHENTICATED";
     public const string Forbidden = "FORBIDDEN";
