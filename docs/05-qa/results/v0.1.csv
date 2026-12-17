@@ -1,0 +1,25 @@
+tc,result,date,commit,by,evidence,notes
+TC-001,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,TC001_sign_in_screen_passes_axe_and_fits_390px_en tc001-sign-in.spec.ts
+TC-002,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.SignInTests.TC002_PasswordInAnotherLetterCase_IsRejected_WithInvalidCredentials_AndOneHasherCall
+TC-003,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.SignInTests.TC003_DeactivatedUser_WithCorrectPassword_GetsTheGenericMessage_AndNoSession
+TC-004,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.SeedTests.TC004_Restart_AdminIsNotRecreated_AndVariablesAreNotNeededAnyMore
+TC-005,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,TC005_a_return_url_to_another_site_lands_on_the_dashboard tc005-sign-out.spec.ts
+TC-006,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,TC006_admin_sees_every_entry tc006-roles.spec.ts
+TC-007,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,"GeoAssets.Tests.Integration.Auth.SpaHostingTests.TC007_SpaFilesIndexAndClientRoutes_AreServedWithoutASession(path: ""/"")"
+TC-008,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.AuthorizationTests.TC008_NoSession_EveryProtectedEndpointReturns401_WithTheUnauthenticatedCode
+TC-009,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.ThrottleTests.TC009_TwentyRequestsPerMinute_FromOneClient_ThenTheNextIs429_ForThatClientOnly
+TC-010,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,unit.xml,vite dev proxy > TC010_dev_proxy_sends_the_api_origin_so_sign_in_passes_the_origin_check src/test/unit/dev-proxy.test.ts
+TC-025,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.DatabaseSchemaTests.TC025_Restart_MigrationIsIdempotent
+TC-063,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,TC063_first_visit_Arabic_RTL_switch_to_English_LTR_persists_after_reload tc063-language.spec.ts
+TC-064,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,TC064_user_name_is_isolated_in_both_directions tc063-language.spec.ts
+TC-065,NotRun,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,unit.xml,"parts pass; whole TC owned by T-17, not merged yet — TC-065 header user text > TC065_header_full_name_is_text_not_html 1 src/test/unit/tc065-user-text.test.tsx"
+TC-067,NotRun,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,"parts pass; whole TC owned by T-08, not merged yet — GeoAssets.Tests.Integration.SecurityHeadersTests.TC067_Csp_IsExactlyAsAdr006_WithTheConfiguredTileOrigin"
+TC-068,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.AuthSecurityTests.TC068_SignInSuccessFailureThrottleAndAccessDenied_AreLogged_WithoutSecrets
+TC-070,NotRun,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,unit.xml,"parts pass; whole TC owned by T-17, not merged yet — Field > TC070_part_field_error_is_linked_with_aria_describedby src/test/unit/field.test.tsx"
+TC-073,NotRun,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,"parts pass; whole TC owned by T-18, not merged yet — GeoAssets.Tests.Integration.StartupTests.TC073_App_Starts_WithCertificateFiles_OutsideDevelopment"
+TC-074,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Architecture.ArchitectureTests.TC074_RuleClasses_ReferenceNoAspNetCoreOrNpgsql
+TC-076,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.AuthSecurityTests.TC076_NoResponse_OfAnyEndpoint_ForAnyRole_CarriesSecretsOrInternalDetails
+TC-078,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.SessionTests.TC078_LastSeenIsWrittenAtMostOncePerMinute
+TC-080,NotRun,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,unit.xml,"parts pass; whole TC owned by T-17, not merged yet — shared/api > TC080_part_error_state_shows_the_network_message_and_retries src/test/unit/api-client.test.tsx"
+TC-081,NotRun,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,"parts pass; whole TC owned by T-17, not merged yet — TC081_shell_users_en_390_matches_the_prototype tc081-visual.spec.ts"
+TC-085,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.BoundaryTests.TC085_LoadedBoundary_IsSubdividedInto256VertexPieces_WithAGistIndex

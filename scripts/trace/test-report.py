@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Test execution report per feature — run from the repository root.
-  python3 scripts/trace/test-report.py --release v0.1 [--junit results/*.xml ...] [--gate]
+  python3 scripts/trace/test-report.py --release v0.1 [--junit results/*.xml results.trx ...] [--commit SHA] [--gate]
 Reads docs/05-qa/test-cases.md (what must be tested), docs/05-qa/results/<release>.csv (manual + earlier rows)
-and optional JUnit XML files from CI (test names contain the TC id, e.g. TC038_...). Writes the merged CSV back,
+and optional CI test reports — JUnit XML (Vitest, Playwright) or .trx (dotnet test) — whose test names contain
+the TC id, e.g. TC038_.... Writes the merged CSV back,
 prints coverage / execution / pass rate per feature and the features NOT ready for acceptance (LIFECYCLE.md §2).
 --gate exits 1 if any feature of the release is not ready (use in CI / G5)."""
 import re, sys, csv, os, glob, argparse, datetime, xml.etree.ElementTree as ET
@@ -30,15 +31,42 @@ rows={}
 if os.path.exists(path):
     for r in csv.DictReader(open(path,encoding='utf-8')): rows[r['tc']]=r
 today=datetime.date.today().isoformat()
+TRX='{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
+def tests(f):
+    """(test name, Pass/Fail/Blocked) for every test of one report: JUnit <testcase>, or .trx <UnitTestResult>."""
+    root=ET.parse(f).getroot()
+    if root.tag==f'{TRX}TestRun':
+        for r in root.iter(f'{TRX}UnitTestResult'):
+            o=r.get('outcome','')
+            yield r.get('testName',''), 'Pass' if o=='Passed' else 'Blocked' if o in ('NotExecuted','Inconclusive','Pending') else 'Fail'
+        return
+    for tc_el in root.iter('testcase'):
+        res='Fail' if tc_el.find('failure') is not None or tc_el.find('error') is not None else 'Blocked' if tc_el.find('skipped') is not None else 'Pass'
+        yield tc_el.get('name','')+' '+tc_el.get('classname',''), res
 for f in a.junit:
-    for tc_el in ET.parse(f).iter('testcase'):
-        m=re.search(r'TC[-_]?(\d{3})',tc_el.get('name','')+' '+tc_el.get('classname',''))
+    for name,res in tests(f):
+        m=re.search(r'TC[-_]?(\d{3})',name)
         if not m: continue
         k=f'TC-{int(m.group(1)):03d}'
-        res='Fail' if tc_el.find('failure') is not None or tc_el.find('error') is not None else 'Blocked' if tc_el.find('skipped') is not None else 'Pass'
         prev=rows.get(k)
         if prev and prev.get('commit')==a.commit and prev['result']=='Fail': continue   # any failing test of a TC fails the TC
-        rows[k]={'tc':k,'result':res,'date':today,'commit':a.commit,'by':'CI','evidence':os.path.basename(f),'notes':tc_el.get('name','')}
+        rows[k]={'tc':k,'result':res,'date':today,'commit':a.commit,'by':'CI','evidence':os.path.basename(f),'notes':name.strip()}
+# TC parts (task-specs shared rule "TC parts", D-39): a TC passes only when its owning task — the one listing it in
+# "Closes." without "(part …)" — is merged; until then a passing part is recorded as NotRun with what has passed.
+# Merged tasks = TIME-LOG §Build rows with a Merged time. A failing part still records Fail.
+owner={}
+spec=open('docs/03-engineering/task-specs.md',encoding='utf-8').read()
+for m in re.finditer(r'^## (T-\d\d)[^\n]*\n.*?\*\*Closes\.\*\* ([^\n]*)',spec,re.M|re.S):
+    for item in re.split(r',\s*(?![^()]*\))',m.group(2)):
+        if '(part' in item: continue
+        for x,y in re.findall(r'TC-(\d{3})(?:\s*[–-]\s*TC-(\d{3}))?',item.split('(')[0]):
+            for i in range(int(x),int(y or x)+1): owner[f'TC-{i:03d}']=m.group(1)
+merged={c[1] for c in ([x.strip() for x in l.strip().strip('|').split('|')] for l in open('docs/00-methodology/TIME-LOG.md',encoding='utf-8'))
+        if len(c)>=17 and re.fullmatch(r'T-\d\d',c[1]) and re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d',c[4])}
+for k,r in rows.items():
+    o=owner.get(k)
+    if r['by']=='CI' and r['result']=='Pass' and o and o not in merged:
+        r['result']='NotRun'; r['notes']=f'parts pass; whole TC owned by {o}, not merged yet — {r["notes"]}'
 os.makedirs(os.path.dirname(path),exist_ok=True)
 with open(path,'w',newline='',encoding='utf-8') as fh:
     w=csv.DictWriter(fh,fieldnames=['tc','result','date','commit','by','evidence','notes']); w.writeheader()
