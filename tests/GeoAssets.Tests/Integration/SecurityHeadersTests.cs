@@ -63,9 +63,10 @@ public class SecurityHeadersTests(PostGisFixture db)
     [Fact]
     public async Task TC067_Headers_ArePresent_OnErrorResponses()
     {
-        var response = await GetAsync("https://geoassets.test", "/no-such-path");
+        var response = await GetAsync("https://geoassets.test", "/api/no-such-path");
 
-        // Deny by default (ADR-007 FallbackPolicy, T-04): an anonymous request to an unknown path is refused with 401.
+        // Other paths belong to the SPA (T-03); an unknown API path without a session is refused by deny by default
+        // (ADR-007 FallbackPolicy, T-04) — 401, still with every security header.
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Contains("frame-ancestors 'none'", Header(response, "Content-Security-Policy"));
         Assert.Equal("nosniff", Header(response, "X-Content-Type-Options"));

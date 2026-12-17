@@ -12,6 +12,20 @@ export type ErrorKey = {
 }[Code];
 
 const messages: Record<string, string | Record<string, string>> = en.errors;
+/**
+ * Codes of api-contract v1.4 that the SPA shows by their HTTP status, with the message of that status (task-specs
+ * T-04 Q1, D-46) — they have no ui-spec §6 row of their own. 401 and 403 lead to the sign-in and 403 pages (T-05);
+ * on ANTIFORGERY_INVALID the SPA fetches a fresh token and retries once (T-05) before showing this message.
+ * scripts/extract-strings.mjs keeps the same list (BY_STATUS) so the build accepts exactly these codes.
+ */
+export const BY_STATUS: Record<string, { status: number; key: ErrorKey }> = {
+  UNAUTHENTICATED: { status: 401, key: 'errors.http500' },
+  FORBIDDEN: { status: 403, key: 'errors.http500' },
+  ANTIFORGERY_INVALID: { status: 400, key: 'errors.http500' },
+  TOO_MANY_ATTEMPTS: { status: 429, key: 'errors.http429' },
+  INTERNAL_ERROR: { status: 500, key: 'errors.http500' },
+};
+
 /** API field names whose message is one ui-spec §6 row for both (date range; location). */
 const FIELD_ROW: Record<string, string> = { from: 'dateRange', to: 'dateRange', lat: 'location', lng: 'location' };
 
@@ -20,6 +34,8 @@ export function errorKey(error: unknown, field?: string): ErrorKey {
   if (error instanceof NetworkError) return 'errors.network';
   if (!(error instanceof ApiError)) return 'errors.http500';
   const code = error.problem?.code ?? (field ? error.problem?.errors?.[field]?.[0] : undefined);
+  const byStatus = code ? BY_STATUS[code] : undefined;
+  if (byStatus) return byStatus.key;
   if (code) {
     const entry = messages[code];
     if (typeof entry === 'string') return `errors.${code}` as ErrorKey;

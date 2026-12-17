@@ -20,17 +20,29 @@ public static class AuthEndpoints
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var auth = app.MapGroup("/api/auth");
-        auth.MapGet("/antiforgery", Antiforgery).AllowAnonymous();
+        // Produces/Accepts only describe the contract in the OpenAPI document (input of the web client, T-03 Q2).
+        auth.MapGet("/antiforgery", Antiforgery).AllowAnonymous()
+            .Produces(StatusCodes.Status204NoContent);
         auth.MapPost("/login", LoginAsync).AllowAnonymous().DisableAntiforgery()
-            .RequireRateLimiting(Infrastructure.RequestProtection.LoginRateLimit);
-        auth.MapPost("/logout", LogoutAsync);
-        auth.MapGet("/me", MeAsync);
+            .RequireRateLimiting(Infrastructure.RequestProtection.LoginRateLimit)
+            .Accepts<LoginRequest>("application/json")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+        auth.MapPost("/logout", LogoutAsync)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+        auth.MapGet("/me", MeAsync)
+            .Produces<MeResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
         return app;
     }
 
     public sealed record MeResponse(int Id, string FullName, string Username, string Role);
 
-    private sealed record LoginRequest(string? Username, string? Password);
+    public sealed record LoginRequest(string? Username, string? Password);
 
     /// <summary>
     /// Exactly one PBKDF2 verification on every path — the stored hash, or the start-up dummy hash for an unknown or

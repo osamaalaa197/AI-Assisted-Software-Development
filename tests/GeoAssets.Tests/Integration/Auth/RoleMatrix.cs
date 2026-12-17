@@ -24,9 +24,15 @@ public static class RoleMatrix
         ["POST /api/auth/login"] = Access.Anonymous,
         ["POST /api/auth/logout"] = Access.SignedIn,
         ["GET /api/auth/me"] = Access.SignedIn,
+        // T-03 (rows added by T-04 when the two met on main)
+        ["GET /openapi/{documentName}.json"] = Access.SignedIn,  // Development only; not in the anonymous list
+        ["ANY /api/{**path}"] = Access.SignedIn,                 // unknown API path: 401 without a session, else 404
+        ["GET /{*path:nonfile}"] = Access.Anonymous,             // SPA fallback → index.html (the shell is public)
+        ["HEAD /{*path:nonfile}"] = Access.Anonymous,
     };
 
-    public static string Method(string key) => key[..key.IndexOf(' ')];
+    /// <summary>The HTTP method to call a row with; a fallback row (any method) is called with GET.</summary>
+    public static string Method(string key) => key[..key.IndexOf(' ')] is "ANY" ? "GET" : key[..key.IndexOf(' ')];
 
     /// <summary>The route with every parameter replaced by 1, so it can be called.</summary>
     public static string CallablePath(string key) =>

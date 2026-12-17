@@ -7,7 +7,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ApiError, NetworkError, apiFetch } from '../../shared/api/client';
-import { errorKey } from '../../shared/api/errors';
+import { BY_STATUS, errorKey } from '../../shared/api/errors';
 import { initI18n } from '../../shared/lib/i18n';
 import en from '../../shared/lib/i18n/en.json';
 import { ErrorState } from '../../shared/ui/ErrorState';
@@ -29,9 +29,22 @@ describe('shared/api', () => {
     expect(codes.length).toBeGreaterThanOrEqual(15);
     // MAX_LENGTH has messages only per field (ui-spec §6: name, notes) — no general row exists.
     const fieldOf: Record<string, string> = { MAX_LENGTH: 'name' };
-    for (const code of codes) {
+    for (const code of codes.filter((c) => !(c in BY_STATUS))) {
       const key = errorKey(new ApiError(400, { code }), fieldOf[code]);
       expect(key, code).not.toBe('errors.http500');
+      expect(typeof at(en, key), `${code} → ${key}`).toBe('string');
+    }
+  });
+
+  it('TC063_status_codes_of_api_contract_v1_4_map_to_the_message_of_their_status', () => {
+    // T-04 Q1 (D-46): every one of them is in the contract, and the contract has no other status-only code.
+    expect(Object.keys(BY_STATUS).sort()).toEqual(
+      ['ANTIFORGERY_INVALID', 'FORBIDDEN', 'INTERNAL_ERROR', 'TOO_MANY_ATTEMPTS', 'UNAUTHENTICATED'],
+    );
+    for (const [code, { status }] of Object.entries(BY_STATUS)) {
+      expect(codes, code).toContain(code);
+      const key = errorKey(new ApiError(status, { code }));
+      expect(key, code).toBe(code === 'TOO_MANY_ATTEMPTS' ? 'errors.http429' : 'errors.http500');
       expect(typeof at(en, key), `${code} → ${key}`).toBe('string');
     }
   });
