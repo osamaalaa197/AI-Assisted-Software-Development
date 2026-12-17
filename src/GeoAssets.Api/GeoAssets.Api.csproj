@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <!-- OpenAPI document written at build time to web/openapi.json, the input of the generated web client
-       (task-specs T-03 Q2, D-46). Served at /openapi/v1.json only in Development (api-contract). -->
+       (task-specs T-03 Q2, D-48). Served at /openapi/v1.json only in Development (api-contract). -->
   <PropertyGroup>
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/../../web</OpenApiDocumentsDirectory>
     <OpenApiGenerateDocumentsOptions>--file-name openapi</OpenApiGenerateDocumentsOptions>

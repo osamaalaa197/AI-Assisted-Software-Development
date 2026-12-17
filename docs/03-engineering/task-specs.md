@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.6 · 2026-12-17 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-46); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.6 · 2026-12-17 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -106,7 +106,7 @@
 4. npm audit + licence gate — check: TC-079 green with NuGet and npm.
 **Errors / edge cases.** Network error state with Retry (ui-spec §6) on every query (NFR-12; TC-080 in T-17). No horizontal overflow at 390 px in the shell and the shared field component (RV-AR-31); field heights ≥ 44 px (RV-AR-10).
 **Depends on.** T-01 · **Unblocks.** T-05 and every screen.
-**Decisions added during the build (2026-12-17, AI Lead, issue #16, D-46 — agent proposals accepted; later tasks follow them).**
+**Decisions added during the build (2026-12-17, AI Lead, issue #16, D-48 — agent proposals accepted; later tasks follow them).**
 | # | Question | Decision |
 |---|---|---|
 | Q1 | How the API serves the SPA (needs `src/`) | Minimal change in `Program.cs`: `UseDefaultFiles` + `UseStaticFiles` + `MapFallbackToFile("index.html")`, the fallback never answering `/api/*`; the Dockerfile gets a Node build stage that builds `web/` into the API's `wwwroot`. Both flagged in the T-03 PR (shared files) |
