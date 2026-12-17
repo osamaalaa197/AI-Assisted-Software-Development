@@ -13,3 +13,9 @@ certs/
 *.pfx
 *.pem
 *.key
+**/node_modules/
+src/GeoAssets.Api/wwwroot/
+web/test-results/
+web/playwright-report/
+web/src/test/
+web/e2e/

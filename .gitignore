@@ -18,3 +18,10 @@ obj/
 TestResults/
 *.user
 .vs/
+
+# Web (T-03): dependencies, the SPA built into the API's wwwroot, Playwright output
+web/node_modules/
+src/GeoAssets.Api/wwwroot/
+web/test-results/
+web/playwright-report/
+web/blob-report/
