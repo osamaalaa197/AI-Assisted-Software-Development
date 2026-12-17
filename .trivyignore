@@ -1,0 +1,7 @@
+# Trivy image-scan exceptions (ADR-011 v1.2 gate: High/Critical fail). One line per CVE, each with its decision,
+# reason and review date. `exp:` makes Trivy report the CVE again after that date, so no exception is permanent.
+
+# D-47 (2026-12-17): shadow-utils (`login`, `passwd`) in the Ubuntu 24.04 base of mcr.microsoft.com/dotnet/aspnet:10.0.
+# Status "affected", no fixed version published. Not used by the app: it runs as a non-root user, nobody logs in to
+# the container and no account is created at run time. Review on 2027-01-15, or earlier when a fixed base image ships.
+CVE-2026-150246 exp:2027-01-15
