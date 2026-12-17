@@ -7,7 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     AppDbContext.Configure(options, services.GetRequiredService<IConfiguration>().GetConnectionString("Default")!));
 builder.AddGeoAssetsDataProtection();
-// OpenAPI document of the contract (task-specs T-03 Q2, D-46): served only in Development (api-contract).
+// OpenAPI document of the contract (task-specs T-03 Q2, D-48): served only in Development (api-contract).
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
