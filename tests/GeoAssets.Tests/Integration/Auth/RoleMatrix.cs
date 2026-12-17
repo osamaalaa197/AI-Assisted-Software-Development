@@ -29,6 +29,13 @@ public static class RoleMatrix
         ["POST /api/categories"] = Access.Admin,
         ["PUT /api/categories/{id:int}"] = Access.Admin,
         ["DELETE /api/categories/{id:int}"] = Access.Admin,
+        // T-07
+        ["GET /api/users"] = Access.Admin,
+        ["POST /api/users"] = Access.Admin,
+        ["PUT /api/users/{id:int}"] = Access.Admin,
+        ["POST /api/users/{id:int}/deactivate"] = Access.Admin,
+        ["POST /api/users/{id:int}/activate"] = Access.Admin,
+        ["PUT /api/users/{id:int}/password"] = Access.Admin,
         // T-03 (rows added by T-04 when the two met on main)
         ["GET /openapi/{documentName}.json"] = Access.SignedIn,  // Development only; not in the anonymous list
         ["ANY /api/{**path}"] = Access.SignedIn,                 // unknown API path: 401 without a session, else 404
@@ -39,9 +46,14 @@ public static class RoleMatrix
     /// <summary>The HTTP method to call a row with; a fallback row (any method) is called with GET.</summary>
     public static string Method(string key) => key[..key.IndexOf(' ')] is "ANY" ? "GET" : key[..key.IndexOf(' ')];
 
-    /// <summary>The route with every parameter replaced by 1, so it can be called.</summary>
+    /// <summary>
+    /// The route with every parameter replaced by an id no row has (T-07), so the sweeps of TC-007/TC-076 can be
+    /// called by an Admin without changing data (e.g. deactivating the seeded first admin of the shared database).
+    /// </summary>
+    public const string UnusedId = "2147483647";
+
     public static string CallablePath(string key) =>
-        System.Text.RegularExpressions.Regex.Replace(key[(key.IndexOf(' ') + 1)..], @"\{[^}]+\}", "1");
+        System.Text.RegularExpressions.Regex.Replace(key[(key.IndexOf(' ') + 1)..], @"\{[^}]+\}", UnusedId);
 
     /// <summary>Calls in an order that keeps the caller signed in until the end (sign-out last).</summary>
     public static IEnumerable<string> InCallOrder(IEnumerable<string> keys) =>

@@ -26,9 +26,12 @@ export const BY_STATUS: Record<string, { status: number; key: ErrorKey }> = {
   INTERNAL_ERROR: { status: 500, key: 'errors.http500' },
 };
 
-/** API field names whose message is one ui-spec §6 row for several fields (date range; location; name length). */
+/**
+ * API field names whose message is one ui-spec §6 row for several fields (date range; location; name length). A
+ * user's full name has the asset name's limit (1–100), so MAX_LENGTH on `fullName` uses the same row (T-07).
+ */
 const FIELD_ROW: Record<string, string> = {
-  from: 'dateRange', to: 'dateRange', lat: 'location', lng: 'location', nameAr: 'name', nameEn: 'name',
+  from: 'dateRange', to: 'dateRange', lat: 'location', lng: 'location', nameAr: 'name', nameEn: 'name', fullName: 'name',
 };
 
 /**

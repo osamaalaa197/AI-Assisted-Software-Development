@@ -38,3 +38,22 @@ describe('TC-065 category names (SCR-09)', () => {
     expect((window as { __xss?: number }).__xss).toBeUndefined();
   });
 });
+
+// T-07: the users table (full name and username) and the set-password dialog title show user text as text.
+describe('TC-065 users screen user text', () => {
+  it.each(payloads)('TC065_users_table_and_dialog_title_show_names_as_text_not_html %#', async (payload) => {
+    const user = userEvent.setup();
+    const evil = { id: 7, fullName: payload, username: payload, role: 'VIEWER', isActive: true, createdAt: '2026-12-01T08:00:00Z' };
+    renderRoute('/users', 'en', {
+      api: (path) => (path === '/api/users' ? new Response(JSON.stringify([evil]), { status: 200, headers: { 'Content-Type': 'application/json' } }) : undefined),
+    });
+
+    await screen.findByRole('button', { name: `Password: ${payload}` });
+    const cells = within(screen.getByRole('main')).getAllByText(payload);
+    expect(cells.map((c) => c.tagName)).toEqual(['BDI', 'BDI']);
+    await user.click(screen.getByRole('button', { name: `Password: ${payload}` }));
+    expect(screen.getByRole('dialog')).toHaveAccessibleName(`Password: ${payload}`);
+    expect(document.querySelector('main img, main script, dialog img, dialog script')).toBeNull();
+    expect((window as { __xss?: number }).__xss).toBeUndefined();
+  });
+});

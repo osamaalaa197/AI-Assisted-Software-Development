@@ -12,6 +12,12 @@ public static class ErrorCodes
     public const string CategoryNameTaken = "CATEGORY_NAME_TAKEN";
     public const string CategoryInUse = "CATEGORY_IN_USE";
 
+    // T-07: users (FR-04, R-05).
+    public const string UsernameTaken = "USERNAME_TAKEN";
+    public const string SelfRoleChange = "SELF_ROLE_CHANGE";
+    public const string SelfDeactivate = "SELF_DEACTIVATE";
+    public const string LastActiveAdmin = "LAST_ACTIVE_ADMIN";
+
     // T-04 Q1 (D-46): codes for responses the contract gave only a status.
     public const string Unauthenticated = "UNAUTHENTICATED";
     public const string Forbidden = "FORBIDDEN";

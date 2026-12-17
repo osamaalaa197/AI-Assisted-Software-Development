@@ -16,6 +16,19 @@ public static class Problems
         Results.Json(Body(status, code), Json, "application/problem+json", status);
 
     /// <summary>
+    /// 400 with field errors (api-contract §Errors <c>errors: { field: [CODE] }</c>). No top-level <c>code</c>: one code
+    /// cannot describe several failing fields, and the SPA reads <c>errors[field]</c> when there is none (T-07 Q1).
+    /// </summary>
+    public static IResult FieldErrors(IReadOnlyDictionary<string, string> errors) =>
+        Results.Json(new
+        {
+            type = $"https://www.rfc-editor.org/rfc/rfc9110#status.{StatusCodes.Status400BadRequest}",
+            title = TitleOf(StatusCodes.Status400BadRequest),
+            status = StatusCodes.Status400BadRequest,
+            errors = errors.ToDictionary(e => e.Key, e => new[] { e.Value }),
+        }, Json, "application/problem+json", StatusCodes.Status400BadRequest);
+
+    /// <summary>
     /// 400 with field errors (api-contract §Errors, task-specs T-06 Q1): <c>errors</c> lists every field with its
     /// codes; the top-level <c>code</c> is the first field's first code.
     /// </summary>
@@ -54,6 +67,7 @@ public static class Problems
         404 => "Not Found",
         409 => "Conflict",
         413 => "Content Too Large",
+        422 => "Unprocessable Content",
         429 => "Too Many Requests",
         _ => "Internal Server Error",
     };

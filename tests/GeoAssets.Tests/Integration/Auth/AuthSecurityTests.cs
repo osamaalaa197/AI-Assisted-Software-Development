@@ -125,7 +125,9 @@ public class AuthSecurityTests(PostGisFixture db)
                 secrets.Add(session.ToString("D"));
             }
         }
-        var text = string.Join("\n", collected);
+        // T-07: the sweep's empty body makes /users answer 400 with the field name "password" (api-contract errors
+        // map, T-07 Q1); only that exact field-error key is removed, so any other "password" still fails the check.
+        var text = string.Join("\n", collected).Replace("\"password\":[\"INVALID_VALUE\"]", "");
         Assert.True(collected.Count >= 3 * RoleMatrix.Expected.Count);
         foreach (var secret in secrets) Assert.DoesNotContain(secret, text, StringComparison.OrdinalIgnoreCase);
         foreach (var marker in new[] { "/data/photos", "password", "securityStamp", "Exception", "   at ", "stackTrace", "traceId" })
