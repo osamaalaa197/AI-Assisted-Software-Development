@@ -21,7 +21,7 @@ COPY data/boundary/ksa-boundary.geojson data/boundary/boundary-source.json data/
 COPY --from=web /src/src/GeoAssets.Api/wwwroot/ src/GeoAssets.Api/wwwroot/
 RUN dotnet publish src/GeoAssets.Api/GeoAssets.Api.csproj -c Release -o /app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 # Photo volume mount point, owned by the non-root app user so a new named volume is writable.
 RUN mkdir -p /data/photos && chown "$APP_UID" /data/photos
