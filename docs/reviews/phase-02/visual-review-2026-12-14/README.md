@@ -21,7 +21,14 @@
 | 403 page (viewer opens an admin page) | [AR 1366](15-forbidden-ar-1366.jpg) · [EN 1366](15-forbidden-en-1366.jpg) | [AR 390](15-forbidden-ar-390.jpg) · [EN 390](15-forbidden-en-390.jpg) |
 | 404 page | [AR 1366](12-not-found-ar-1366.jpg) · [EN 1366](12-not-found-en-1366.jpg) | [AR 390](12-not-found-ar-390.jpg) · [EN 390](12-not-found-en-390.jpg) |
 
-**Not in the pictures (needs the live map):** SCR-08 proximity warning and the map popup are drawn by Leaflet, which the prototype loads from the internet; this capture is offline. They are seen by opening the prototype with `start-prototype.cmd` (choose "أعمدة الإنارة" and tap the centre of the map for the warning; click a marker for the popup). Added 2026-12-14 after the gate review (RV-GT-80): SCR-07, SCR-11 and the 403 page.
+**Live map, added 2026-12-17 (BO message 5, D-41):** captured by the AI Lead from prototype v1.4.5 in a browser with internet, proposals (CR) **off**, so only the baseline submitted for G2 is shown.
+
+| Screen | Arabic | English |
+|---|---|---|
+| SCR-03 Map (whole Kingdom, clusters, legend) | [AR](16-map-live-ar.png) | [EN](16-map-live-en.png) |
+| SCR-08 Proximity warning (street light within 10 m, in the form) | [AR](17-proximity-warning-ar.png) | [EN](17-proximity-warning-en.png) |
+| Map popup (asset details on the map) | [AR](18-map-popup-ar.png) | [EN](18-map-popup-en.png) |
+| SCR-02 Dashboard v1.4.5 (no drill-down, no "click a count" note) | [AR](19-dashboard-v145-ar.png) | [EN](19-dashboard-v145-en.png) |
 
 **Boundary in the prototype:** the prototype checks "inside KSA" with a simple rectangle, and its demo hint says "tap the sea … to see the boundary error". The real rule is the BO's decision of 2026-12-14 (A-02 revised, ADR-008 v3.1): the approved extent **including the Kingdom's waters**, so a point at sea inside that extent is accepted. The hint shows only how the error looks; the rule itself is built and tested in T-02/T-08 (TC-038, TC-085). The prototype is not changed, so its hash stays the same.
 
