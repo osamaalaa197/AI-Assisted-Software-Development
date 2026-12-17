@@ -23,7 +23,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <!-- Build-time only: writes the OpenAPI document; not shipped (PrivateAssets). -->
-    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.16">
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
