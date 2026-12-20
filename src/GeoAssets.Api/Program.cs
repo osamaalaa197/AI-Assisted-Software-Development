@@ -4,6 +4,7 @@ using GeoAssets.Api.Features.Assets.Rules;
 using GeoAssets.Api.Features.Auth;
 using GeoAssets.Api.Features.Categories;
 using GeoAssets.Api.Features.Health;
+using GeoAssets.Api.Features.Search;
 using GeoAssets.Api.Features.Users;
 using GeoAssets.Api.Infrastructure;
 using GeoAssets.Api.Shared;
@@ -17,6 +18,7 @@ builder.AddGeoAssetsDataProtection();
 builder.AddGeoAssetsAuth();
 builder.AddGeoAssetsRequestProtection();
 builder.Services.AddSingleton<IPhotoStore, FilePhotoStore>();
+builder.Services.AddScoped<IAssetSearch, PgTrigramAssetSearch>();
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = PhotoRules.MaxRequestBytes);
 // OpenAPI document of the contract (task-specs T-03 Q2, D-48): served only in Development (api-contract).
 builder.Services.AddOpenApi();
@@ -51,6 +53,7 @@ app.MapHealthEndpoints();
 app.MapAuthEndpoints();
 app.MapCategoryEndpoints();
 app.MapAssetEndpoints();
+app.MapSearchEndpoints();
 app.MapUsersEndpoints();
 
 if (app.Environment.IsDevelopment())
