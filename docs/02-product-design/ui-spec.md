@@ -1,6 +1,7 @@
 # UI Specification & Design System
 | Version | Date | Status |
 |---|---|---|
+| 1.4.6 | 2026-12-20 | §6: two SCR-02 screen texts (no assets yet; indicators could not load), with their Arabic wording — D-58 Q2 (T-14), approved by the AI Lead. Pending BO acceptance as editorial |
 | 1.4.5 | 2026-12-20 | §6: message for a date that does not exist (SCR-04 date range, TC-057) — the prototype's text, added by D-55 (T-12). Clarification pending BO acceptance as editorial |
 | 1.4.4 | 2026-12-14 | §6 messages for API codes the prototype has no text for (D-39). **Gate G2: approval requested** from the BO (D-37 — the earlier G2 record in D-16 is not relied on) |
 | 1.4.3 | 2026-12-12 | 1.4.2 was recorded as G2 in D-16 (not relied on since D-37). 1.4.3 — corrects tokens, contrast figures and plural rules after the Arabic UX review (D-24) |
@@ -85,6 +86,8 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Retry button | إعادة المحاولة | Retry |
 | Reload button (asset form, on CONFLICT) | إعادة التحميل | Reload |
 | Unexpected error (500) | حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا | Something went wrong. Try again later |
+| Dashboard: no assets yet (SCR-02 empty state) | لا توجد أصول بعد | No assets yet |
+| Dashboard: indicators could not load (SCR-02 error state, with Retry) | تعذّر تحميل المؤشرات | Couldn't load indicators |
 
 Rows added 2026-12-14 (review-08 RV-TS-11, D-39) are a design decision of the AI Lead for codes the prototype has no text for; they get the same Arabic language check as the rest (review-04 scope at v0.4). `web/scripts/extract-strings` reads the prototype table **and** this table; a code without a message fails the build.
 
