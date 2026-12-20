@@ -9,6 +9,8 @@ import { CONFIG_KEY, fetchConfig } from '../api/assets';
 import './details.css';
 
 const DETAIL_ZOOM = 17;
+// The same attribution as the location picker (ADR-006: the tile provider is named on every map).
+const OSM_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
 
 export function AssetMiniMap({ lat, lng, shape, label }: { lat: number; lng: number; shape: 'GOOD' | 'MAINT' | 'OUT'; label: string }) {
   const config = useQuery({ queryKey: CONFIG_KEY, queryFn: fetchConfig });
@@ -19,7 +21,7 @@ export function AssetMiniMap({ lat, lng, shape, label }: { lat: number; lng: num
     if (!element.current || !tileUrl) return undefined;
     const map = L.map(element.current, { zoomControl: false, keyboard: false, dragging: true, scrollWheelZoom: false })
       .setView([lat, lng], DETAIL_ZOOM);
-    L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
+    L.tileLayer(tileUrl, { maxZoom: 19, attribution: OSM_ATTRIBUTION }).addTo(map);
     L.marker([lat, lng], {
       keyboard: false,
       interactive: false,
@@ -30,5 +32,6 @@ export function AssetMiniMap({ lat, lng, shape, label }: { lat: number; lng: num
     };
   }, [tileUrl, lat, lng, shape]);
 
-  return <div ref={element} className="mini-map" role="img" aria-label={label} />;
+  // A region, not an image: Leaflet's attribution link is inside it and must stay reachable (axe nested-interactive).
+  return <div ref={element} className="mini-map" role="region" aria-label={label} />;
 }

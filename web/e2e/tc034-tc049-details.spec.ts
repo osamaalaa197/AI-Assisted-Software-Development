@@ -85,7 +85,7 @@ test.describe('details and archive', () => {
 
     await page.goto(`/assets/${asset.id}`);
     await expect(page.getByText(text('en', 'notFound'))).toBeVisible();
-    await expect(page.getByRole('link', { name: text('en', 'assets') }).first()).toHaveAttribute('href', '/assets');
+    await expect(page.getByRole('main').getByRole('link', { name: text('en', 'assets') })).toHaveAttribute('href', '/assets');
   });
 
   test('TC049_viewer_sees_the_fields_and_no_actions', async ({ page }) => {
