@@ -62,7 +62,9 @@ for (const lang of LANGS) {
     // Registered.
     await page.getByLabel(text(lang, 'name')).fill(name);
     await page.getByLabel(text(lang, 'cat')).selectOption(String(category.id));
-    await page.getByRole('radio', { name: text(lang, 'MAINT') }).check();
+    // The radios are visually hidden inside their tile: a user clicks the tile.
+    await page.locator('.st-pick label').filter({ hasText: text(lang, 'MAINT') }).click();
+    await expect(page.getByRole('radio', { name: text(lang, 'MAINT') })).toBeChecked();
     await page.getByLabel(text(lang, 'notes')).fill('E2E');
     const checked = page.waitForResponse((r) => r.url().includes('/api/assets/nearby') && r.status() === 200);
     await page.getByRole('button', { name: text(lang, 'placeCenter') }).click();
