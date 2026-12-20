@@ -12,7 +12,7 @@ const CATEGORIES = [
   { id: 2, nameAr: 'الأشجار', nameEn: 'Trees', assetCount: 0 },
 ];
 const ASSET = {
-  id: 7, assetNumber: 'AST-000007', name: 'Lamp 7', category: CATEGORIES[0], status: 'MAINT', lat: 24.7136, lng: 46.6753,
+  id: 7, assetNumber: 'AST-000007', name: 'Lamp 7', category: CATEGORIES[0], status: 'NEEDS_MAINTENANCE', lat: 24.7136, lng: 46.6753,
   notes: 'Near the gate', registeredAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-02T09:00:00Z', hasPhoto: true, version: 3,
 };
 

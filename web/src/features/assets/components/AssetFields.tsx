@@ -60,12 +60,12 @@ export function AssetFields({ values, errors, categories, onChange }: Props) {
           <span className="req" aria-hidden="true">*</span>
         </legend>
         <div className="st-pick">
-          {STATUSES.map((status) => (
-            <label key={status}>
-              <input type="radio" name="status" value={status} checked={values.status === status}
-                onChange={() => onChange({ status })} />
-              <span className={`shape ${status}`} aria-hidden="true" />
-              {t(status)}
+          {STATUSES.map(({ value, label }) => (
+            <label key={value}>
+              <input type="radio" name="status" value={value} checked={values.status === value}
+                onChange={() => onChange({ status: value })} />
+              <span className={`shape ${label}`} aria-hidden="true" />
+              {t(label)}
             </label>
           ))}
         </div>

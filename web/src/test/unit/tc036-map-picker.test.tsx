@@ -92,6 +92,7 @@ describe('TC-036 map picker', () => {
     const { calls, where } = renderRoute('/assets/new', 'en', { api: fakeApi() });
     await user.type(await screen.findByLabelText(new RegExp(en.name)), 'Lamp 9');
     await user.selectOptions(screen.getByLabelText(new RegExp(en.cat)), '1');
+    await user.click(screen.getByRole('radio', { name: en.MAINT }));
     await user.click(screen.getByRole('button', { name: en.save }));
     expect(await screen.findByText(en.errors.REQUIRED.location)).toBeInTheDocument();
 
@@ -102,7 +103,7 @@ describe('TC-036 map picker', () => {
     await waitFor(() => expect(where()).toBe('/assets/31'));
     const post = calls.find((c) => c.method === 'POST' && c.path === '/api/assets')!.body as FormData;
     expect([post.get('name'), post.get('categoryId'), post.get('status'), post.get('lat'), post.get('lng')])
-      .toEqual(['Lamp 9', '1', 'GOOD', '24.7136', '46.6753']);
+      .toEqual(['Lamp 9', '1', 'NEEDS_MAINTENANCE', '24.7136', '46.6753']);
   });
   it('TC036_when_the_boundary_check_cannot_run_the_reason_is_shown_and_Save_stays_enabled', async () => {
     const user = userEvent.setup();
@@ -122,7 +123,7 @@ describe('TC-036 map picker', () => {
     const api = fakeApi();
     const { calls } = renderRoute('/assets/7/edit', 'en', {
       api: (path, init) => path === '/api/assets/7'
-        ? json(200, { id: 7, assetNumber: 'AST-000007', name: 'Lamp 7', category: CATEGORIES[0], status: 'OUT', lat: 24.5, lng: 46.5,
+        ? json(200, { id: 7, assetNumber: 'AST-000007', name: 'Lamp 7', category: CATEGORIES[0], status: 'OUT_OF_SERVICE', lat: 24.5, lng: 46.5,
             notes: null, registeredAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', hasPhoto: false, version: 1 })
         : api(path, init),
     });

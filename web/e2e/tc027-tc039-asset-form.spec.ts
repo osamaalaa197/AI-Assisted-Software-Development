@@ -74,7 +74,7 @@ for (const lang of LANGS) {
 
     await expect(page).toHaveURL(/\/assets\/\d+$/);
     const saved = await (await page.request.get(`/api/assets/${idOf(page)}`)).json();
-    expect(saved).toMatchObject({ name, status: 'MAINT', notes: 'E2E', hasPhoto: false, category: { id: category.id } });
+    expect(saved).toMatchObject({ name, status: 'NEEDS_MAINTENANCE', notes: 'E2E', hasPhoto: false, category: { id: category.id } });
     expect(saved.assetNumber).toMatch(/^AST-\d{6}$/);
     expect(saved.lat).toBeCloseTo(24.7136, 3);
   });

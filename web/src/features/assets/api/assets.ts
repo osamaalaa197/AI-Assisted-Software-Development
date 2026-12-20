@@ -11,8 +11,13 @@ export type Asset = Omit<AssetDto, 'id' | 'lat' | 'lng' | 'version' | 'category'
   version: number;
   category: { id: number; nameAr: string; nameEn: string };
 };
-export type Status = 'GOOD' | 'MAINT' | 'OUT';
-export const STATUSES: Status[] = ['GOOD', 'MAINT', 'OUT'];
+/** API enum values (data-model, `ck_assets_status`), each with the key of its label and shape in the UI strings. */
+export type Status = 'GOOD' | 'NEEDS_MAINTENANCE' | 'OUT_OF_SERVICE';
+export const STATUSES: { value: Status; label: 'GOOD' | 'MAINT' | 'OUT' }[] = [
+  { value: 'GOOD', label: 'GOOD' },
+  { value: 'NEEDS_MAINTENANCE', label: 'MAINT' },
+  { value: 'OUT_OF_SERVICE', label: 'OUT' },
+];
 
 export const assetKey = (id: number) => ['assets', id] as const;
 
