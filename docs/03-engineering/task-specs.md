@@ -239,6 +239,7 @@
 | Q8 | Photo checks in the browser | Pre-check JPG/PNG and 5 MiB with the §6 texts; the server stays authoritative; `PHOTO_DIMENSIONS` and 413 map to their §6 texts |
 | Q9 | After save and on conflict | New and edit both go to `/assets/{id}`; `CONFLICT` shows the §6 text with a Reload button that refetches the asset and stays on the form |
 | Q10 | TC-027 E2E | AR + EN at 390 px: the four blocked-field cases and a full registration; CI runs E2E, not the local machine; T-08's API part is re-run locally |
+| Q11 | Label of the `CONFLICT` Reload action (found while building; asked 2026-12-20) | New ui-spec §6 row "Reload button" — «إعادة التحميل» / "Reload" — read by `extract-strings` as `errors.reload`; added like the D-39 rows; for BO acceptance as editorial |
 
 ## T-10 — Proximity end to end (S5)
 **Goal.** Warn (never block) about same-category active assets within 10 m.

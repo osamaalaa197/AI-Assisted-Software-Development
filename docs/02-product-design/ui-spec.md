@@ -81,6 +81,7 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Invalid location (`INVALID_COORDINATE`) | إحداثيات الموقع غير صحيحة | The location coordinates are not valid |
 | Network error (with Retry button) | تعذّر الاتصال بالخادم. تحقق من الاتصال ثم اضغط «إعادة المحاولة» | Could not reach the server. Check your connection, then select Retry |
 | Retry button | إعادة المحاولة | Retry |
+| Reload button (asset form, on CONFLICT) | إعادة التحميل | Reload |
 | Unexpected error (500) | حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا | Something went wrong. Try again later |
 
 Rows added 2026-12-14 (review-08 RV-TS-11, D-39) are a design decision of the AI Lead for codes the prototype has no text for; they get the same Arabic language check as the rest (review-04 scope at v0.4). `web/scripts/extract-strings` reads the prototype table **and** this table; a code without a message fails the build.
