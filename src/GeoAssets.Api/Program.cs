@@ -5,6 +5,7 @@ using GeoAssets.Api.Features.Auth;
 using GeoAssets.Api.Features.Categories;
 using GeoAssets.Api.Features.Config;
 using GeoAssets.Api.Features.Health;
+using GeoAssets.Api.Features.Proximity;
 using GeoAssets.Api.Features.Search;
 using GeoAssets.Api.Features.Users;
 using GeoAssets.Api.Infrastructure;
@@ -55,6 +56,7 @@ app.MapConfigEndpoints();
 app.MapAuthEndpoints();
 app.MapCategoryEndpoints();
 app.MapAssetEndpoints();
+app.MapProximityEndpoints();
 app.MapSearchEndpoints();
 app.MapUsersEndpoints();
 
