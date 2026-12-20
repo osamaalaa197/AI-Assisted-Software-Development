@@ -31,8 +31,7 @@ const coords = (page: Page) => page.locator('.coords');
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function axeClean(page: Page) {
-  // Leaflet's own zoom buttons and attribution are third-party markup; the form's controls are all checked.
-  const result = await new AxeBuilder({ page }).exclude('.leaflet-control-container')
+  const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }

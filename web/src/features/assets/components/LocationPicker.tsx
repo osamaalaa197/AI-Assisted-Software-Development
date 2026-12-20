@@ -103,7 +103,7 @@ export function LocationPicker({ value, error, onChange }: Props) {
   const tileUrl = config.data?.tileUrl;
   useEffect(() => {
     if (!tileUrl || !map.current) return undefined;
-    const layer = L.tileLayer(tileUrl, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map.current);
+    const layer = L.tileLayer(tileUrl, { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>' }).addTo(map.current);
     return () => {
       layer.remove();
     };
