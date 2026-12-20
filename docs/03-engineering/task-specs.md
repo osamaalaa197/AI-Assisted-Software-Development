@@ -240,6 +240,7 @@
 | Q9 | After save and on conflict | New and edit both go to `/assets/{id}`; `CONFLICT` shows the §6 text with a Reload button that refetches the asset and stays on the form |
 | Q10 | TC-027 E2E | AR + EN at 390 px: the four blocked-field cases and a full registration; CI runs E2E, not the local machine; T-08's API part is re-run locally |
 | Q11 | Label of the `CONFLICT` Reload action (found while building; asked 2026-12-20) | New ui-spec §6 row "Reload button" — «إعادة التحميل» / "Reload" — read by `extract-strings` as `errors.reload`; added like the D-39 rows; for BO acceptance as editorial |
+| Q12 | Status values the form sends (found by the TC-027 E2E) | The API enum of the data-model: `GOOD`, `NEEDS_MAINTENANCE`, `OUT_OF_SERVICE`; the tiles keep the prototype labels and shapes (UI keys `GOOD`, `MAINT`, `OUT`), mapped once in `features/assets/api/assets.ts` (`STATUSES`). T-11 and T-12 use the same mapping |
 
 ## T-10 — Proximity end to end (S5)
 **Goal.** Warn (never block) about same-category active assets within 10 m.
