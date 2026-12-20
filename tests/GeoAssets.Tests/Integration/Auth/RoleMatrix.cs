@@ -44,6 +44,7 @@ public static class RoleMatrix
         ["GET /api/assets/nearby"] = Access.Admin,
         ["POST /api/assets"] = Access.Admin,
         ["PUT /api/assets/{id:long}"] = Access.Admin,
+        ["DELETE /api/assets/{id:long}"] = Access.Admin,
         // T-12
         ["GET /api/assets"] = Access.SignedIn,
         // T-03 (rows added by T-04 when the two met on main)
