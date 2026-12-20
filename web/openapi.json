@@ -17,6 +17,35 @@
         }
       }
     },
+    "/api/config": {
+      "get": {
+        "tags": [
+          "GeoAssets.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/categories": {
       "get": {
         "tags": [
@@ -1283,6 +1312,17 @@
           }
         }
       },
+      "ConfigResponse": {
+        "required": [
+          "tileUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "tileUrl": {
+            "type": "string"
+          }
+        }
+      },
       "CreateAssetForm": {
         "type": "object",
         "properties": {
@@ -1670,6 +1710,9 @@
   "tags": [
     {
       "name": "HealthEndpoints"
+    },
+    {
+      "name": "GeoAssets.Api"
     },
     {
       "name": "CategoryEndpoints"

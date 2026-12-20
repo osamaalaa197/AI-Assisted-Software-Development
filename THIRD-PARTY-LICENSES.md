@@ -116,7 +116,7 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | xunit.extensibility.execution | 2.9.3 | Apache-2.0 |  |
 | xunit.runner.visualstudio | 3.1.4 | Apache-2.0 |  |
 
-## npm production dependencies (bundled into the image, gated) — 16
+## npm production dependencies (bundled into the image, gated) — 17
 | Package | Version | Licence | Project |
 |---|---|---|---|
 | @fontsource/ibm-plex-sans-arabic | 5.3.1 | OFL-1.1 | https://github.com/fontsource/font-files |
@@ -129,6 +129,7 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | csstype | 3.2.4 | MIT | https://github.com/frenic/csstype |
 | html-parse-stringify | 4.0.1 | MIT | https://github.com/i18next/html-parse-stringify |
 | i18next | 27.2.13 | MIT | https://github.com/i18next/i18next |
+| leaflet | 1.9.4 | BSD-2-Clause | https://github.com/Leaflet/Leaflet |
 | react | 19.3.1 | MIT | https://github.com/react/react |
 | react-dom | 19.3.1 | MIT | https://github.com/react/react |
 | react-i18next | 18.0.3 | MIT | https://github.com/i18next/react-i18next |
@@ -136,7 +137,7 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | scheduler | 0.28.0 | MIT | https://github.com/react/react |
 | typescript | 5.9.3 | Apache-2.0 | https://github.com/microsoft/TypeScript |
 
-## npm development dependencies (build, lint, tests; not in the image, not gated) — 430
+## npm development dependencies (build, lint, tests; not in the image, not gated) — 431
 | Package | Version | Licence | Project |
 |---|---|---|---|
 | @adobe/css-tools | 4.5.0 | MIT | https://github.com/adobe/css-tools |
@@ -199,7 +200,9 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | @types/chai | 5.2.3 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/deep-eql | 4.0.2 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/estree | 1.0.11 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/geojson | 7946.0.16 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/json-schema | 7.0.15 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/leaflet | 1.9.23 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/node | 22.20.8 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @typescript-eslint/eslint-plugin | 8.76.0 | MIT | https://github.com/typescript-eslint/typescript-eslint |
 | @typescript-eslint/parser | 8.76.0 | MIT | https://github.com/typescript-eslint/typescript-eslint |
@@ -406,7 +409,6 @@ Allow-list for what ships in the image (ADR-011 v1.2): Apache-2.0, BSD-2-Clause,
 | json5 | 2.2.3 | MIT | https://github.com/json5/json5 |
 | jsx-ast-utils | 3.3.5 | MIT | https://github.com/jsx-eslint/jsx-ast-utils |
 | keyv | 4.5.4 | MIT | https://github.com/jaredwray/keyv |
-| leaflet | 1.9.4 | BSD-2-Clause | https://github.com/Leaflet/Leaflet |
 | leaflet.markercluster | 1.5.3 | MIT | https://github.com/Leaflet/Leaflet.markercluster |
 | levn | 0.4.1 | MIT | https://github.com/gkz/levn |
 | license-checker | 25.0.1 | BSD-3-Clause | https://github.com/davglass/license-checker |
