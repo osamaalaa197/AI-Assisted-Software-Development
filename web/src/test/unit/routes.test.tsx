@@ -13,7 +13,7 @@ const shellRoutes: [path: string, headingKey: Key, titleKey: Key][] = [
   ['/assets', 'assets', 'assets'],
   ['/assets/new', 'newAsset', 'newAsset'],
   ['/assets/12/edit', 'editAsset', 'editAsset'],
-  ['/assets/12', 'details', 'assets'],
+  // '/assets/:id' is the T-11 details page, covered by tc034-tc049-details.test.tsx
   ['/categories', 'categories', 'categories'],
   ['/users', 'users', 'users'],
 ];

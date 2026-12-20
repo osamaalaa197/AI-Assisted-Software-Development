@@ -62,3 +62,15 @@ export const fetchAssets = (filters: Filters) => {
 export type CategoryRef = { id: number; nameAr: string; nameEn: string };
 export const CATEGORY_LIST_KEY = ['categories'] as const;
 export const fetchCategoryList = () => apiFetch<CategoryRef[]>('/api/categories');
+
+// ---- Details and archive (T-11) ----
+/** DELETE /assets/{id}: archive (FR-14). The version from GET travels in `If-Match` (task-specs T-11 Q5, D-57). */
+export const archiveAsset = (id: number, version: number) =>
+  apiFetch<void>(`/api/assets/${id}` as '/api/assets/{id}', { method: 'DELETE', headers: { 'If-Match': String(version) } });
+
+/**
+ * The signed-in user's role for the details page's actions: GET /api/auth/me under the session's own cache key, so
+ * the answer is shared with the header and the guard. The server enforces every role rule (FR-02).
+ */
+export const SESSION_ROLE_KEY = ['auth', 'me'] as const;
+export const fetchSessionRole = () => apiFetch<{ role: 'ADMIN' | 'VIEWER' }>('/api/auth/me');

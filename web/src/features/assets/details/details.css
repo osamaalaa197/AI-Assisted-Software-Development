@@ -1,0 +1,17 @@
+/* SCR-05 asset details (G2 prototype `.form-grid`, `.dl`, mini map): colours from tokens only (ADR-014, design system). */
+.details-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.details-num { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.details-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 700px) { .details-grid { grid-template-columns: minmax(0, 1fr); } }
+.details-grid .panel { display: grid; gap: 12px; }
+.dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; margin: 0; }
+.dl dt { color: var(--muted); font-size: 13px; }
+.dl dd { margin: 0; overflow-wrap: anywhere; }
+.details-photo { width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--r); border: 1px solid var(--line, transparent); }
+.details-nophoto { min-height: 120px; display: grid; place-items: center; color: var(--muted); border: 1px dashed var(--line, transparent); border-radius: var(--r); }
+.mini-map { height: 240px; border-radius: var(--r); }
+.mini-marker { width: 20px; height: 20px; }
+.mini-marker.GOOD { border-radius: 50%; background: var(--good); border: 2px solid var(--surface); }
+.mini-marker.MAINT { width: 0; height: 0; background: none; border-inline: 10px solid transparent; border-bottom: 18px solid var(--maint); }
+.mini-marker.OUT { border-radius: 2px; background: var(--out); border: 2px solid var(--surface); }
+.copy-btn { color: var(--muted); }

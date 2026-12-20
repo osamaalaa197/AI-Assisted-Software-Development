@@ -1,5 +1,5 @@
 # API Contract
-**Version 1.4 · 2026-12-17 · Status: 1.3 submitted for Gate G3; 1.4 pending BO acceptance** (1.4: codes for 401, 403, 429, 500 and antiforgery rejection — T-04 Q1, D-46; 1.3: date-range meaning in Riyadh time; `/assets/nearby` built in two steps — inside check in T-08, list in T-10 — review-08, D-39; 1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
+**Version 1.5 · 2026-12-20 · Status: 1.5 (T-11 Q4, D-57): `DELETE /assets/{id}` takes the version in `If-Match` and answers 409 `CONFLICT` when stale; 1.4 · 2026-12-17 · Status: 1.3 submitted for Gate G3; 1.4 pending BO acceptance** (1.4: codes for 401, 403, 429, 500 and antiforgery rejection — T-04 Q1, D-46; 1.3: date-range meaning in Riyadh time; `/assets/nearby` built in two steps — inside check in T-08, list in T-10 — review-08, D-39; 1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
 
 Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing calls send header `X-XSRF-TOKEN`. The full machine-readable contract is generated as OpenAPI at `/openapi/v1.json` during implementation and must match this table.
 
@@ -27,7 +27,7 @@ Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing 
 | GET `/assets/nearby` | 🅰 | `lat,lng,categoryId?,excludeId?` → `{insideKsa, nearby:[{id,assetNumber,name,distanceM}]}`; without `categoryId` only `insideKsa` is answered, so the map gives inside-KSA feedback on the first tap (RV-GIS-19). Built in T-08 (inside check, `nearby` always `[]`); T-10 adds the `nearby` list (D-39) | 200 · 400 `INVALID_COORDINATE` | FR-22, FR-26 |
 | POST `/assets` | 🅰 | multipart: `name,categoryId,status,lat,lng,notes?,photo?` | 201 · 400 field errors · 422 `OUTSIDE_KSA` | FR-09–FR-13, FR-20–FR-22 |
 | PUT `/assets/{id}` | 🅰 | same fields + `version` (from GET); `removePhoto?`; number & date ignored | 200 · 400 · 404 (also archived) · 409 `CONFLICT` (changed by someone else since it was opened — TC-082) · 422 `OUTSIDE_KSA` | FR-12, FR-13, FR-22 |
-| DELETE `/assets/{id}` | 🅰 | archive (soft delete) | 204 · 404 (also already archived) | FR-14 |
+| DELETE `/assets/{id}` | 🅰 | archive (soft delete); header `If-Match: <version>` from GET (D-57 Q4; `"version"` quotes optional) | 204 · 400 `INVALID_VALUE` on `version` (no `If-Match`) · 404 (also already archived) · 409 `CONFLICT` (changed since it was opened) | FR-14, TC-046, TC-083 |
 | GET `/assets/{id}/photo` · `/thumbnail` | 👁 | re-encoded image bytes; headers per ADR-010 v1.1 | 200 · 404 (no photo, or asset archived) | FR-13, FR-15, FR-25 |
 | GET `/dashboard` | 👁 | `{total, byStatus{}, byCategory[]}` active only | 200 | FR-31 |
 

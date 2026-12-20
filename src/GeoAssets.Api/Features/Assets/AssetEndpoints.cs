@@ -84,8 +84,47 @@ public static class AssetEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+        app.MapDelete(path + "/{id:long}", ArchiveAsync).RequireAuthorization(AuthSetup.AdminPolicy)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
         return app;
     }
+
+    /// <summary>
+    /// Archive (soft delete, FR-14, R-02; task-specs T-11). The version from GET travels in <c>If-Match</c>
+    /// (AI Lead decision, D-57 Q4); a stale version is <c>409 CONFLICT</c>, the same check as PUT (TC-083). The
+    /// archive sets <c>is_archived</c> and <c>archived_at</c> only: the number and the photo file stay (D-57 Q5).
+    /// </summary>
+    private static async Task<IResult> ArchiveAsync(long id, HttpRequest request, AppDbContext db, CancellationToken cancel)
+    {
+        if (!TryReadIfMatch(request.Headers["If-Match"].ToString(), out var version))
+            return Problems.FieldErrors(StatusCodes.Status400BadRequest,
+                new Dictionary<string, string[]> { ["version"] = [ErrorCodes.InvalidValue] });
+
+        var asset = await db.Assets.SingleOrDefaultAsync(a => a.Id == id && !a.IsArchived, cancel);
+        if (asset is null) return AssetNotFound;
+
+        db.Entry(asset).Property(a => a.Version).OriginalValue = version;
+        asset.IsArchived = true;
+        asset.ArchivedAt = await db.Database.SqlQueryRaw<DateTime>("SELECT now() AS \"Value\"").SingleAsync(cancel);
+        try
+        {
+            await db.SaveChangesAsync(cancel);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict;
+        }
+        return Results.NoContent();
+    }
+
+    /// <summary>Reads the version of <c>If-Match</c>, with or without the quotes of an ETag.</summary>
+    private static bool TryReadIfMatch(string? value, out uint version) =>
+        uint.TryParse(value?.Trim().Trim('"'), NumberStyles.None, CultureInfo.InvariantCulture, out version);
 
     private static async Task<IResult> GetAsync(long id, AppDbContext db, CancellationToken cancel)
     {

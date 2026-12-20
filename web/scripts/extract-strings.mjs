@@ -62,6 +62,7 @@ const ERROR_ROWS = {
   'Retry button': 'retry',
   'Reload button (asset form, on CONFLICT)': 'reload',
   'Unexpected error (500)': 'http500',
+  'Could not delete asset (SCR-07 dialog, other errors)': 'ARCHIVE_FAILED', // client-side only: not an API code (D-57)
 };
 const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry', 'reload'];
 // ui-spec §6 rows that are screen texts, not error messages (AI Lead decision 2026-12-20, D-58): they become
