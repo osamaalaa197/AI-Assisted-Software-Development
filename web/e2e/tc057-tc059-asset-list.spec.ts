@@ -79,6 +79,7 @@ test('TC057_dates_typed_in_other_forms_are_accepted_and_a_missing_day_is_refused
 
   await from.fill(`${dd}${mm}${yyyy}`); // DDMMYYYY, today in Riyadh
   await from.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`from=${yyyy}-${mm}-${dd}`)); // the from date is applied before "to" is typed
   await to.fill(`${Number(dd)}.${Number(mm)}.${yyyy}`); // D.M.YYYY
   await to.press('Enter');
   await expect(page).toHaveURL(new RegExp(`from=${yyyy}-${mm}-${dd}&to=${yyyy}-${mm}-${dd}`));
