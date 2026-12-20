@@ -65,7 +65,7 @@ for (const lang of LANGS) {
     await answered; // the check runs on load for a saved location (T-10 Q4)
     await expect(panel(page)).toContainText(neighbour.assetNumber);
     await expect(panel(page)).toContainText(neighbour.name);
-    await expect(panel(page)).toContainText(/\d+[.٫]\d/); // one decimal place, localised digits
+    await expect(panel(page)).toContainText(/[0-9٠-٩]+[.٫][0-9٠-٩]/); // one decimal place, localised digits
     await expect(page.locator('#pickmap .near-marker')).toHaveCount(1);
     const open = panel(page).getByRole('link', { name: new RegExp((errors(lang).proxNewTab as string).replace(/[()]/g, '\\$&')) });
     await expect(open).toHaveAttribute('target', '_blank');
@@ -106,13 +106,13 @@ for (const lang of LANGS) {
 
     // Category change: the check runs again for the new category, which has no assets here.
     const onCategory = nearbyResponse(page);
-    await page.getByLabel(text(lang, 'cat')).selectOption(String(second.id));
+    await page.getByRole('combobox', { name: text(lang, 'cat') }).selectOption(String(second.id));
     expect(new URL((await onCategory).url()).searchParams.get('categoryId')).toBe(String(second.id));
     await expect(panel(page)).toContainText((strings[lang].proxNone as string));
     await expect(page.locator('#pickmap .near-marker')).toHaveCount(0);
 
     // Location change: pan the map away and place the marker at its centre; the check runs for the new point.
-    await page.getByLabel(text(lang, 'cat')).selectOption(String(first.id));
+    await page.getByRole('combobox', { name: text(lang, 'cat') }).selectOption(String(first.id));
     await expect(panel(page)).toContainText(neighbour.assetNumber);
     const map = page.locator('#pickmap');
     const box = await map.boundingBox();
