@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.13 · 2026-12-20 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52), 1.11 the T-12 build decisions Q1–Q9 (D-53, D-55), 1.12 the T-09 build decisions Q1–Q12 (D-54), 1.13 merges both; all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.14 · 2026-12-21 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52), 1.11 the T-12 build decisions Q1–Q9 (D-53, D-55), 1.12 the T-09 build decisions Q1–Q12 (D-54), 1.13 merges both, 1.14 adds the T-10 build decisions Q1–Q12 (D-56); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -250,6 +250,22 @@
 **Parts.** 1. Query + endpoint + fixtures — check: TC-040–TC-044. 2. Panel in the form + E2E — check: TC-045.
 **Errors / edge cases.** Router and shared asset components are changed only in a separate small PR first (parallel rule, plan §0b).
 **Depends on.** T-09 · **Unblocks.** T-17.
+
+**Decisions added during the build (2026-12-21, AI Lead, issue #25, D-56 — answers to Q1–Q9 given before coding; Q10–Q12 found while building, decided by the AI Lead in the same thread).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | `NearbyItem` has no position, so the map cannot highlight a neighbour | Option A: `NearbyItem` gains `lat` and `lng` (WGS84, 7 decimals as `Asset`); api-contract v1.5. A change to an approved baseline: **pending BO acceptance** (CLAUDE.md) |
+| Q2 | Where the route lives: `Features/Assets` cannot be called from Proximity (TC-074) | The route mapping and handler move to `Features/Proximity` in their own first PR (#97, approved); coordinate parsing and the KSA check move to `Shared/Spatial`; URL and validation unchanged; the T-11 agent is told |
+| Q3 | Which TC parts belong to each part | Part 1 (API): TC-040 listing and distances, TC-041 at 0 m, TC-042–TC-044. Part 2 (UI and E2E): the highlight and panel of TC-040, the save and cancel of TC-041, TC-045 (E2E) |
+| Q4 | When the check runs | On every placement (tap, drag, Enter, centre button), on a category change, and once on edit load when a location exists; nothing without a location |
+| Q5 | Stale answers | The query is keyed on (lat, lng, categoryId, excludeId); only the answer for the current key is shown; no debounce |
+| Q6 | Panel texts and the link | The count text uses the ui-spec §4 wording as §6 row `proxCount` (Arabic: the prototype's). The loading, failure, capped-list and new-tab texts are new ui-spec §6 rows (`proxChecking`, `proxFailed`, `proxCapped`, `proxNewTab`) for BO editorial acceptance; their Arabic is a draft for that review. "Open" opens in a new tab and its accessible name says so |
+| Q7 | Distance display | One decimal place with localised digits (`formatDistance`, ui-spec §7) |
+| Q8 | Order and cap | By `distanceM`, then `id` ascending; at most 20; "Showing the 20 closest" appears when 20 are listed. The wording is true whether or not more assets exist, so no count field is added |
+| Q9 | Pulse | Neighbour markers pulse only without reduced motion (`prefers-reduced-motion`); static otherwise. They are non-interactive, so they take no focus and need no name |
+| Q10 | TC-040 at exactly 10.0 m: PostGIS puts `ST_Project(10.0)` a float step beyond 10 m, so `ST_DWithin(…, 10)` excludes it (found by the test) | Option A: the rule stays `≤ 10 m`; the "10.0 m" fixture is generated at 9.9999999 m and the test asserts that its database distance is ≤ 10 m |
+| Q11 | The T-09 test TC-036 asserted that an edit makes no `/assets/nearby` call (found by the unit run) | The test's helper counts only the picker's inside-KSA calls (no `categoryId`); the same-category check on load is Q4. No TC changed or removed |
+| Q12 | Shared rules (TC-065 user text, TC-076 role matrix) | TC-065 gets the proximity panel surface (names as text, no HTML). TC-076: no change, `/assets/nearby` is already admin-only in the matrix (T-08) |
 
 ## T-11 — Details and archive end to end (S6)
 **Goal.** Asset details page and soft delete.
