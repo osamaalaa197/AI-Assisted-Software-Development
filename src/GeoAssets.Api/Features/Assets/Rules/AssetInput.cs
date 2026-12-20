@@ -35,8 +35,8 @@ public static class AssetInput
         else if (cleanStatus is not (AssetStatuses.Good or AssetStatuses.NeedsMaintenance or AssetStatuses.OutOfService))
             errors["status"] = [ErrorCodes.InvalidValue];
 
-        var latitude = Coordinate(lat, -90, 90);
-        var longitude = Coordinate(lng, -180, 180);
+        var latitude = Spatial.Coordinate(lat, -90, 90);
+        var longitude = Spatial.Coordinate(lng, -180, 180);
         if (latitude is null) errors["lat"] = [ErrorCodes.InvalidCoordinate];
         if (longitude is null) errors["lng"] = [ErrorCodes.InvalidCoordinate];
 
@@ -48,16 +48,6 @@ public static class AssetInput
             ? (new Values(cleanName, cleanNotes, cleanStatus, categoryId!.Value, new GeoPoint(latitude!.Value, longitude!.Value)), errors)
             : (null, errors);
     }
-
-    /// <summary>
-    /// A coordinate of the API contract (finite and in range) from its text form, or null when invalid. Used for
-    /// the asset forms and <c>GET /assets/nearby</c>, so every path reports the same <c>INVALID_COORDINATE</c>.
-    /// </summary>
-    public static double? Coordinate(string? text, double min, double max) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
-        && double.IsFinite(value) && value >= min && value <= max
-            ? value
-            : null;
 
     /// <summary>FR-28 / ADR-009: <c>Normalise(name) + ' ' + Normalise(asset_number)</c>, recomputed on every save.</summary>
     public static string SearchText(string name, string assetNumber) =>
