@@ -54,6 +54,7 @@
     "CONFLICT": "Someone else changed this asset after you opened it. Reload to see the latest version, then edit again",
     "INVALID_COORDINATE": "The location coordinates are not valid",
     "INVALID_CREDENTIALS": "Invalid username or password",
+    "INVALID_DATE": "Enter the date as DD/MM/YYYY",
     "INVALID_VALUE": {
       "dateRange": "The start date must be on or before the end date",
       "general": "The value entered is not valid",

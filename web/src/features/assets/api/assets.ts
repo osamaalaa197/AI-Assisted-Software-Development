@@ -1,7 +1,10 @@
-// Assets API for the form (api-contract /assets, /assets/nearby; T-08, T-09). The only place the form calls the HTTP client.
+// Assets API: the form (api-contract /assets, /assets/nearby, /config; T-08, T-09) and the list (`GET /assets`, T-12).
+// The only place the assets screens call the HTTP client.
 import { apiFetch } from '../../../shared/api/client';
 import type { components } from '../../../shared/api/schema';
+import { toQuery, type Filters } from '../lib/filters';
 
+// ---- Form (T-09) ----
 type AssetDto = components['schemas']['AssetResponse'];
 /** DTO `Asset`; ids, coordinates and `version` narrowed to numbers (the generator allows numeric strings). */
 export type Asset = Omit<AssetDto, 'id' | 'lat' | 'lng' | 'version' | 'category'> & {
@@ -42,3 +45,20 @@ export const fetchCategories = () => apiFetch<CategoryOption[]>('/api/categories
 export type AppConfig = { tileUrl: string };
 export const CONFIG_KEY = ['config'] as const;
 export const fetchConfig = () => apiFetch<AppConfig>('/api/config');
+
+// ---- List (T-12) ----
+/** DTO `AssetListItem`; ids narrowed to numbers (the generator allows numeric strings). */
+export type AssetListItem = Omit<components['schemas']['AssetListItem'], 'id' | 'categoryId'> & { id: number; categoryId: number };
+export type AssetPage = { items: AssetListItem[]; total: number; page: number };
+
+export const ASSETS_KEY = ['assets', 'list'] as const;
+
+export const fetchAssets = (filters: Filters) => {
+  const query = toQuery(filters).toString();
+  return apiFetch<AssetPage>(query ? `/api/assets?${query}` : '/api/assets');
+};
+
+/** Categories for the filter and the category column: `GET /categories` is open to every signed-in user (RoleMatrix). */
+export type CategoryRef = { id: number; nameAr: string; nameEn: string };
+export const CATEGORY_LIST_KEY = ['categories'] as const;
+export const fetchCategoryList = () => apiFetch<CategoryRef[]>('/api/categories');

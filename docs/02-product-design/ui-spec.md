@@ -1,6 +1,7 @@
 # UI Specification & Design System
 | Version | Date | Status |
 |---|---|---|
+| 1.4.5 | 2026-12-20 | §6: message for a date that does not exist (SCR-04 date range, TC-057) — the prototype's text, added by D-55 (T-12). Clarification pending BO acceptance as editorial |
 | 1.4.4 | 2026-12-14 | §6 messages for API codes the prototype has no text for (D-39). **Gate G2: approval requested** from the BO (D-37 — the earlier G2 record in D-16 is not relied on) |
 | 1.4.3 | 2026-12-12 | 1.4.2 was recorded as G2 in D-16 (not relied on since D-37). 1.4.3 — corrects tokens, contrast figures and plural rules after the Arabic UX review (D-24) |
 Applies to all screens in [screen-fr-matrix.md](screen-fr-matrix.md). Every choice lists **why**. The reusable parts (tokens, components, patterns, rules for the AI) are in the **[design system](design-system/README.md)**; this document explains the screens and the decisions.
@@ -76,6 +77,7 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Changed by someone else (`CONFLICT`) | عدّل مستخدم آخر هذا الأصل بعد فتحه. أعد تحميل الصفحة لرؤية آخر نسخة ثم أعد التعديل | Someone else changed this asset after you opened it. Reload to see the latest version, then edit again |
 | Too many attempts (429) | محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى | Too many attempts. Wait a few minutes and try again |
 | Invalid value (`INVALID_VALUE`, general) | القيمة المدخلة غير صحيحة | The value entered is not valid |
+| Date does not exist (SCR-04 registration-date fields, client-side, e.g. `31/02/2026`) | اكتب التاريخ بالصيغة يوم/شهر/سنة | Enter the date as DD/MM/YYYY |
 | Date range (`INVALID_VALUE` on `from`/`to`) | تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له | The start date must be on or before the end date |
 | Username format (`INVALID_VALUE` on username) | اسم المستخدم يقبل الحروف والأرقام و . _ - فقط، بدون مسافات | Username may contain letters, digits and . _ - only, without spaces |
 | Invalid location (`INVALID_COORDINATE`) | إحداثيات الموقع غير صحيحة | The location coordinates are not valid |
