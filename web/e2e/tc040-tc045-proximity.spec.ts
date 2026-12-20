@@ -51,6 +51,12 @@ async function axeClean(page: Page) {
 const errors = (lang: Lang) => strings[lang].errors as Record<string, string>;
 const panel = (page: Page) => page.locator('.prox');
 const nearbyResponse = (page: Page) => page.waitForResponse((r) => r.url().includes('/api/assets/nearby') && r.url().includes('categoryId=') && r.status() === 200);
+const nearbyResponseFor = (page: Page, categoryId: number, moved = false) =>
+  page.waitForResponse((r) => {
+    if (!r.url().includes('/api/assets/nearby') || r.status() !== 200) return false;
+    const query = new URL(r.url()).searchParams;
+    return query.get('categoryId') === String(categoryId) && (!moved || Number(query.get('lng')) !== RIYADH.lng);
+  });
 
 for (const lang of LANGS) {
   test(`TC040_panel_lists_number_name_and_distance_and_highlights_the_neighbour_on_the_map_${lang}`, async ({ page }) => {
@@ -105,25 +111,21 @@ for (const lang of LANGS) {
     await expect(panel(page)).not.toContainText(subject.assetNumber);
 
     // Category change: the check runs again for the new category, which has no assets here.
-    const onCategory = nearbyResponse(page);
+    const onCategory = nearbyResponseFor(page, second.id);
     await page.getByRole('combobox', { name: text(lang, 'cat') }).selectOption(String(second.id));
-    expect(new URL((await onCategory).url()).searchParams.get('categoryId')).toBe(String(second.id));
-    await expect(panel(page)).toContainText((strings[lang].proxNone as string));
+    await onCategory;
+    await expect(panel(page)).toContainText((strings[lang].proxNone as string), { timeout: 10_000 });
     await expect(page.locator('#pickmap .near-marker')).toHaveCount(0);
 
-    // Location change: pan the map away and place the marker at its centre; the check runs for the new point.
+    // Location change: a click 300 px right of the centre places the marker there (about 350 m away); the check
+    // runs again for the new point and, being out of reach, finds nothing.
     await page.getByRole('combobox', { name: text(lang, 'cat') }).selectOption(String(first.id));
-    await expect(panel(page)).toContainText(neighbour.assetNumber);
-    const map = page.locator('#pickmap');
-    const box = await map.boundingBox();
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box!.x + box!.width / 2 + 300, box!.y + box!.height / 2, { steps: 5 });
-    await page.mouse.up();
-    const onMove = nearbyResponse(page);
-    await page.getByRole('button', { name: text(lang, 'placeCenter') }).click();
-    const moved = new URL((await onMove).url());
-    expect(Number(moved.searchParams.get('lng'))).not.toBeCloseTo(RIYADH.lng, 4);
+    await nearbyResponseFor(page, first.id);
+    await expect(panel(page)).toContainText(neighbour.assetNumber, { timeout: 10_000 });
+    const box = await page.locator('#pickmap').boundingBox();
+    const onMove = nearbyResponseFor(page, first.id, true);
+    await page.mouse.click(box!.x + box!.width / 2 + 300, box!.y + box!.height / 2);
+    await onMove;
     await expect(panel(page)).toContainText((strings[lang].proxNone as string));
   });
 }

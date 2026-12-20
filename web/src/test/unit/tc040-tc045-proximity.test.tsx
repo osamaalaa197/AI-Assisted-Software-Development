@@ -4,6 +4,7 @@
 // disables Save. TC-045: an edit asks with excludeId=its own id and the category; no location → no check (T-10 Q4).
 // Leaflet runs for real in jsdom (as in TC-036); the E2E covers the browser and the CI stack.
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import en from '../../shared/lib/i18n/en.json';
 import { json, renderRoute, type Call, type FakeApi } from './render';
@@ -85,6 +86,28 @@ describe('TC-040 / TC-041 / TC-045 proximity panel', () => {
     expect(query.get('categoryId')).toBe('1');
     expect(query.get('lat')).toBe('24.5');
     expect(query.get('lng')).toBe('46.5');
+  });
+
+  it('TC045_changing_the_category_reruns_the_check_and_replaces_the_answer', async () => {
+    const SECOND = { id: 2, nameAr: 'أشجار', nameEn: 'Trees', assetCount: 0 };
+    const api: FakeApi = (path) => {
+      if (path === '/api/assets/7') return json(200, SUBJECT);
+      if (path === '/api/categories') return json(200, [...CATEGORIES, SECOND]);
+      if (path === '/api/config') return json(200, { tileUrl: 'https://tiles.example/{z}/{x}/{y}.png' });
+      if (path.startsWith('/api/assets/nearby')) {
+        const nearby = path.includes('categoryId=2') ? [] : [NEIGHBOUR];
+        return json(200, { insideKsa: true, nearby });
+      }
+      return undefined;
+    };
+    const { calls } = renderRoute('/assets/7/edit', 'en', { api });
+    await waitFor(() => expect(screen.getByText('AST-000009')).toBeInTheDocument());
+
+    await userEvent.setup().selectOptions(screen.getByRole('combobox', { name: /Category/ }), '2');
+
+    await waitFor(() => expect(screen.getByText(en.proxNone)).toBeInTheDocument());
+    expect(screen.queryByText('AST-000009')).toBeNull();
+    expect(proximityCalls(calls).some((c) => c.path.includes('categoryId=2'))).toBe(true);
   });
 
   it('TC045_the_panel_is_hidden_when_the_location_is_missing', async () => {
