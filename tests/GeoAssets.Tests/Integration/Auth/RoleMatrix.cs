@@ -44,8 +44,11 @@ public static class RoleMatrix
         ["GET /api/assets/nearby"] = Access.Admin,
         ["POST /api/assets"] = Access.Admin,
         ["PUT /api/assets/{id:long}"] = Access.Admin,
+        ["DELETE /api/assets/{id:long}"] = Access.Admin,
         // T-12
         ["GET /api/assets"] = Access.SignedIn,
+        // T-14
+        ["GET /api/dashboard"] = Access.SignedIn,
         // T-03 (rows added by T-04 when the two met on main)
         ["GET /openapi/{documentName}.json"] = Access.SignedIn,  // Development only; not in the anonymous list
         ["ANY /api/{**path}"] = Access.SignedIn,                 // unknown API path: 401 without a session, else 404

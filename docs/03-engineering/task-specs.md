@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.14 · 2026-12-21 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52), 1.11 the T-12 build decisions Q1–Q9 (D-53, D-55), 1.12 the T-09 build decisions Q1–Q12 (D-54), 1.13 merges both, 1.14 adds the T-10 build decisions Q1–Q12 (D-56); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.16 · 2026-12-21 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52), 1.11 the T-12 build decisions Q1–Q9 (D-53, D-55), 1.12 the T-09 build decisions Q1–Q12 (D-54), 1.13 merges both, 1.14 adds the T-10 build decisions Q1–Q12 (D-56), 1.15 adds the T-11 build decisions Q1–Q7 (D-57), 1.16 adds the T-14 build decisions Q1–Q6 (D-58); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -254,7 +254,7 @@
 **Decisions added during the build (2026-12-21, AI Lead, issue #25, D-56 — answers to Q1–Q9 given before coding; Q10–Q12 found while building, decided by the AI Lead in the same thread).**
 | # | Question | Decision |
 |---|---|---|
-| Q1 | `NearbyItem` has no position, so the map cannot highlight a neighbour | Option A: `NearbyItem` gains `lat` and `lng` (WGS84, 7 decimals as `Asset`); api-contract v1.5. A change to an approved baseline: **pending BO acceptance** (CLAUDE.md) |
+| Q1 | `NearbyItem` has no position, so the map cannot highlight a neighbour | Option A: `NearbyItem` gains `lat` and `lng` (WGS84, 7 decimals as `Asset`); api-contract v1.6. A change to an approved baseline: **pending BO acceptance** (CLAUDE.md) |
 | Q2 | Where the route lives: `Features/Assets` cannot be called from Proximity (TC-074) | The route mapping and handler move to `Features/Proximity` in their own first PR (#97, approved); coordinate parsing and the KSA check move to `Shared/Spatial`; URL and validation unchanged; the T-11 agent is told |
 | Q3 | Which TC parts belong to each part | Part 1 (API): TC-040 listing and distances, TC-041 at 0 m, TC-042–TC-044. Part 2 (UI and E2E): the highlight and panel of TC-040, the save and cancel of TC-041, TC-045 (E2E) |
 | Q4 | When the check runs | On every placement (tap, drag, Enter, centre button), on a category change, and once on edit load when a location exists; nothing without a location |
@@ -275,6 +275,17 @@
 **Parts.** 1. Endpoint + tests — check: TC-046 (API), TC-047, TC-048, TC-083 parallel case. 2. Page + delete dialog + E2E — check: TC-034 details, TC-049, TC-065 on details and dialogs.
 **Errors / edge cases.** Router and shared asset components changed only in a separate small PR first (parallel rule).
 **Depends on.** T-09 · **Unblocks.** T-17.
+
+**Decisions added during the build (2026-12-20, AI Lead, issue #26, D-57 — Q1–Q6 answered before coding; the agent choices after the table were not put to the AI Lead and stay open for confirmation).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | The saved toast (ui-spec §4, SCR-06 success) | Text «تم حفظ الأصل {n}» / "Asset {n} saved" (prototype text, approved). Shown on the details page after a save, for a new asset and for an edit alike; 4 s, top-end on desktop, bottom on mobile (ui-spec §3). The form hands it over in router state (`{ toast: { key: 'saved', n } }`); **that one-line change in `AssetFormPage.tsx` is still waiting for the AI Lead's permission (parallel rule with T-10)** |
+| Q2 | The deleted toast | Text «تم حذف الأصل {n}» / "Asset {n} deleted" (prototype text, approved; the AI Lead noted an archive wording «تم أرشفة الأصل» as an alternative and kept the prototype). Shown on the list after an archive, handed over in router state |
+| Q3 | The "Couldn't delete" error (SCR-07) | New ui-spec §6 row «تعذر حذف الأصل. يرجى المحاولة مرة أخرى لاحقاً.» / "Could not delete asset. Please try again later." (texts given by the AI Lead), key `errors.ARCHIVE_FAILED`, for any failure other than CONFLICT; the dialog stays open. A stale archive shows the existing CONFLICT text of §6 (the AI Lead's paraphrase was not used: the approved text stays verbatim) |
+| Q4 | Version of the archive write (TC-083) | `DELETE /assets/{id}` with `If-Match: <version>` from GET (standard, no body); 400 `INVALID_VALUE` on `version` without it, 409 `CONFLICT` when stale, 404 for unknown or archived. api-contract v1.5 |
+| Q5 | The photo file on archive | Kept. Nothing is deleted on archive; the photo is served only through the archived-404 rule |
+| Q6 | The copy-number button (SCR-05) | Kept, as the prototype: copies the number, toast "Asset number copied"; the icon lives in the feature (`details/DetailsIcons.tsx`), not in the shared icon set (T-12 Q9 precedent) |
+| Q7 | Agent choices, confirmed by the AI Lead 2026-12-20 | (a) the role of the signed-in user comes from `GET /api/auth/me` under the session's own cache key, so `features/assets` does not import `features/auth` (feature-boundary rule); (b) the photo URL carries `?v=<version>` so a replaced photo is not served from the browser cache; the photo endpoint **ignores the query** and keeps its cache headers (test `TC067_PhotoWithAVersionQuery_…`); (c) archive does not change `updated_at`: data-model.md has no rule for it, so this is a decision of D-57, not a citation; (d) a 404 on archive (unknown or already archived) shows "Could not delete asset", not a success |
 
 ## T-12 — Search and list end to end (S7)
 **Goal.** Arabic-aware search with filters, paging and URL state.
@@ -315,6 +326,16 @@
 **Parts.** 1. Query + endpoint — check: TC-061. 2. Screen + E2E — check: TC-033 dashboard case (a status change shows in the counts).
 **Errors / edge cases.** Rows ≥ 44 px at 390 px (RV-AR-10); EN separator per RV-AR-14; router and shared components changed only in a separate small PR first (parallel rule).
 **Depends on.** T-08, T-05 · **Unblocks.** T-17.
+
+**Decisions added during the build (2026-12-20, AI Lead, D-58 — Q1–Q4 answered before coding and approved as proposed; Q5–Q6 chosen by the agent and approved by the AI Lead "go with your recommendation" 2026-12-20; the E2E details are agent choices).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | Shape of `GET /dashboard` | `byStatus` always holds all three statuses (`GOOD`, `NEEDS_MAINTENANCE`, `OUT_OF_SERVICE`), 0 when empty; `byCategory` lists every category (zero included) as `{id, nameAr, nameEn, count}`, sorted by count descending then id ascending on the server; `total` is the sum of the counts. Active assets only. One statement: categories LEFT JOIN active assets over the three statuses with `GROUP BY` (uses `(category_id, status) WHERE NOT is_archived`); no drill-down |
+| Q2 | Texts with no Arabic wording (SCR-02 empty and error states) | EN "No assets yet" / "Couldn't load indicators"; AR "لا توجد أصول بعد" / "تعذّر تحميل المؤشرات". Two rows added to ui-spec §6 and read by `extract-strings` as `dashEmpty` / `dashLoadError` (own small PR first, plan §0b); the generated JSON is regenerated, never typed |
+| Q3 | "Updated hh:mm" and refresh | The time is the browser's clock when the response arrived (query `dataUpdatedAt`), in Riyadh time, digits per UI language. A manual "Refresh data" button re-fetches; no live refresh (FR-31) |
+| Q4 | Number separators | `formatNumber` (ui-spec §7): EN `1,234`, AR `١٬٢٣٤` |
+| Q5 | Admin-only "Add asset" on the dashboard (no cross-feature import; lint `feature-boundaries`) | The dashboard reads `GET /api/auth/me` itself with the session's query key, so the cache is shared and no request is added. The empty state's "Add asset" links to `/assets/new` (navigation, not drill-down) |
+| Q6 | TC-033 dashboard case and the 390 px row check (agent choices in part 2) | E2E setup creates its category and asset through the API; the status change is the existing `PUT /api/assets/{id}` with the read version; the counts are compared with `GET /api/dashboard` at the same moment, because the Playwright tests run in parallel on one database. A second test checks rows ≥ 44 px at 390 px (RV-AR-10) |
 
 ## T-15 — Performance proof (S10)
 **Goal.** Measured evidence for NFR-03/04.

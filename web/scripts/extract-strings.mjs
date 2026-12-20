@@ -67,6 +67,7 @@ const ERROR_ROWS = {
   'Proximity check failed (asset form, saving still allowed)': 'proxFailed',
   'Proximity list capped (asset form, 20 closest shown)': 'proxCapped',
   'Proximity link opens a new tab (asset form, Open link)': 'proxNewTab',
+  'Could not delete asset (SCR-07 dialog, other errors)': 'ARCHIVE_FAILED', // client-side only: not an API code (D-57)
 };
 const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry', 'reload', 'proxCount', 'proxChecking', 'proxFailed', 'proxCapped', 'proxNewTab'];
 // ui-spec §6 rows that are screen texts, not error messages (AI Lead decision 2026-12-20, D-58): they become

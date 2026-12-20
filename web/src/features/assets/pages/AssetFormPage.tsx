@@ -99,7 +99,8 @@ function AssetForm({ asset, categories, onReload }: {
     },
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ['assets'] });
-      void navigate(`/assets/${saved.id}`);
+      // The details page shows "Asset {n} saved" (ui-spec §4 toast, prototype text; task-specs T-11 Q1).
+      void navigate(`/assets/${saved.id}`, { state: { toast: { key: 'saved', n: saved.assetNumber } } });
     },
     onError: (error) => {
       const placed = placeError(error);
