@@ -62,6 +62,7 @@ const ERROR_ROWS = {
   'Retry button': 'retry',
   'Reload button (asset form, on CONFLICT)': 'reload',
   'Unexpected error (500)': 'http500',
+  'Could not delete asset (SCR-07 dialog, other errors)': 'ARCHIVE_FAILED', // client-side only: not an API code (D-57)
 };
 const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry', 'reload'];
 // api-contract v1.4 codes shown by their HTTP status with that status's message (task-specs T-04 Q1, D-46); the same

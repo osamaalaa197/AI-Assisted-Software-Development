@@ -3,9 +3,9 @@
 // 20 per page newest first, table on desktop and cards on phones. The filters live in the URL query (DD-06), so the
 // page can be shared and the back button works. Names are rendered as text in <bdi> (TC-065).
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { categoryName, formatDate, formatNumber } from '../../../shared/lib/format';
 import type { Lang } from '../../../shared/lib/i18n';
 import '../../../shared/ui/button.css';
@@ -14,12 +14,14 @@ import { ErrorState } from '../../../shared/ui/ErrorState';
 import { Icon } from '../../../shared/ui/Icon';
 import { Page } from '../../../shared/ui/Page';
 import '../../../shared/ui/table.css';
+import { Toast, toastOf } from '../../../shared/ui/Toast';
 import { ASSETS_KEY, CATEGORY_LIST_KEY, fetchAssets, fetchCategoryList, type AssetListItem, type CategoryRef } from '../api/assets';
 import { CategoryFilter } from '../components/CategoryFilter';
 import { DateRangeFields } from '../components/DateRangeFields';
 import { FilterSheet } from '../components/FilterSheet';
 import { ListIcon } from '../components/ListIcons';
 import { StatusChips } from '../components/StatusChips';
+import { resultToastOf } from '../details/toastState';
 import { filterCount, hasFilters, NO_FILTERS, PAGE_SIZE, readFilters, STATUS_LABEL, toQuery, type Filters } from '../lib/filters';
 import { isoToTyped } from '../lib/dates';
 import './asset-list.css';
@@ -30,7 +32,16 @@ export function AssetListPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language as Lang;
   const navigate = useNavigate();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
+  // An archive hands its result over in router state (T-11): "Asset {n} deleted" (SCR-07 success toast). It is shown
+  // once per navigation: closing it records the location it belongs to.
+  const handed = useMemo(() => {
+    const result = resultToastOf(location.state);
+    return result?.key === 'deleted' ? toastOf(t('deleted', { n: result.n })) : null;
+  }, [location.state, t]);
+  const [closedFor, setClosedFor] = useState<string | null>(null);
+  const toast = closedFor === location.key ? null : handed;
   const filters = readFilters(params);
   const apply = (next: Filters, replace = false) => setParams(toQuery(next), { replace });
   const change = (patch: Partial<Filters>) => apply({ ...filters, ...patch, page: 1 });
@@ -115,6 +126,7 @@ export function AssetListPage() {
 
   return (
     <Page title={t('assets')} actions={list.data ? <span className="count" aria-live="polite">{t('results', { count: total })}</span> : null}>
+      <Toast message={toast} onDone={() => setClosedFor(location.key)} />
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />

@@ -49,6 +49,7 @@
   "editCat": "Edit category",
   "editUser": "Edit user",
   "errors": {
+    "ARCHIVE_FAILED": "Could not delete asset. Please try again later.",
     "CATEGORY_IN_USE": "Cannot delete: used by {{n_assets}}",
     "CATEGORY_NAME_TAKEN": "This name is already used by another category",
     "CONFLICT": "Someone else changed this asset after you opened it. Reload to see the latest version, then edit again",
