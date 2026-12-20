@@ -81,6 +81,30 @@ public class AssetArchiveTests(PostGisFixture db)
     }
 
     [Fact]
+    public async Task TC067_PhotoWithAVersionQuery_IsServedLikeThePlainPhoto_WithTheSameCacheHeaders()
+    {
+        // The SPA adds ?v=<version> so a replaced photo is not served from the browser cache (D-57 choice b).
+        // The endpoint ignores the query; the cache headers of ADR-010 stay as they are (TC-067).
+        using var workspace = await ArchiveWorkspace.StartAsync(db);
+        using var admin = await SignedInAsync(workspace.Host);
+        var category = await CreateCategoryAsync(admin);
+        var created = await CreateWithPhotoAsync(admin, category.Id);
+
+        var plain = await admin.GetAsync($"/api/assets/{created.Id}/photo");
+        var versioned = await admin.GetAsync($"/api/assets/{created.Id}/photo?v={created.Version}");
+
+        Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, versioned.StatusCode);
+        Assert.Equal(await plain.Content.ReadAsByteArrayAsync(), await versioned.Content.ReadAsByteArrayAsync());
+        Assert.Equal("image/jpeg", versioned.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(plain.Headers.GetValues("Cache-Control"), versioned.Headers.GetValues("Cache-Control"));
+        var cacheControl = versioned.Headers.CacheControl;
+        Assert.NotNull(cacheControl);
+        Assert.True(cacheControl!.Private);
+        Assert.Equal(TimeSpan.FromSeconds(300), cacheControl.MaxAge);
+    }
+
+    [Fact]
     public async Task TC047_TheNumberOfAnArchivedAsset_IsNeverGivenToAnotherAsset()
     {
         using var host = await AuthHost.StartAsync(db);

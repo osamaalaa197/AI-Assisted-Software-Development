@@ -28,6 +28,7 @@ function fakeDetails(options: { asset?: unknown; status?: number; del?: () => Re
       return options.status ? problem(options.status, 'INVALID_VALUE') : json(200, options.asset ?? ASSET);
     }
     if (path === '/api/assets/7' && method === 'DELETE') return options.del?.() ?? noContent();
+    if (path === '/api/assets/7' && method === 'PUT') return json(200, { ...ASSET, version: 4 });
     return undefined;
   };
 }
@@ -166,6 +167,29 @@ describe('TC-065 user text on the details page, dialog and toasts', () => {
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('<img src=x onerror=alert(1)>')).toBeInTheDocument();
     expect(document.querySelector('dialog img[src="x"]')).toBeNull();
+  });
+
+  it('TC065_saved_toast_with_markup_in_the_name_is_shown_as_text', async () => {
+    const hostile = '<img src=x onerror=alert(1)>';
+    const view = renderRoute('/assets/7', 'en', { api: fakeDetails({ asset: { ...ASSET, name: hostile } }) });
+    await screen.findByRole('heading', { level: 1, name: hostile });
+
+    await view.router.navigate('/assets/7', { state: { toast: { key: 'saved', n: 'AST-000007' } } });
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Asset AST-000007 saved'));
+    expect(document.querySelector('.toast-region img[src="x"]')).toBeNull();
+  });
+
+  it('TC034_saving_an_edit_hands_the_saved_toast_to_the_details_page', async () => {
+    const user = userEvent.setup();
+    const view = renderRoute('/assets/7/edit', 'en', { api: fakeDetails() });
+    await screen.findByDisplayValue('Lamp 7');
+
+    await user.click(screen.getByRole('button', { name: en.save }));
+
+    await waitFor(() => expect(view.where()).toBe('/assets/7'));
+    expect(view.router.state.location.state).toEqual({ toast: { key: 'saved', n: 'AST-000007' } });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Asset AST-000007 saved'));
   });
 
   it('TC065_saved_toast_after_a_save_names_the_asset_as_text', async () => {
