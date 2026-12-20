@@ -70,7 +70,7 @@ describe('TC-057 typed dates and filters', () => {
     await user.type(field, '31/02/2026');
     await user.tab();
     expect(field).toHaveAttribute('aria-invalid', 'true');
-    expect(field).toHaveAccessibleDescription(en.badDate);
+    expect(field).toHaveAccessibleDescription('Enter the date as DD/MM/YYYY');
     expect(r.where()).toBe('/assets');
   });
 

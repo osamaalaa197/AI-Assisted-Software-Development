@@ -75,7 +75,7 @@ test('TC057_dates_typed_in_other_forms_are_accepted_and_a_missing_day_is_refused
   await from.fill('31/02/2026');
   await from.press('Enter');
   await expect(from).toHaveAttribute('aria-invalid', 'true');
-  await expect(from).toHaveAccessibleDescription(text('en', 'badDate'));
+  await expect(from).toHaveAccessibleDescription('Enter the date as DD/MM/YYYY');
 
   await from.fill(`${dd}${mm}${yyyy}`); // DDMMYYYY, today in Riyadh
   await from.press('Enter');

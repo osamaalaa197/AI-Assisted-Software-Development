@@ -27,7 +27,7 @@ export function DateRangeFields({ from, to, onChange }: { from: string; to: stri
 
   const commit = (key: Key) => {
     const iso = typedDateToIso(text[key]);
-    if (iso === null) return setError((e) => ({ ...e, [key]: t('badDate') }));
+    if (iso === null) return setError((e) => ({ ...e, [key]: t('errors.INVALID_DATE') }));
     const next = { ...value, [key]: iso };
     if (next.from && next.to && next.from > next.to) return setError((e) => ({ ...e, [key]: t('errors.INVALID_VALUE.dateRange') }));
     setError({ from: '', to: '' });
