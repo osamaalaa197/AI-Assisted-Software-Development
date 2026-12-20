@@ -53,14 +53,6 @@ public static class AssetEndpoints
         double Lat, double Lng, string? Notes, DateTime RegisteredAt, DateTime UpdatedAt,
         bool HasPhoto, uint Version);
 
-    public sealed record NearbyItem(long Id, string AssetNumber, string Name, double DistanceM);
-
-    /// <summary>
-    /// The answer of <c>GET /assets/nearby</c> (api-contract v1.4): the inside check is built in T-08, the
-    /// <c>nearby</c> list is filled by T-10 (task-specs D-39), so it is always empty here.
-    /// </summary>
-    public sealed record NearbyResponse(bool InsideKsa, NearbyItem[] Nearby);
-
     public static IEndpointRouteBuilder MapAssetEndpoints(this IEndpointRouteBuilder app)
     {
         const string path = "/api/assets";
@@ -68,11 +60,6 @@ public static class AssetEndpoints
             .Produces<AssetResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
-        app.MapGet(path + "/nearby", NearbyAsync).RequireAuthorization(AuthSetup.AdminPolicy)
-            .Produces<NearbyResponse>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status403Forbidden);
         app.MapGet(path + "/{id:long}/photo", GetPhotoAsync).RequireAuthorization()
             .Produces<byte[]>(StatusCodes.Status200OK, "image/jpeg", "image/png")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -147,43 +134,6 @@ public static class AssetEndpoints
     }
 
     /// <summary>
-    /// Inside check for the map and the asset form (FR-22, FR-26; task-specs T-08 part 2). Coordinates arrive as
-    /// text so a non-numeric value is reported as <c>INVALID_COORDINATE</c> like a missing or out-of-range one
-    /// (TC-077). Without <c>categoryId</c> only <c>insideKsa</c> is answered; the <c>nearby</c> list is T-10.
-    /// </summary>
-    private static async Task<IResult> NearbyAsync(
-        string? lat, string? lng, string? categoryId, string? excludeId,
-        AppDbContext db, CancellationToken cancel)
-    {
-        var errors = new Dictionary<string, string[]>();
-        var latitude = AssetInput.Coordinate(lat, -90, 90);
-        var longitude = AssetInput.Coordinate(lng, -180, 180);
-        if (latitude is null) errors["lat"] = [ErrorCodes.InvalidCoordinate];
-        if (longitude is null) errors["lng"] = [ErrorCodes.InvalidCoordinate];
-
-        int? parsedCategoryId = null;
-        if (categoryId is not null)
-        {
-            if (int.TryParse(categoryId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) && id > 0)
-                parsedCategoryId = id;
-            else
-                errors["categoryId"] = [ErrorCodes.InvalidValue];
-        }
-
-        if (excludeId is not null &&
-            !(long.TryParse(excludeId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var excluded) && excluded > 0))
-            errors["excludeId"] = [ErrorCodes.InvalidValue];
-
-        if (parsedCategoryId is int category && !await CategoryExistsAsync(db, category, cancel))
-            errors["categoryId"] = [ErrorCodes.InvalidValue];
-
-        if (errors.Count > 0) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
-
-        var inside = await InsideKsaAsync(db, new GeoPoint(latitude!.Value, longitude!.Value), cancel);
-        return Results.Ok(new NearbyResponse(inside, []));
-    }
-
-    /// <summary>
     /// Serves the re-encoded photo or its thumbnail with the headers of ADR-010 v1.1. Archived assets, missing rows
     /// and missing files are all 404, and the files stay reachable only through these signed-in endpoints.
     /// </summary>
@@ -222,7 +172,7 @@ public static class AssetEndpoints
         if (photo.ErrorCode is not null) errors["photo"] = [photo.ErrorCode];
         if (values is null || errors.Count > 0) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
         if (!await CategoryExistsAsync(db, values.CategoryId, cancel)) return UnknownCategory;
-        if (!await InsideKsaAsync(db, values.Location, cancel)) return OutsideKsa;
+        if (!await Spatial.InsideKsaAsync(db, values.Location, cancel)) return OutsideKsa;
 
         var asset = new Asset
         {
@@ -294,7 +244,7 @@ public static class AssetEndpoints
         if (form.Version is null) errors["version"] = [ErrorCodes.InvalidValue];
         if (values is null || errors.Count > 0) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
         if (!await CategoryExistsAsync(db, values.CategoryId, cancel)) return UnknownCategory;
-        if (!await InsideKsaAsync(db, values.Location, cancel)) return OutsideKsa;
+        if (!await Spatial.InsideKsaAsync(db, values.Location, cancel)) return OutsideKsa;
 
         StagedPhoto? staged = null;
         string? expectedPhotoPath = null;
@@ -410,13 +360,6 @@ public static class AssetEndpoints
 
     private static Task<bool> CategoryExistsAsync(AppDbContext db, int categoryId, CancellationToken cancel) =>
         db.Categories.AnyAsync(c => c.Id == categoryId, cancel);
-
-    /// <summary>Inside check of FR-22 / ADR-008: <c>ST_Covers</c> of a boundary piece on the point, no tolerance.</summary>
-    private static Task<bool> InsideKsaAsync(AppDbContext db, GeoPoint location, CancellationToken cancel)
-    {
-        var point = GeoPointMapper.ToPoint(location);
-        return db.KsaBoundaries.AnyAsync(b => b.Geom.Covers(point), cancel);
-    }
 
     private static async Task<AssetResponse?> ResponseByIdAsync(AppDbContext db, long id, CancellationToken cancel)
     {

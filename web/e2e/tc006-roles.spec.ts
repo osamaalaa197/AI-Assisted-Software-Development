@@ -43,7 +43,8 @@ test('TC006_viewer_opening_an_admin_page_sees_the_403_page_in_place', async ({ p
 test('TC006_admin_sees_every_entry', async ({ page }) => {
   await page.goto('/'); // the real E2E admin session (auth.setup.ts)
   await expect(page.locator('header.top nav.main a')).toHaveText(['dashboard', 'assets', 'categories', 'users'].map((k) => text('ar', k)));
-  await expect(page.getByRole('link', { name: text('ar', 'add') })).toBeVisible();
+  // The header's own Add link; the dashboard's empty-state action has the same name (T-14, D-58), so scope to the header.
+  await expect(page.locator('header.top').getByRole('link', { name: text('ar', 'add') })).toBeVisible();
   await page.goto('/users');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(text('ar', 'users'));
 });
