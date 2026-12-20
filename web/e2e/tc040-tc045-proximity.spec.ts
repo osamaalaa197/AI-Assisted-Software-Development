@@ -119,8 +119,9 @@ for (const lang of LANGS) {
 
     // Location change: a click 300 px right of the centre places the marker there (about 350 m away); the check
     // runs again for the new point and, being out of reach, finds nothing.
+    const onBack = nearbyResponseFor(page, first.id); // registered before the change: the answer can arrive first
     await page.getByRole('combobox', { name: text(lang, 'cat') }).selectOption(String(first.id));
-    await nearbyResponseFor(page, first.id);
+    await onBack;
     await expect(panel(page)).toContainText(neighbour.assetNumber, { timeout: 10_000 });
     const box = await page.locator('#pickmap').boundingBox();
     const onMove = nearbyResponseFor(page, first.id, true);
