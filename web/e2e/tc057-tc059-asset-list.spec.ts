@@ -120,7 +120,7 @@ test.describe('phone', () => {
     await page.goto(`/assets?categoryIds=${category.id}`);
     await expect(page.locator('.rcard').first()).toBeVisible();
 
-    const opener = page.getByRole('button', { name: text('ar', 'filters'), exact: true });
+    const opener = page.getByRole('button', { name: new RegExp(`^${text('ar', 'filters')}`) }); // the name carries the active-filter count
     await opener.click();
     const sheet = page.getByRole('dialog', { name: text('ar', 'filters'), exact: true });
     await expect(sheet).toBeVisible();
