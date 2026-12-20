@@ -25,6 +25,7 @@ public static class RoleMatrix
         ["POST /api/auth/logout"] = Access.SignedIn,
         ["GET /api/auth/me"] = Access.SignedIn,
         // T-06
+        ["GET /api/config"] = Access.SignedIn,
         ["GET /api/categories"] = Access.SignedIn,
         ["POST /api/categories"] = Access.Admin,
         ["PUT /api/categories/{id:int}"] = Access.Admin,
