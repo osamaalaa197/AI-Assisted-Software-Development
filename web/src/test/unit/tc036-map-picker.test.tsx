@@ -25,7 +25,8 @@ function fakeApi(inside: (path: string) => boolean = () => true): FakeApi {
 }
 
 const map = () => screen.getByLabelText(en.tapMap);
-const nearbyCalls = (calls: { path: string }[]) => calls.filter((c) => c.path.startsWith('/api/assets/nearby'));
+// The picker's inside-KSA check only (no categoryId): the same-category check of T-10 runs on edit load by Q4.
+const nearbyCalls = (calls: { path: string }[]) => calls.filter((c) => c.path.startsWith('/api/assets/nearby') && !c.path.includes('categoryId='));
 
 describe('TC-036 map picker', () => {
   it('TC036_before_any_placement_the_hint_shows_and_no_coordinates', async () => {

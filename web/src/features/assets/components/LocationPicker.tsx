@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { errorKey, type ErrorKey } from '../../../shared/api/errors';
 import { Icon } from '../../../shared/ui/Icon';
 import '../../../shared/ui/button.css';
-import { CONFIG_KEY, fetchConfig, fetchInsideKsa } from '../api/assets';
+import { CONFIG_KEY, fetchConfig, fetchInsideKsa, type NearbyItem } from '../api/assets';
 import './asset-form.css';
 
 export type Location = { lat: number; lng: number };
@@ -26,9 +26,11 @@ type Props = {
   /** Message from the page (required / server refusal); the "Outside KSA" feedback is added here. */
   error: ErrorKey | undefined;
   onChange: (location: Location) => void;
+  /** Same-category assets within 10 m (SCR-08): highlighted on the map as non-interactive markers (T-10, ui-spec §4). */
+  nearby?: NearbyItem[] | undefined;
 };
 
-export function LocationPicker({ value, error, onChange }: Props) {
+export function LocationPicker({ value, error, onChange, nearby }: Props) {
   const { t } = useTranslation();
   const errorId = useId();
   const keysId = useId();
@@ -112,6 +114,29 @@ export function LocationPicker({ value, error, onChange }: Props) {
       layer.remove();
     };
   }, [tileUrl]);
+
+  // Same-category neighbours (SCR-08): static markers, pulsing only when the user has not asked for reduced motion
+  // (ui-spec §4, T-10 Q9). Non-interactive, so they take no focus and need no name of their own.
+  const highlights = useRef<L.LayerGroup | null>(null);
+  useEffect(() => {
+    const view = map.current;
+    if (!view) return undefined;
+    highlights.current?.remove();
+    const group = L.layerGroup();
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    for (const item of nearby ?? []) {
+      L.marker([Number(item.lat), Number(item.lng)], {
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({ className: reduced ? 'near-marker' : 'near-marker pulse', iconSize: [28, 28] }),
+      }).addTo(group);
+    }
+    group.addTo(view);
+    highlights.current = group;
+    return () => {
+      group.remove();
+    };
+  }, [nearby]);
 
   const shown: ErrorKey | undefined = error ?? (outside ? 'errors.OUTSIDE_KSA' : (checkFailed ?? undefined));
 

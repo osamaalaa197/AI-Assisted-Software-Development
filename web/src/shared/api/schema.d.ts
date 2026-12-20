@@ -1524,6 +1524,10 @@ export interface components {
             assetNumber: string;
             name: string;
             /** Format: double */
+            lat: number | string;
+            /** Format: double */
+            lng: number | string;
+            /** Format: double */
             distanceM: number | string;
         };
         NearbyResponse: {

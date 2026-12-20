@@ -14,9 +14,10 @@ namespace GeoAssets.Api.Features.Proximity;
 /// </summary>
 public static class ProximityEndpoints
 {
-    public sealed record NearbyItem(long Id, string AssetNumber, string Name, double DistanceM);
+    /// <summary>One asset of the warning list (api-contract v1.5: <c>lat</c>/<c>lng</c> let the map highlight it, T-10 Q1).</summary>
+    public sealed record NearbyItem(long Id, string AssetNumber, string Name, double Lat, double Lng, double DistanceM);
 
-    /// <summary>The answer of <c>GET /assets/nearby</c>. <c>nearby</c> is always empty until T-10 Part 1 fills it.</summary>
+    /// <summary>The answer of <c>GET /assets/nearby</c> (api-contract v1.5); <c>nearby</c> is empty without <c>categoryId</c>.</summary>
     public sealed record NearbyResponse(bool InsideKsa, NearbyItem[] Nearby);
 
     public static IEndpointRouteBuilder MapProximityEndpoints(this IEndpointRouteBuilder app)
@@ -53,16 +54,31 @@ public static class ProximityEndpoints
                 errors["categoryId"] = [ErrorCodes.InvalidValue];
         }
 
-        if (excludeId is not null &&
-            !(long.TryParse(excludeId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var excluded) && excluded > 0))
-            errors["excludeId"] = [ErrorCodes.InvalidValue];
+        long? parsedExcludeId = null;
+        if (excludeId is not null)
+        {
+            if (long.TryParse(excludeId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var excluded) && excluded > 0)
+                parsedExcludeId = excluded;
+            else
+                errors["excludeId"] = [ErrorCodes.InvalidValue];
+        }
 
-        if (parsedCategoryId is int category && !await db.Categories.AnyAsync(c => c.Id == category, cancel))
+        if (parsedCategoryId is int known && !await db.Categories.AnyAsync(c => c.Id == known, cancel))
             errors["categoryId"] = [ErrorCodes.InvalidValue];
 
         if (errors.Count > 0) return Problems.FieldErrors(StatusCodes.Status400BadRequest, errors);
 
-        var inside = await Spatial.InsideKsaAsync(db, new GeoPoint(latitude!.Value, longitude!.Value), cancel);
-        return Results.Ok(new NearbyResponse(inside, []));
+        var point = new GeoPoint(latitude!.Value, longitude!.Value);
+        var inside = await Spatial.InsideKsaAsync(db, point, cancel);
+        // Without categoryId only the inside answer is given (T-08 / TC-077 rule); the list needs a category (FR-26).
+        if (parsedCategoryId is not int category)
+            return Results.Ok(new NearbyResponse(inside, []));
+
+        var rows = await FindNearby.RunAsync(db, point, category, parsedExcludeId, cancel);
+        var nearby = rows
+            .Select(r => new NearbyItem(r.Id, r.AssetNumber, r.Name,
+                Math.Round(r.Lat, 7), Math.Round(r.Lng, 7), Math.Round(r.DistanceM, 1)))
+            .ToArray();
+        return Results.Ok(new NearbyResponse(inside, nearby));
     }
 }

@@ -63,6 +63,14 @@ export type CategoryRef = { id: number; nameAr: string; nameEn: string };
 export const CATEGORY_LIST_KEY = ['categories'] as const;
 export const fetchCategoryList = () => apiFetch<CategoryRef[]>('/api/categories');
 
+/** GET /assets/nearby with a category (T-10, api-contract v1.5): the same-category warning list around a point. */
+export type NearbyAnswer = components['schemas']['NearbyResponse'];
+export const fetchNearby = (lat: number, lng: number, categoryId: number, excludeId: number | null) => {
+  const query = new URLSearchParams({ lat: String(lat), lng: String(lng), categoryId: String(categoryId) });
+  if (excludeId !== null) query.set('excludeId', String(excludeId));
+  return apiFetch<NearbyAnswer>(`/api/assets/nearby?${query.toString()}`);
+};
+export type NearbyItem = NearbyAnswer['nearby'][number];
 // ---- Details and archive (T-11) ----
 /** DELETE /assets/{id}: archive (FR-14). The version from GET travels in `If-Match` (task-specs T-11 Q5, D-57). */
 export const archiveAsset = (id: number, version: number) =>

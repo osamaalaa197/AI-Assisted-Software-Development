@@ -1,5 +1,5 @@
 # API Contract
-**Version 1.5 · 2026-12-20 · Status: 1.5 (T-11 Q4, D-57): `DELETE /assets/{id}` takes the version in `If-Match` and answers 409 `CONFLICT` when stale; 1.4 · 2026-12-17 · Status: 1.3 submitted for Gate G3; 1.4 pending BO acceptance** (1.4: codes for 401, 403, 429, 500 and antiforgery rejection — T-04 Q1, D-46; 1.3: date-range meaning in Riyadh time; `/assets/nearby` built in two steps — inside check in T-08, list in T-10 — review-08, D-39; 1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
+**Version 1.6 · 2026-12-21 · Status: 1.3 submitted for Gate G3; 1.4, 1.5 and 1.6 pending BO acceptance** (1.6: `NearbyItem` gains `lat` and `lng` so the map can highlight nearby assets without a second request — T-10 Q1, D-56; 1.5: `DELETE /assets/{id}` takes the version in `If-Match` and answers 409 `CONFLICT` when stale — T-11 Q4, D-57; 1.4: codes for 401, 403, 429, 500 and antiforgery rejection — T-04 Q1, D-46; 1.3: date-range meaning in Riyadh time; `/assets/nearby` built in two steps — inside check in T-08, list in T-10 — review-08, D-39; 1.2: `version` + `409 CONFLICT` on asset edits, `/assets/nearby` returns `insideKsa` — D-33, D-34; 1.1: independent-review fixes — antiforgery endpoint, anonymous list, DTOs, validation table, archived 404s, PUT boundary, coordinate precision)
 
 Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing calls send header `X-XSRF-TOKEN`. The full machine-readable contract is generated as OpenAPI at `/openapi/v1.json` during implementation and must match this table.
 
@@ -24,7 +24,7 @@ Base path `/api`. JSON (UTF-8). Auth = session cookie (ADR-007); state-changing 
 | GET `/assets` | 👁 | list: `q, categoryIds[], statuses[], from, to, page` (20/page, newest first) → `{items,total,page}` | 200 | FR-27–FR-30 |
 | GET `/assets/points` | 👁 | same filters → `[[id,lat,lng,status,categoryId],…]` for the map | 200 | FR-23, FR-24 |
 | GET `/assets/{id}` | 👁 | full record | 200 · 404 (also for archived) | FR-15, FR-25 |
-| GET `/assets/nearby` | 🅰 | `lat,lng,categoryId?,excludeId?` → `{insideKsa, nearby:[{id,assetNumber,name,distanceM}]}`; without `categoryId` only `insideKsa` is answered, so the map gives inside-KSA feedback on the first tap (RV-GIS-19). Built in T-08 (inside check, `nearby` always `[]`); T-10 adds the `nearby` list (D-39) | 200 · 400 `INVALID_COORDINATE` | FR-22, FR-26 |
+| GET `/assets/nearby` | 🅰 | `lat,lng,categoryId?,excludeId?` → `{insideKsa, nearby:[{id,assetNumber,name,lat,lng,distanceM}]}`; without `categoryId` only `insideKsa` is answered, so the map gives inside-KSA feedback on the first tap (RV-GIS-19). Built in T-08 (inside check, `nearby` always `[]`); T-10 adds the `nearby` list (D-39), at most 20 items ordered by `distanceM` then `id` ascending, with `lat`/`lng` so the map can highlight them (T-10 Q1, D-56) | 200 · 400 `INVALID_COORDINATE` | FR-22, FR-26 |
 | POST `/assets` | 🅰 | multipart: `name,categoryId,status,lat,lng,notes?,photo?` | 201 · 400 field errors · 422 `OUTSIDE_KSA` | FR-09–FR-13, FR-20–FR-22 |
 | PUT `/assets/{id}` | 🅰 | same fields + `version` (from GET); `removePhoto?`; number & date ignored | 200 · 400 · 404 (also archived) · 409 `CONFLICT` (changed by someone else since it was opened — TC-082) · 422 `OUTSIDE_KSA` | FR-12, FR-13, FR-22 |
 | DELETE `/assets/{id}` | 🅰 | archive (soft delete); header `If-Match: <version>` from GET (D-57 Q4; `"version"` quotes optional) | 204 · 400 `INVALID_VALUE` on `version` (no `If-Match`) · 404 (also already archived) · 409 `CONFLICT` (changed since it was opened) | FR-14, TC-046, TC-083 |
@@ -66,7 +66,7 @@ Dates ISO-8601 UTC in JSON. Coordinates WGS84 decimal degrees, **never rounded o
 | `Category` | id, nameAr, nameEn, assetCount | — |
 | `AssetListItem` | id, assetNumber, name, categoryId, status, registeredAt, hasPhoto | photo path, archive fields |
 | `Asset` (details) | id, assetNumber, name, category {id, nameAr, nameEn}, status, lat, lng, notes, registeredAt, updatedAt, hasPhoto | photo path, internal search text, archive fields |
-| `NearbyItem` | id, assetNumber, name, distanceM (`ST_Distance` on geography, 0.1 m) | — |
+| `NearbyItem` | id, assetNumber, name, lat, lng (WGS84, 7 decimals as `Asset`), distanceM (`ST_Distance` on geography, 0.1 m) | — |
 Errors are ProblemDetails with a stable `code`; in Production no exception type, message or stack trace is returned.
 
 ## Input validation (v1.1 — RV-SEC-16, RV-GIS-12)

@@ -17,6 +17,7 @@ import { ApiError } from '../../../shared/api/client';
 import { assetKey, CATEGORIES_KEY, createAsset, fetchAsset, fetchCategories, updateAsset, type Asset, type CategoryOption } from '../api/assets';
 import { AssetFields, type FieldValues } from '../components/AssetFields';
 import { LocationPicker, type Location } from '../components/LocationPicker';
+import { ProximityPanel, useNearby } from '../components/ProximityPanel';
 import { PhotoField } from '../components/PhotoField';
 import { buildBody, checkPhoto, placeError, validate, type Errors } from '../lib/assetForm';
 import '../components/asset-form.css';
@@ -75,6 +76,9 @@ function AssetForm({ asset, categories, onReload }: {
     notes: asset?.notes ?? '',
   });
   const [location, setLocation] = useState<Location | null>(asset ? { lat: asset.lat, lng: asset.lng } : null);
+  // The same-category check (T-10): asks with the point, the category and, when editing, the asset's own id.
+  const categoryNumber = values.categoryId ? Number(values.categoryId) : null;
+  const proximity = useNearby(location, categoryNumber, asset?.id ?? null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [removed, setRemoved] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -154,10 +158,11 @@ function AssetForm({ asset, categories, onReload }: {
             <PhotoField file={photo} savedUrl={savedUrl} error={errors.photo} onPick={pick} onRemove={remove} />
           </section>
           <section className="panel">
-            <LocationPicker value={location} error={errors.location} onChange={(point) => {
+            <LocationPicker value={location} error={errors.location} nearby={proximity.data?.nearby} onChange={(point) => {
               setLocation(point);
               setErrors((e) => ({ ...e, location: undefined }));
             }} />
+            <ProximityPanel location={location} categoryId={categoryNumber} proximity={proximity} />
             {conflict ? (
               <div className="note err-n" role="alert">
                 <Icon name="alert" />

@@ -86,6 +86,11 @@ Every data screen defines: **Loading** (skeletons), **Empty** (illustration + me
 | Retry button | إعادة المحاولة | Retry |
 | Reload button (asset form, on CONFLICT) | إعادة التحميل | Reload |
 | Unexpected error (500) | حدث خطأ غير متوقع. حاول مرة أخرى لاحقًا | Something went wrong. Try again later |
+| Proximity count (asset form, SCR-08 heading) | {n} من نفس التصنيف على بعد ١٠ أمتار أو أقل | {n} assets of the same category within 10 m |
+| Proximity checking (asset form, while the check runs) | جارٍ فحص الأصول المتقاربة… | Checking nearby assets… |
+| Proximity check failed (asset form, saving still allowed) | تعذّر فحص الأصول المتقاربة | Couldn't check nearby assets |
+| Proximity list capped (asset form, 20 closest shown) | عرض أقرب ٢٠ أصلًا | Showing the 20 closest |
+| Proximity link opens a new tab (asset form, Open link) | يُفتح في علامة تبويب جديدة | opens in a new tab |
 | Could not delete asset (SCR-07 dialog, other errors) | تعذر حذف الأصل. يرجى المحاولة مرة أخرى لاحقاً. | Could not delete asset. Please try again later. |
 | Dashboard: no assets yet (SCR-02 empty state) | لا توجد أصول بعد | No assets yet |
 | Dashboard: indicators could not load (SCR-02 error state, with Retry) | تعذّر تحميل المؤشرات | Couldn't load indicators |
