@@ -132,6 +132,7 @@ describe('TC-036 map picker', () => {
     expect(document.querySelector('.coords')).toHaveTextContent('24.500000, 46.500000');
     expect(document.querySelector('.pick-marker')).not.toBeNull();
     expect(screen.getByRole('radio', { name: en.OUT })).toBeChecked();
+    expect(document.querySelector('.pick-marker')).toHaveAttribute('aria-label', en.location); // axe aria-command-name
     expect(nearbyCalls(calls)).toHaveLength(0);
   });
 });

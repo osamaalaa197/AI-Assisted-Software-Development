@@ -41,8 +41,11 @@ export function LocationPicker({ value, error, onChange }: Props) {
   const config = useQuery({ queryKey: CONFIG_KEY, queryFn: fetchConfig, staleTime: Infinity });
   const initial = useRef(value);
   const changed = useRef(onChange);
+  const label = useRef(t('location'));
   useEffect(() => {
     changed.current = onChange;
+    label.current = t('location');
+    marker.current?.getElement()?.setAttribute('aria-label', label.current);
   });
 
   /** A point was chosen (tap, drag end, Enter or the centre button): tell the form and ask the boundary. */
@@ -68,6 +71,7 @@ export function LocationPicker({ value, error, onChange }: Props) {
     if (!marker.current) {
       marker.current = L.marker(point, { draggable: true, keyboard: true, icon: L.divIcon({ className: 'pick-marker', iconSize: [24, 24] }) })
         .addTo(map.current!);
+      marker.current.getElement()?.setAttribute('aria-label', label.current); // a name for the button role (axe aria-command-name)
       marker.current.on('dragend', () => commit(marker.current!.getLatLng()));
     } else {
       marker.current.setLatLng(point);
