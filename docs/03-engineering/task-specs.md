@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.10 · 2026-12-17 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.11 · 2026-12-20 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52), 1.11 the T-12 build decisions Q1–Q9 (D-53); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -252,6 +252,19 @@
 **Parts.** 1. Query + endpoint + tests — check: TC-054, TC-055, TC-056, TC-077 search cases, the 00:30-Riyadh fixture of TC-057. 2. List screen, filters, sheet, URL state + E2E — check: TC-057, TC-059.
 **Errors / edge cases.** `from > to` shows the ui-spec §6 "Date range" text on the field; `%`, `_` and quotes are matched literally.
 **Depends on.** T-08, T-05 · **Unblocks.** T-13, T-15.
+
+**Decisions added during the build (2026-12-20, AI Lead, D-53 — Q1–Q5 answered before coding; Q6–Q9 are agent choices made in part 2, pending AI Lead confirmation).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | Query format of the list arrays | Repeated keys without brackets: `categoryIds=1&categoryIds=2&statuses=GOOD`; the browser URL uses the same names as the API (`q`, `categoryIds`, `statuses`, `from`, `to`, `page`) |
+| Q2 | `q` | At most 100 characters on the raw value (longer → 400 `INVALID_VALUE` on `q`); trimmed; blank = no text filter; otherwise `ArabicText.Normalise`; `\`, `%` and `_` escaped so they match literally (`ILIKE … ESCAPE '\'`) |
+| Q3 | `from` after `to` | 400 with `INVALID_VALUE` on **both** `from` and `to`; both are ISO `YYYY-MM-DD` dates (Riyadh calendar days, `to` inclusive) |
+| Q4 | Other limits | `page` 1–10,000 (default 1); at most 50 `categoryIds` and 50 `statuses`; statuses are the three enum values; an unknown category id → 400 `INVALID_VALUE` on `categoryIds` |
+| Q5 | Shape and place | `{ items: AssetListItem[], total, page }`, `AssetListItem` = id, assetNumber, name, categoryId, status, registeredAt, hasPhoto (never photo path, archive fields or search text); `Shared/IAssetSearch` (port), `Infrastructure/PgTrigramAssetSearch`, `Shared/SearchPattern`, `Shared/RiyadhCalendar`, `Features/Search` (endpoint + input rules); `GET /api/assets` is `SignedIn` in RoleMatrix |
+| Q6 | Category filter control | The prototype's single select writes one id; a shared URL with several ids shows each as a removable chip (the API takes the list) |
+| Q7 | Mobile filter sheet | Collects changes and applies them when it closes («Show results», ✕, Esc, backdrop), as the prototype; focus trapped, returns to the Filters button (ui-spec §13) |
+| Q8 | Date range fields | Validated on leaving the field or Enter: not a real date → `badDate` under the field; start after end → ui-spec §6 "Date range" text under the field changed, nothing applied; typed text is shown in the canonical `DD/MM/YYYY` form once applied |
+| Q9 | Rows and list/map toggle | Asset number is a real link (the row click is a convenience); cards on phones; four icons (filter, cal, back, fwd) kept in the feature, not in the shared icon set; the Map/List toggle is left to T-13 (it owns `/map`) |
 
 ## T-13 — Map end to end (S8)
 **Goal.** Map of active assets with the same filters as the list, measured payload.
