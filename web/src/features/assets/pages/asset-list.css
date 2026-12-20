@@ -16,8 +16,9 @@
 .chip[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-t); color: var(--primary-ink); }
 .more { display: none; width: 100%; gap: 12px; align-items: end; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 2px; }
 .more.open { display: flex; }
-.more label, .date-range label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 500; }
-.more .err, .date-range .err { display: block; font-size: 12px; color: var(--out); min-height: 0; }
+.date-field { display: grid; gap: 4px; }
+.date-field label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.date-field .err { display: block; font-size: 12px; color: var(--out); min-height: 0; }
 .filter-btn { display: none; }
 .btn.link { border: 0; background: none; color: var(--primary); padding: 0 4px; min-height: 32px; }
 .btn.link:hover { background: none; text-decoration: underline; }

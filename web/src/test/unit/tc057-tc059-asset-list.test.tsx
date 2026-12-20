@@ -105,6 +105,15 @@ describe('TC-057 typed dates and filters', () => {
     await waitFor(() => expect(listCalls(r.calls)).toContain('/api/assets?q=Lamp'));
   });
 
+  it('TC057_a_filter_changed_while_the_search_text_is_pending_keeps_both', async () => {
+    const r = renderRoute('/assets', 'en', { api: fakeList(2) });
+    const user = userEvent.setup();
+    await screen.findAllByText('Lamp 1');
+    await user.type(screen.getByRole('searchbox', { name: en.search }), 'Lamp');
+    await user.click(screen.getAllByRole('button', { name: en.GOOD })[0]!); // before the 300 ms wait ends
+    await waitFor(() => expect(r.where()).toBe('/assets?q=Lamp&statuses=GOOD'));
+  });
+
   it('TC057_empty_result_offers_clear_filters', async () => {
     const r = renderRoute('/assets?statuses=OUT_OF_SERVICE', 'en', { api: fakeList(0, []) });
     const user = userEvent.setup();

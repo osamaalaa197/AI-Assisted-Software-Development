@@ -40,8 +40,8 @@ export function DateRangeFields({ from, to, onChange }: { from: string; to: stri
       {(['from', 'to'] as const).map((key) => {
         const id = `${base}-${key}`;
         return (
-          <label key={key} htmlFor={id}>
-            {t(key)}
+          <div key={key} className="date-field">
+            <label htmlFor={id}>{t(key)}</label>
             <input
               id={id}
               type="text"
@@ -62,7 +62,7 @@ export function DateRangeFields({ from, to, onChange }: { from: string; to: stri
               }}
             />
             <span className="err" id={`${id}-e`}>{error[key]}</span>
-          </label>
+          </div>
         );
       })}
     </>

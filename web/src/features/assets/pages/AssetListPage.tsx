@@ -45,6 +45,11 @@ export function AssetListPage() {
   // Search box: typing waits 300 ms (prototype) and replaces the history entry, so Back does not step through letters.
   const [qText, setQText] = useState(filters.q);
   const committedQ = useRef(filters.q);
+  // The wait can end after another filter changed the URL: the timer reads the newest filters, never its own render's.
+  const latest = useRef(filters);
+  useEffect(() => {
+    latest.current = filters;
+  });
   useEffect(() => {
     if (filters.q !== committedQ.current) {
       committedQ.current = filters.q;
@@ -55,7 +60,7 @@ export function AssetListPage() {
     if (qText === committedQ.current) return;
     const timer = setTimeout(() => {
       committedQ.current = qText;
-      apply({ ...filters, q: qText, page: 1 }, true);
+      apply({ ...latest.current, q: qText, page: 1 }, true);
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the pending text is the only trigger
@@ -74,12 +79,18 @@ export function AssetListPage() {
 
   const prev = useRef<HTMLButtonElement>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const edgeFocus = useRef<'prev' | 'next' | null>(null);
   const goTo = (page: number) => {
+    // Focus must stay on a live control when the pressed button becomes disabled at an edge (RV-AR-02): moved once the
+    // new page has rendered.
+    edgeFocus.current = page <= 1 ? 'next' : page >= pages ? 'prev' : null;
     apply({ ...filters, page });
-    // Focus stays on a live control when the pressed button becomes disabled at an edge (RV-AR-02).
-    if (page <= 1) next.current?.focus();
-    else if (page >= pages) prev.current?.focus();
   };
+  useEffect(() => {
+    const edge = edgeFocus.current;
+    edgeFocus.current = null;
+    (edge === 'prev' ? prev : edge === 'next' ? next : null)?.current?.focus();
+  }, [filters.page]);
 
   const categoryById = new Map<number, CategoryRef>((categories.data ?? []).map((c) => [c.id, c]));
   const nameOf = (id: number) => {

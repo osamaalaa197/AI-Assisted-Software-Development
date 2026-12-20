@@ -120,9 +120,9 @@ test.describe('phone', () => {
     await page.goto(`/assets?categoryIds=${category.id}`);
     await expect(page.locator('.rcard').first()).toBeVisible();
 
-    const opener = page.getByRole('button', { name: text('ar', 'filters') });
+    const opener = page.getByRole('button', { name: text('ar', 'filters'), exact: true });
     await opener.click();
-    const sheet = page.getByRole('dialog', { name: text('ar', 'filters') });
+    const sheet = page.getByRole('dialog', { name: text('ar', 'filters'), exact: true });
     await expect(sheet).toBeVisible();
     await expectNoAxeViolations(page);
     await sheet.getByRole('button', { name: text('ar', 'OUT') }).click();
