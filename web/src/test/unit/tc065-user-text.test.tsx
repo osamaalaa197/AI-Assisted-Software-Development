@@ -57,3 +57,32 @@ describe('TC-065 users screen user text', () => {
     expect((window as { __xss?: number }).__xss).toBeUndefined();
   });
 });
+
+// T-10 (shared rule): the proximity panel lists the neighbour's name as text, never as HTML (ui-spec §4, §6).
+describe('TC-065 proximity panel (SCR-08)', () => {
+  it.each(payloads)('TC065_proximity_names_are_text_not_html %#', async (payload) => {
+    (globalThis as { __name?: string }).__name = 'Admin';
+    const subject = {
+      id: 7, assetNumber: 'AST-000007', name: 'Lamp 7', category: { id: 1, nameAr: 'أعمدة', nameEn: 'Street lights' }, status: 'GOOD',
+      lat: 24.5, lng: 46.5, notes: null, registeredAt: '2026-12-01T09:00:00Z', updatedAt: '2026-12-01T09:00:00Z', hasPhoto: false, version: 1,
+    };
+    renderRoute('/assets/7/edit', 'en', {
+      api: (path) => {
+        if (path === '/api/assets/7') return json(200, subject);
+        if (path === '/api/categories') return json(200, [{ id: 1, nameAr: 'أعمدة', nameEn: 'Street lights', assetCount: 0 }]);
+        if (path === '/api/config') return json(200, { tileUrl: 'https://tiles.example/{z}/{x}/{y}.png' });
+        if (path.startsWith('/api/assets/nearby')) {
+          const nearby = path.includes('categoryId=')
+            ? [{ id: 9, assetNumber: 'AST-000009', name: payload, lat: 24.50003, lng: 46.50002, distanceM: 4.2 }]
+            : [];
+          return json(200, { insideKsa: true, nearby });
+        }
+        return undefined;
+      },
+    });
+    const name = await screen.findByText(payload);
+    expect(name.tagName).toBe('BDI');
+    expect(document.querySelector('.prox img, .prox script')).toBeNull();
+    expect((window as { __xss?: number }).__xss).toBeUndefined();
+  });
+});
