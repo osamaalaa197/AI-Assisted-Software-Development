@@ -6,7 +6,7 @@ Rows of the "Changes after approval" tables name a file, its SHA-256 at approval
 Rows whose Today cell is a word (e.g. "changed", "new") get the real hash too, so nothing stays vague."""
 import re, sys, hashlib, glob, os
 P='docs/decisions/approvals.md'
-DIRS=['docs/01-business-analysis','docs/02-product-design']
+DIRS=['docs/01-business-analysis','docs/02-product-design','docs/03-engineering']
 def find(name):
     for d in DIRS:
         p=os.path.join(d,name)
