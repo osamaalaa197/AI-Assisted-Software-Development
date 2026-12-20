@@ -15,7 +15,7 @@ import { Icon } from '../../../shared/ui/Icon';
 import { Page } from '../../../shared/ui/Page';
 import '../../../shared/ui/table.css';
 import { ASSETS_KEY, CATEGORY_LIST_KEY, fetchAssets, fetchCategoryList, type AssetListItem, type CategoryRef } from '../api/assets';
-import { CategorySelect } from '../components/CategorySelect';
+import { CategoryFilter } from '../components/CategoryFilter';
 import { DateRangeFields } from '../components/DateRangeFields';
 import { FilterSheet } from '../components/FilterSheet';
 import { ListIcon } from '../components/ListIcons';
@@ -121,7 +121,7 @@ export function AssetListPage() {
           <input type="search" value={qText} placeholder={t('search')} aria-label={t('search')} maxLength={100} onChange={(e) => setQText(e.target.value)} />
         </div>
         <span className="desk">
-          <CategorySelect categories={categories.data ?? []} value={filters.cats} onChange={(cats) => change({ cats })} />
+          <CategoryFilter categories={categories.data ?? []} value={filters.cats} onChange={(cats) => change({ cats })} />
           <StatusChips value={filters.sts} onChange={(sts) => change({ sts })} />
           <button type="button" className="btn sm" aria-expanded={rangeOpen} onClick={() => setRangeOpen(!rangeOpen)}>
             <ListIcon name="cal" />

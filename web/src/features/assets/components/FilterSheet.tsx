@@ -6,7 +6,7 @@ import '../../../shared/ui/button.css';
 import { Icon } from '../../../shared/ui/Icon';
 import type { CategoryRef } from '../api/assets';
 import type { Filters } from '../lib/filters';
-import { CategorySelect } from './CategorySelect';
+import { CategoryFilter } from './CategoryFilter';
 import { DateRangeFields } from './DateRangeFields';
 import { StatusChips } from './StatusChips';
 
@@ -58,7 +58,7 @@ export function FilterSheet({ filters, categories, onApply, opener }: {
         </div>
         <div>
           <span className="lbl">{t('cat')}</span>
-          <CategorySelect categories={categories} value={draft.cats} onChange={(cats) => setDraft({ ...draft, cats, page: 1 })} />
+          <CategoryFilter inline categories={categories} value={draft.cats} onChange={(cats) => setDraft({ ...draft, cats, page: 1 })} />
         </div>
         <div>
           <span className="lbl">{t('status')}</span>

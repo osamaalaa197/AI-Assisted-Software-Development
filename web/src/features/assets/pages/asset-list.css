@@ -67,3 +67,16 @@ td a:hover { text-decoration: underline; }
   .sheet .apply { min-height: 46px; }
   .date-range { display: grid; gap: 12px; }
 }
+
+/* Category multi-select (ui-spec §SCR-04): summary looks like the other toolbar fields; panel of checkboxes. */
+.cat-menu { position: relative; }
+.cat-menu summary { list-style: none; cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 8px 12px; min-height: 40px; background: var(--field); display: flex; align-items: center; min-width: 170px; }
+.cat-menu summary::-webkit-details-marker { display: none; }
+.cat-menu summary:hover { border-color: var(--hover-border); }
+.cat-menu summary:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-t2); }
+.cat-panel { position: absolute; inset-inline-start: 0; top: calc(100% + 4px); z-index: 20; min-width: 100%; max-height: 280px; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--sh-2); padding: 6px; }
+.cat-options { display: grid; gap: 2px; }
+.cat-option { display: flex; align-items: center; gap: 10px; padding: 6px 8px; min-height: 36px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.cat-option:hover { background: var(--hover); }
+.cat-option input { width: 18px; height: 18px; min-height: 0; padding: 0; accent-color: var(--primary); }
+@media (max-width: 820px) { .cat-option { min-height: 44px; } .sheet .cat-options { max-height: 30vh; overflow: auto; } }

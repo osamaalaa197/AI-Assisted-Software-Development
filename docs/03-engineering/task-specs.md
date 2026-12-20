@@ -253,7 +253,7 @@
 **Errors / edge cases.** `from > to` shows the ui-spec §6 "Date range" text on the field; `%`, `_` and quotes are matched literally.
 **Depends on.** T-08, T-05 · **Unblocks.** T-13, T-15.
 
-**Decisions added during the build (2026-12-20, AI Lead, D-53 — Q1–Q5 answered before coding; Q6–Q9 are agent choices made in part 2, pending AI Lead confirmation).**
+**Decisions added during the build (2026-12-20, AI Lead, D-53 — Q1–Q5 answered before coding; Q6–Q9 were agent choices made in part 2, confirmed by the AI Lead 2026-12-20, Q6 changed).**
 | # | Question | Decision |
 |---|---|---|
 | Q1 | Query format of the list arrays | Repeated keys without brackets: `categoryIds=1&categoryIds=2&statuses=GOOD`; the browser URL uses the same names as the API (`q`, `categoryIds`, `statuses`, `from`, `to`, `page`) |
@@ -261,10 +261,10 @@
 | Q3 | `from` after `to` | 400 with `INVALID_VALUE` on **both** `from` and `to`; both are ISO `YYYY-MM-DD` dates (Riyadh calendar days, `to` inclusive) |
 | Q4 | Other limits | `page` 1–10,000 (default 1); at most 50 `categoryIds` and 50 `statuses`; statuses are the three enum values; an unknown category id → 400 `INVALID_VALUE` on `categoryIds` |
 | Q5 | Shape and place | `{ items: AssetListItem[], total, page }`, `AssetListItem` = id, assetNumber, name, categoryId, status, registeredAt, hasPhoto (never photo path, archive fields or search text); `Shared/IAssetSearch` (port), `Infrastructure/PgTrigramAssetSearch`, `Shared/SearchPattern`, `Shared/RiyadhCalendar`, `Features/Search` (endpoint + input rules); `GET /api/assets` is `SignedIn` in RoleMatrix |
-| Q6 | Category filter control | The prototype's single select writes one id; a shared URL with several ids shows each as a removable chip (the API takes the list) |
-| Q7 | Mobile filter sheet | Collects changes and applies them when it closes («Show results», ✕, Esc, backdrop), as the prototype; focus trapped, returns to the Filters button (ui-spec §13) |
-| Q8 | Date range fields | Validated on leaving the field or Enter: not a real date → `badDate` under the field; start after end → ui-spec §6 "Date range" text under the field changed, nothing applied; typed text is shown in the canonical `DD/MM/YYYY` form once applied |
-| Q9 | Rows and list/map toggle | Asset number is a real link (the row click is a convenience); cards on phones; four icons (filter, cal, back, fwd) kept in the feature, not in the shared icon set; the Map/List toggle is left to T-13 (it owns `/map`) |
+| Q6 | Category filter control | **Multi-select** (ui-spec §SCR-04 filter bar "Category multi-select"; api-contract `categoryIds[]`): a checkbox menu on the toolbar, the same checkboxes in the mobile sheet; one removable chip per chosen category. Confirmed by AI Lead 2026-12-20 after the agent checked ui-spec (the first build used the prototype's single select and was replaced) |
+| Q7 | Mobile filter sheet | Collects changes and applies them when it closes («Show results», ✕, Esc, backdrop), as the prototype; focus trapped, returns to the Filters button (ui-spec §13). Confirmed by AI Lead 2026-12-20; ui-spec shows no separate Apply/Clear in the sheet, so none added (Clear stays on the filter bar) |
+| Q8 | Date range fields | Validated on leaving the field or Enter: not a real date → `badDate` under the field; start after end → ui-spec §6 "Date range" text under the field changed, nothing applied; typed text is shown in the canonical `DD/MM/YYYY` form once applied. Confirmed by AI Lead 2026-12-20; **open:** ui-spec §6 has only the "Date range" row — the text for a date that does not exist is the prototype's `badDate` («Enter the date as DD/MM/YYYY»), missing from §6, for the AI Lead to add |
+| Q9 | Rows and list/map toggle | Asset number is a real link (the row click is a convenience); cards on phones; four icons (filter, cal, back, fwd) kept in the feature, not in the shared icon set; the Map/List toggle is left to T-13 (it owns `/map`). Confirmed by AI Lead 2026-12-20 |
 
 ## T-13 — Map end to end (S8)
 **Goal.** Map of active assets with the same filters as the list, measured payload.

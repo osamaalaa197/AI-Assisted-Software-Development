@@ -114,6 +114,17 @@ describe('TC-057 typed dates and filters', () => {
     await waitFor(() => expect(r.where()).toBe('/assets?q=Lamp&statuses=GOOD'));
   });
 
+  it('TC057_category_is_a_multi_select_and_sends_every_chosen_id', async () => {
+    const r = renderRoute('/assets', 'en', { api: fakeList(2) });
+    const user = userEvent.setup();
+    await screen.findAllByText('Lamp 1');
+    await user.click(screen.getByText(en.allCats));
+    await user.click(screen.getByRole('checkbox', { name: 'Street lights' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Cameras' }));
+    await waitFor(() => expect(r.where()).toBe('/assets?categoryIds=1&categoryIds=2'));
+    await waitFor(() => expect(listCalls(r.calls)).toContain('/api/assets?categoryIds=1&categoryIds=2'));
+  });
+
   it('TC057_empty_result_offers_clear_filters', async () => {
     const r = renderRoute('/assets?statuses=OUT_OF_SERVICE', 'en', { api: fakeList(0, []) });
     const user = userEvent.setup();
