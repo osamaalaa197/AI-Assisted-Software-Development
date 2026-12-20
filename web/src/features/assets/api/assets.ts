@@ -32,3 +32,8 @@ export const fetchInsideKsa = (lat: number, lng: number) =>
 export type CategoryOption = { id: number; nameAr: string; nameEn: string };
 export const CATEGORIES_KEY = ['categories'] as const;
 export const fetchCategories = () => apiFetch<CategoryOption[]>('/api/categories');
+
+/** GET /api/config — the tile URL the map needs (T-09 Q1). */
+export type AppConfig = { tileUrl: string };
+export const CONFIG_KEY = ['config'] as const;
+export const fetchConfig = () => apiFetch<AppConfig>('/api/config');

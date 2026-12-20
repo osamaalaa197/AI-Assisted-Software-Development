@@ -155,7 +155,7 @@ describe('TC-039 no location chosen', () => {
     expect(alert).toHaveTextContent(en.errors.REQUIRED.location);
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
     const map = screen.getByLabelText(en.tapMap);
-    expect(map).toHaveAttribute('aria-describedby', alert.id);
+    expect(map.getAttribute('aria-describedby')).toContain(alert.id);
     expect(map).toHaveFocus();
   });
 

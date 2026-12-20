@@ -74,7 +74,7 @@ function AssetForm({ asset, categories, onReload }: {
     status: asset?.status ?? 'GOOD',
     notes: asset?.notes ?? '',
   });
-  const [location] = useState<Location | null>(asset ? { lat: asset.lat, lng: asset.lng } : null);
+  const [location, setLocation] = useState<Location | null>(asset ? { lat: asset.lat, lng: asset.lng } : null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [removed, setRemoved] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -153,7 +153,10 @@ function AssetForm({ asset, categories, onReload }: {
             <PhotoField file={photo} savedUrl={savedUrl} error={errors.photo} onPick={pick} onRemove={remove} />
           </section>
           <section className="panel">
-            <LocationPicker value={location} error={errors.location} />
+            <LocationPicker value={location} error={errors.location} onChange={(point) => {
+              setLocation(point);
+              setErrors((e) => ({ ...e, location: undefined }));
+            }} />
             {conflict ? (
               <div className="note err-n" role="alert">
                 <Icon name="alert" />
