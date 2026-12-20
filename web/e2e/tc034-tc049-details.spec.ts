@@ -68,7 +68,7 @@ test.describe('details and archive', () => {
       await page.keyboard.press('Enter'); // focus is on Delete: Enter = confirm (ui-spec §13)
 
       await expect(page).toHaveURL(/\/assets$/);
-      await expect(page.getByRole('status')).toContainText(`Asset ${asset.assetNumber} deleted`);
+      await expect(page.getByRole('status')).toContainText(text(lang, 'deleted').replace('{{n}}', asset.assetNumber));
       await page.reload();
       await expect(page.getByRole('row').filter({ hasText: name })).toHaveCount(0); // gone from the list
     });
