@@ -62,8 +62,13 @@ const ERROR_ROWS = {
   'Retry button': 'retry',
   'Reload button (asset form, on CONFLICT)': 'reload',
   'Unexpected error (500)': 'http500',
+  'Proximity count (asset form, SCR-08 heading)': 'proxCount',
+  'Proximity checking (asset form, while the check runs)': 'proxChecking',
+  'Proximity check failed (asset form, saving still allowed)': 'proxFailed',
+  'Proximity list capped (asset form, 20 closest shown)': 'proxCapped',
+  'Proximity link opens a new tab (asset form, Open link)': 'proxNewTab',
 };
-const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry', 'reload'];
+const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry', 'reload', 'proxCount', 'proxChecking', 'proxFailed', 'proxCapped', 'proxNewTab'];
 // api-contract v1.4 codes shown by their HTTP status with that status's message (task-specs T-04 Q1, D-46); the same
 // list as BY_STATUS in src/shared/api/errors.ts. They need no ui-spec §6 row; any other code still does.
 const BY_STATUS = {
