@@ -1,0 +1,82 @@
+/* Ported from the G2 prototype (v1.4.4) for SCR-04: toolbar, search, status chips, active-filter chips, date range,
+   mobile filter sheet, cards, pager, status badge and shapes. Tokens only; logical properties for RTL. */
+.page-head .count { color: var(--muted); font-weight: 500; font-size: 15px; margin-inline-start: 8px; align-self: center; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px; margin-bottom: 12px; }
+.toolbar .desk { display: contents; }
+.search { position: relative; flex: 1 1 260px; }
+.search svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { width: 100%; padding-inline-start: 38px; }
+.toolbar input, .toolbar select, .sheet input, .sheet select { border: 1px solid var(--border-strong); border-radius: var(--r); padding: 8px 12px; min-height: 40px; background: var(--field); transition: border-color .15s, box-shadow .15s; }
+.toolbar input:hover, .toolbar select:hover, .sheet input:hover, .sheet select:hover { border-color: var(--hover-border); }
+.toolbar input:focus, .toolbar select:focus, .sheet input:focus, .sheet select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-t2); }
+.toolbar input[aria-invalid="true"], .sheet input[aria-invalid="true"] { border-color: var(--out); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--border-strong); border-radius: 99px; padding: 0 12px; min-height: 36px; background: var(--surface); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; transition: background .15s, border-color .15s; }
+.chip:hover { background: var(--surface-2); }
+.chip[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-t); color: var(--primary-ink); }
+.more { display: none; width: 100%; gap: 12px; align-items: end; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 2px; }
+.more.open { display: flex; }
+.date-field { display: grid; gap: 4px; }
+.date-field label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.date-field .err { display: block; font-size: 12px; color: var(--out); min-height: 0; }
+.filter-btn { display: none; }
+.btn.link { border: 0; background: none; color: var(--primary); padding: 0 4px; min-height: 32px; }
+.btn.link:hover { background: none; text-decoration: underline; }
+.badge-n { background: var(--primary); color: var(--on-primary); border-radius: 99px; font-size: 11px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; padding: 0 5px; }
+.active-f { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: -4px 0 12px; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 99px; padding: 0 6px 0 12px; min-height: 30px; font-size: 13px; cursor: pointer; color: var(--text); }
+[dir=rtl] .fchip { padding: 0 12px 0 6px; }
+.fchip:hover { border-color: var(--out); color: var(--out); }
+.fchip svg { width: 14px; height: 14px; }
+.shape { display: inline-block; width: 10px; height: 10px; flex: none; }
+.shape.GOOD { border-radius: 50%; background: var(--good); }
+.shape.MAINT { width: 0; height: 0; border-inline: 6px solid transparent; border-bottom: 10px solid var(--maint); }
+.shape.OUT { background: var(--out); border-radius: 1px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; justify-self: start; }
+.badge.GOOD { color: var(--good); background: var(--good-t); }
+.badge.MAINT { color: var(--maint); background: var(--maint-t); }
+.badge.OUT { color: var(--out); background: var(--out-t); }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--hover); }
+td a { color: var(--primary); font-weight: 600; text-decoration: none; }
+td a:hover { text-decoration: underline; }
+.cards { display: none; gap: 8px; }
+.rcard { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 12px 16px; cursor: pointer; width: 100%; text-align: start; color: inherit; text-decoration: none; }
+.cards .rcard { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+.rcard:hover { background: var(--hover); }
+.rcard .meta { color: var(--muted); font-size: 13px; grid-column: 1 / -1; }
+.rcard strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pager { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 14px; color: var(--muted); font-size: 14px; }
+.skeleton { display: grid; gap: 8px; }
+.skeleton-row { height: 44px; border-radius: var(--r); background: var(--surface-2); animation: skel 1.2s ease-in-out infinite alternate; }
+@keyframes skel { from { opacity: .5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-row { animation: none; } }
+.sheet-bg { display: none; }
+@media (max-width: 820px) {
+  .toolbar { padding: 8px; }
+  .toolbar .desk { display: none !important; }
+  .filter-btn { display: inline-flex; }
+  .cards { display: grid; }
+  .btn.sm, .chip, .fchip { min-height: 44px; }
+  .sheet-bg.open { display: block; position: fixed; inset: 0; background: color-mix(in srgb, var(--text) 45%, transparent); z-index: 2500; }
+  .sheet { position: fixed; inset-inline: 0; bottom: 0; background: var(--surface); border-radius: 16px 16px 0 0; padding: 20px 16px 24px; z-index: 2600; display: grid; gap: 16px; max-height: 90vh; overflow: auto; }
+  .sheet select, .sheet input { width: 100%; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; }
+  .sheet-head h2 { margin: 0; }
+  .sheet .lbl { display: block; font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+  .sheet .apply { min-height: 46px; }
+  .date-range { display: grid; gap: 12px; }
+}
+
+/* Category multi-select (ui-spec §SCR-04): summary looks like the other toolbar fields; panel of checkboxes. */
+.cat-menu { position: relative; }
+.cat-menu summary { list-style: none; cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 8px 12px; min-height: 40px; background: var(--field); display: flex; align-items: center; min-width: 170px; }
+.cat-menu summary::-webkit-details-marker { display: none; }
+.cat-menu summary:hover { border-color: var(--hover-border); }
+.cat-menu summary:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-t2); }
+.cat-panel { position: absolute; inset-inline-start: 0; top: calc(100% + 4px); z-index: 20; min-width: 100%; max-height: 280px; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--sh-2); padding: 6px; }
+.cat-options { display: grid; gap: 2px; }
+.cat-option { display: flex; align-items: center; gap: 10px; padding: 6px 8px; min-height: 36px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.cat-option:hover { background: var(--hover); }
+.cat-option input { width: 18px; height: 18px; min-height: 0; padding: 0; accent-color: var(--primary); }
+@media (max-width: 820px) { .cat-option { min-height: 44px; } .sheet .cat-options { max-height: 30vh; overflow: auto; } }

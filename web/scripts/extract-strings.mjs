@@ -54,6 +54,7 @@ const ERROR_ROWS = {
   'Changed by someone else (`CONFLICT`)': 'CONFLICT',
   'Too many attempts (429)': 'http429',
   'Invalid value (`INVALID_VALUE`, general)': 'INVALID_VALUE.general',
+  'Date does not exist (SCR-04 registration-date fields, client-side, e.g. `31/02/2026`)': 'INVALID_DATE', // client-side only: not an API code
   'Date range (`INVALID_VALUE` on `from`/`to`)': 'INVALID_VALUE.dateRange',
   'Username format (`INVALID_VALUE` on username)': 'INVALID_VALUE.username',
   'Invalid location (`INVALID_COORDINATE`)': 'INVALID_COORDINATE',
