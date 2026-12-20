@@ -1,5 +1,5 @@
 # Task-Level Technical Specifications (18 tasks)
-**Version 1.11 · 2026-12-20 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52), 1.11 the T-12 build decisions Q1–Q9 (D-53, D-55); all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
+**Version 1.13 · 2026-12-20 · Status: v1.1 approved at G3 (D-41); 1.2 adds the T-01 build decisions Q1–Q8 (D-42), 1.3 the T-02 build decisions Q1–Q10 (D-43), 1.4 amends T-02 Q9 and adds Q11 after the TC-085 trial run (D-44), 1.5 freezes the Q11 control points (D-45), 1.6 adds the T-03 build decisions Q1–Q9 (D-48), 1.7 the T-04 build decisions Q1–Q6 (D-46), 1.8 Jordan added to the Q77 cases (D-45), 1.9 the T-05 build decisions Q1–Q4 (D-49), 1.10 the T-08 build decisions Q1–Q6 (D-52), 1.11 the T-12 build decisions Q1–Q9 (D-53, D-55), 1.12 the T-09 build decisions Q1–Q12 (D-54), 1.13 merges both; all pending BO acceptance** (BO feedback 4 §4, D-38; 1.1: independent review-08 findings RV-TS-01…25 fixed — D-39) · Plan: [implementation-plan.md](implementation-plan.md) v6.1 §3 · Template and rules: `.claude/skills/phase-03-solution-design/task-spec-template.md`
 
 **Purpose.** Each section below is what the AI agent needs to build one task **without making a significant engineering decision of its own**. It points to the documents that already hold the decision (ADR, API contract, data model, UI spec, business rules, test cases) instead of repeating them, and fixes the remaining choices here. Large tasks are split into **parts**; each part is one commit with its own check. A question the spec does not answer goes to the AI Lead **before** coding (never guessed); the answer is added here.
 
@@ -225,6 +225,22 @@
 **Parts.** 1. Form fields, validation, photo picker — check: TC-034 form cases, TC-039. 2. Map picker + inside feedback — check: TC-036. 3. E2E registration end to end (AR + EN, 390 px) — check: TC-027.
 **Errors / edge cases.** Photo errors are linked to the field and announced (RV-AR-13); the edit screen title names the asset (RV-AR-14); no horizontal overflow at 390 px (RV-AR-31).
 **Depends on.** T-08, T-05 · **Unblocks.** T-10, T-11.
+
+**Decisions added during the build (2026-12-20, AI Lead, issue #24, D-54 — agent proposals accepted; later tasks follow them).**
+| # | Question | Decision |
+|---|---|---|
+| Q1 | How the SPA gets the tile URL | `GET /api/config` returns `{tileUrl}` (from `Map__TileUrl`) to any signed-in user; 401 without a session |
+| Q2 | Leaflet packages | `leaflet` moves from `devDependencies` to `dependencies`; `@types/leaflet` added (MIT, dev-only); `leaflet.markercluster` untouched (T-13); licences listed in `THIRD-PARTY-LICENSES.md` |
+| Q3 | Form implementation | Hand-written controlled form, no form library; save with TanStack Query `useMutation` |
+| Q4 | Shared asset components | `web/src/features/assets/components/` (`AssetFields`, `PhotoField`, `LocationPicker`); a small first PR holds `/api/config` and the component skeletons; routes already exist, router unchanged |
+| Q5 | Map start and geolocation | Centred on Riyadh (24.7136, 46.6753), zoom 6; no "Use my location" (OE-01 is optional) |
+| Q6 | Placing the marker | Click, drag, Enter on the map and the "Place marker at map centre" button all set the marker; each calls `/assets/nearby` with `lat` and `lng` only |
+| Q7 | Inside/outside feedback | `insideKsa=false` shows the ui-spec §6 "Outside KSA" text on the location field; Save stays enabled; server `422 OUTSIDE_KSA` shows the same text |
+| Q8 | Photo checks in the browser | Pre-check JPG/PNG and 5 MiB with the §6 texts; the server stays authoritative; `PHOTO_DIMENSIONS` and 413 map to their §6 texts |
+| Q9 | After save and on conflict | New and edit both go to `/assets/{id}`; `CONFLICT` shows the §6 text with a Reload button that refetches the asset and stays on the form |
+| Q10 | TC-027 E2E | AR + EN at 390 px: the four blocked-field cases and a full registration; CI runs E2E, not the local machine; T-08's API part is re-run locally |
+| Q11 | Label of the `CONFLICT` Reload action (found while building; asked 2026-12-20) | New ui-spec §6 row "Reload button" — «إعادة التحميل» / "Reload" — read by `extract-strings` as `errors.reload`; added like the D-39 rows; for BO acceptance as editorial |
+| Q12 | Status values the form sends (found by the TC-027 E2E) | The API enum of the data-model: `GOOD`, `NEEDS_MAINTENANCE`, `OUT_OF_SERVICE`; the tiles keep the prototype labels and shapes (UI keys `GOOD`, `MAINT`, `OUT`), mapped once in `features/assets/api/assets.ts` (`STATUSES`). T-11 and T-12 use the same mapping |
 
 ## T-10 — Proximity end to end (S5)
 **Goal.** Warn (never block) about same-category active assets within 10 m.

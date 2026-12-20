@@ -60,9 +60,10 @@ const ERROR_ROWS = {
   'Invalid location (`INVALID_COORDINATE`)': 'INVALID_COORDINATE',
   'Network error (with Retry button)': 'network',
   'Retry button': 'retry',
+  'Reload button (asset form, on CONFLICT)': 'reload',
   'Unexpected error (500)': 'http500',
 };
-const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry'];
+const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry', 'reload'];
 // api-contract v1.4 codes shown by their HTTP status with that status's message (task-specs T-04 Q1, D-46); the same
 // list as BY_STATUS in src/shared/api/errors.ts. They need no ui-spec §6 row; any other code still does.
 const BY_STATUS = {

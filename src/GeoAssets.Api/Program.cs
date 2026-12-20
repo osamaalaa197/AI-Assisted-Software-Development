@@ -3,6 +3,7 @@ using GeoAssets.Api.Features.Assets;
 using GeoAssets.Api.Features.Assets.Rules;
 using GeoAssets.Api.Features.Auth;
 using GeoAssets.Api.Features.Categories;
+using GeoAssets.Api.Features.Config;
 using GeoAssets.Api.Features.Health;
 using GeoAssets.Api.Features.Search;
 using GeoAssets.Api.Features.Users;
@@ -50,6 +51,7 @@ app.UseGeoAssetsAuth();
 app.UseGeoAssetsRequestProtection();
 
 app.MapHealthEndpoints();
+app.MapConfigEndpoints();
 app.MapAuthEndpoints();
 app.MapCategoryEndpoints();
 app.MapAssetEndpoints();
