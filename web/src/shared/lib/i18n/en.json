@@ -34,6 +34,8 @@
   "copied": "Asset number copied",
   "copy": "Copy asset number",
   "count": "Assets",
+  "dashEmpty": "No assets yet",
+  "dashLoadError": "Couldn't load indicators",
   "dashNote": "Select any count to see the matching assets",
   "dashboard": "Dashboard",
   "datePh": "DD/MM/YYYY",

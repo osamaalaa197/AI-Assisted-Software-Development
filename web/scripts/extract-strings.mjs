@@ -69,6 +69,12 @@ const ERROR_ROWS = {
   'Proximity link opens a new tab (asset form, Open link)': 'proxNewTab',
 };
 const NON_API_KEYS = ['http413', 'http429', 'http500', 'network', 'retry', 'reload', 'proxCount', 'proxChecking', 'proxFailed', 'proxCapped', 'proxNewTab'];
+// ui-spec §6 rows that are screen texts, not error messages (AI Lead decision 2026-12-20, D-58): they become
+// top-level keys. Keys of the prototype table must not clash with them.
+const SCREEN_ROWS = {
+  'Dashboard: no assets yet (SCR-02 empty state)': 'dashEmpty',
+  'Dashboard: indicators could not load (SCR-02 error state, with Retry)': 'dashLoadError',
+};
 // api-contract v1.4 codes shown by their HTTP status with that status's message (task-specs T-04 Q1, D-46); the same
 // list as BY_STATUS in src/shared/api/errors.ts. They need no ui-spec §6 row; any other code still does.
 const BY_STATUS = {
@@ -150,8 +156,14 @@ function fromUiSpec() {
   const section = slice(spec, '## 6.', '\n## 7.');
   const rows = section.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Rule') && !line.startsWith('|---'));
   const errors = { ar: {}, en: {} };
+  const screens = { ar: {}, en: {} };
   for (const row of rows) {
     const [rule, ar, en] = row.split('|').slice(1, 4).map((cell) => cell.trim());
+    const screenKey = SCREEN_ROWS[rule];
+    if (screenKey) {
+      for (const [lang, text] of [['ar', ar], ['en', en]]) screens[lang][screenKey] = text;
+      continue;
+    }
     const keys = ERROR_ROWS[rule];
     if (!keys) {
       problems.push(`ui-spec §6 row "${rule}" has no key in ERROR_ROWS (scripts/extract-strings.mjs)`);
@@ -166,10 +178,10 @@ function fromUiSpec() {
       }
     }
   }
-  for (const rule of Object.keys(ERROR_ROWS)) {
+  for (const rule of [...Object.keys(ERROR_ROWS), ...Object.keys(SCREEN_ROWS)]) {
     if (!rows.some((row) => row.startsWith(`| ${rule} |`))) problems.push(`ui-spec §6 has no row "${rule}" any more`);
   }
-  return errors;
+  return { errors, screens };
 }
 
 // ---------- 3. checks ----------
@@ -189,10 +201,10 @@ const flatKeys = (obj, prefix = '') =>
   Object.entries(obj).flatMap(([k, v]) => (typeof v === 'object' ? flatKeys(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
 const pluralBase = (key) => key.replace(/_(zero|one|two|few|many|other)$/, '');
 
-const errors = fromUiSpec();
+const { errors, screens } = fromUiSpec();
 const result = {};
 for (const lang of ['ar', 'en']) {
-  result[lang] = { ...fromPrototype(lang), errors: errors[lang] };
+  result[lang] = { ...fromPrototype(lang), ...screens[lang], errors: errors[lang] };
 }
 const keysOf = (lang) => new Set(flatKeys(result[lang]).map(pluralBase));
 for (const [a, b] of [['ar', 'en'], ['en', 'ar']]) {
