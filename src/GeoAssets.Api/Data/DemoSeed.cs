@@ -112,9 +112,23 @@ public static class DemoSeed
             lngs[i] = place.Lng + (((i * 53) % JitterSpan) - JitterHalf) * JitterDegrees;
         }
 
-        await using var connection = new NpgsqlConnection(db.Database.GetConnectionString());
-        await connection.OpenAsync(cancel);
+        // The context's own connection: `GetConnectionString()` hides the password (Persist Security Info=false).
+        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
+        await db.Database.OpenConnectionAsync(cancel);
+        try
+        {
+            return await InsertAsync(connection, names, categoryArray, statuses, lats, lngs, searchNames, cancel);
+        }
+        finally
+        {
+            await db.Database.CloseConnectionAsync();
+        }
+    }
 
+    private static async Task<Result> InsertAsync(
+        NpgsqlConnection connection, string[] names, int[] categoryArray, string[] statuses,
+        double[] lats, double[] lngs, string[] searchNames, CancellationToken cancel)
+    {
         int created;
         await using (var insert = new NpgsqlCommand("""
             WITH input AS (
