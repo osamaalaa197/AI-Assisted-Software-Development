@@ -156,7 +156,7 @@ Run 50894280018, job `157098174645` (E2E on the compose stack): **40 of 48 TC-08
 
 | Group | Screen and size | Measured difference (prototype vs app) | Cause (measured or read) | Status |
 |---|---|---|---|---|
-| **C** field height (the app's mobile 44 px rule) | SCR-01 390 (both langs): 451 vs 455 px; SCR-06 new 390: 788 vs 790; SCR-11 390: 517 vs 519 (1366: 514 vs 510) | 2 px per field (app 44 at ≤ 820 px, `field.css` line 15; prototype 42) | DOM: text input 42 in the prototype, 44 in the app, at 390 px | Open: the app follows RV-AR-10 (44 px on mobile); the prototype does not |
+| **C** field height (the app's mobile 44 px rule) — **reversed: the app meets RV-AR-10, the prototype is below it; accepted, pending BO acceptance (prototype below spec)** | SCR-01 390 (both langs): 451 vs 455 px; SCR-06 new 390: 788 vs 790; SCR-11 390: 517 vs 519 (1366: 514 vs 510) | 2 px per field (app 44 at ≤ 820 px, `field.css` line 15; prototype 42) | DOM: text input 42 in the prototype, 44 in the app, at 390 px | Open: the app follows RV-AR-10 (44 px on mobile); the prototype does not |
 | **E2** edit-only "Registered" row | SCR-06 edit 1366: 745 vs 674; 390: 859 vs 790 | 71 px and 69 px | DOM: the prototype's seventh child is 71 px; the app has no such row (section 10) | Open: confirmed |
 | **B** dashboard head button | SCR-02 head 1366: 32 vs 40 px; 390: 44 vs 87 px | Button 32 (prototype) vs 40 (app); at 390 the app's head wraps | DOM: the app's labelled refresh button is taller and wraps under the title at 390 px | Open. The label is a BO question (accepted-by-BO candidates) |
 | **B** total panel and heading | SCR-02 total 1366: 329 vs 318 px; "By category" 24 vs 36 px | 11 px; heading 12 px | 11 px: status rows 43 vs 44 px (3 px), rest not measured. Heading: prototype global `h2` 16 px / 600 vs app default `h2` 24 px / 700 | The heading part is a defect; the 11 px needs one more measurement |
@@ -178,3 +178,117 @@ Small height differences not yet explained: SCR-01 AR 1366 (381×381 vs 381×380
 - **Where:** the step "Restore and verify counts, sample photo, and administrator login" exited with code 2. The restore database log shows `FATAL: terminating connection due to administrator command` and `server closed the connection unexpectedly`, so the connection was closed by the server, not by the check. The step before it ("Verify restore rejects a non-empty database") was not the failing step.
 - **Passed on the next two heads:** `eecf2d6`, run 50894280018, job 157099346855 (https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/50894280018/job/157099346855) and `660b761`, run 50896777221, job 157108818593 (https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/50896777221/job/157108818593). It also passed on `b4cf99f` (job 157083069355).
 - **Status:** one failure in four runs. Not investigated further. The re-run of the failed jobs for `eafec5e` was cancelled by a later push (the workflow shares one concurrency group per branch), so it was not repeated on that head. **If it repeats, open a separate investigation** (TC-069 is T-16's evidence, not part of this PR).
+
+## 14. Round 3: measurements behind the corrected table (CI run 50901691583, head `7a9be21`)
+
+Measured in the DOM with a temporary test (`T17_measure3_*`, removed after this section). Prototype: `t17-baseline-capture` job; app: `E2E on the compose stack`. Both logs are the same run.
+
+### 14.1 Every control below 44 px, at 390 px, by literal (point 1)
+Rule used: visible `button`, `a`, `input`, `select`, `textarea`, `summary` or `role=button` in `header`, `nav`, `main`, with rendered height < 44 px.
+
+| Literal (file:line) | Renders at 390 px? | Measured at 390 px (app) | Verdict |
+|---|---|---|---|
+| `field.css:5` `.field input` 40 px | Yes | 44 px (not listed) — the mobile rule `field.css:15` sets 44 | **Not a defect.** The prototype has no such rule: 42 px (accepted, prototype below spec) |
+| `button.css:2` `.btn` 40 px | Yes | `.btn` 44 px at ≤ 820 px (`button.css` line 13); no `.btn` listed below 44 | **Not a defect** |
+| `button.css:9` `.icon-btn` 40×40 | Yes | 44 px at ≤ 820 px (`button.css` line 14); none listed | **Not a defect** |
+| `asset-form.css:11` `.field select, textarea` 40 px | Yes | select 44 px, textarea 90 px (new form and edit form) | **Not a defect** |
+| `asset-list.css:9` `.toolbar input, select, .sheet …` 40 px | Yes: the search input | **Search input 42 px** (`mh 40px` + 8 px padding), list and map, AR and EN | **Real defect** (RV-AR-10). The prototype is also 42 px, so the TC-081 difference is not this |
+| `asset-list.css:73` `.cat-menu summary` 40 px | **No**: `CategoryFilter` sits in `span.desk` (`FilterBar.tsx` line 82) and `.toolbar .desk` is hidden at ≤ 820 px (`asset-list.css` line 57) | not rendered | Not on mobile |
+| `users.css:16` `.field select` 40 px | Yes | 44 px at ≤ 820 px (`users.css` line 24); none listed in the user dialog | **Not a defect** |
+| `asset-map.css:28` `.cl.s2` 40×40 (and `.cl.s1` 34 px) | Yes: map clusters | `cl s1` 34×34 and `cl s2` 40×40, `role=button` | **Candidate, needs a decision**: a map cluster is interactive, and the tap target is below 44 px. Not a form control |
+
+Not from the literal list but also below 44 px at 390 px (listed so nothing is missed): Leaflet zoom buttons 30×30 (library default), the OpenStreetMap attribution link 14 px, the back link 21 px on the form pages, the brand link 32 px on every page, the visually hidden file and radio inputs (1 px, not targets).
+
+Refresh button at 390 px: not listed in any dashboard measurement, so it is at least 44 px on mobile on both sides. At 1366 px the app's labelled refresh button is 40 px and the prototype's icon button 32 px.
+
+**Real defects in the group:** the toolbar search input (42 px, both sides). **Candidate:** the map cluster markers (34 and 40 px). **Not defects:** the other literals.
+
+### 14.2 The five 1366 baselines (point 2): six files changed, not five
+Pixel comparison of the previous committed PNG (`eecf2d6~1`) and the regenerated one (`eecf2d6`), with a small PNG decoder (no dependency, scratch only). The previous images are in scratchpad `old-baseline/`; the new ones are in `web/src/test/visual/baseline/`.
+
+| File | Before → after | Pixels that differ | Largest change (of 255) | Where | Cause |
+|---|---|---|---|---|---|
+| `scr01-signin-form-ar-1366` | 1366×743 (whole login page) → 381×381 (the form) | not comparable (different region) | — | — | **Intended**: the region is now `.login-form` (A) |
+| `scr01-signin-form-en-1366` | same | not comparable | — | — | Intended (A) |
+| `scr02-dashboard-head-ar-1366` | 1326×32 | **449 of 42,432** | **246** | x 66–128, y 6–25 (the "Last updated" label and its masked time) | **Masked clock width, not an animation.** The masked time is `<time>` (`DashboardPage.tsx` line 36, `loadedAt` clock in the prototype). Its width changed (prototype AR time "٠٠:٢١" 21 px, EN "00:21" 37 px in the run that measured it; before the change the masked box ended at x = 123, after at x = 127). The label sits beside it and moved 4 px. The label's darkest pixel (luminance 95.6), its dark-pixel count (138) and its mean (231.2) are identical before and after, so the text is not fading |
+| `scr04-list-thead-ar-1366` | 1324×45 | **2 of 59,580** | **1** | x = 1323, y 6–8 (table edge) | Rendering noise below visible level (1 of 255). No layout change |
+| `scr04-list-thead-en-1366` | 1324×45 | **2 of 59,580** | **1** | x = 0, y 7–9 | Same |
+| `scr04-list-toolbar-en-1366` | 1326×66 | **17 of 87,516** | **1** | x 0–1, y 8–58 | Same |
+
+Answer to "is it the animation wait?": **no evidence for it.** The only change that can affect these 1366 captures is the wait for running finite animations (commit `2e1868f`). In the one place where a fade could show (the dashboard label), the text is pixel-identical in darkness; the change is the masked clock. The three table captures change by 1 level of 255 on 2–17 pixels, so they are rendering noise between two CI runs. The clock cause for the dashboard is inferred from the mask width and the measured time strings; it is not a repeat measurement.
+
+### 14.3 B — dashboard heading and total panel (point 4), DOM
+- **"Assets by category" heading:** app `h2` 36 px tall (font 24 px, weight 700, line-height 36 px, margins 19.92 px top and bottom, UA default size, no global `h2` rule). Prototype `h2` 24 px tall (font 16 px, weight 600, line-height 24 px, margins 0 and 14 px, global `h2` rule at `index.html` line 91). The 12 px height difference is the line-height of 24 px against 36 px. **Defect B (heading) confirmed.**
+- **Total panel, 328 px in the prototype and 317 px in the app (11 px):**
+  - Prototype: heading 6 px top margin + 20 px label + three gaps of 4 px (12 px) + three rows of 43 px (129 px) = **167 px**. The rows are direct grid items of `.st-rows` (`index.html` line 104).
+  - App: heading 20 px + one gap of 4 px + one container of 132 px (three rows of 44 px, no gap) = **156 px**. The rows sit in one wrapper (`dashboard.css` line 13).
+  - **11 px = 6 (heading margin, prototype) + 8 (gaps, prototype has 12, the app has 4) − 3 (row height, the app's rows are 44 px against 43 px in the prototype).** So the "remaining 8 px" is the gaps between rows, and it is structural. **Defect B (status rows) confirmed**, with the row wrapper and the heading margin as the cause.
+- The heading's text and the total label are the same size (13 px, both sides), so they are not part of the difference.
+
+### 14.4 F — proximity panel (point 4), DOM
+- **Text, confirmed:** for one nearby asset the app says «1 من نفس التصنيف على بعد ١٠ أمتار» (AR; the word is not the singular «أصل واحد», and the digit is followed by a plural phrase) and «1 assets of the same category within 10 m» (EN). The prototype says «أصل واحد من نفس التصنيف» and «1 asset of the same category». **F (plural) confirmed by the text.** The app's key `proxCount` has no plural forms (`en.json` line 88, `ar.json` line 92).
+- **Heights, 390 px:** AR app 149 px against prototype 121 px in this run, 124 px against 121 px in the earlier TC-081 run; EN app 170 px in this run, 145 px in the earlier run. The list height depends on the length of the seeded asset names: the test's names are long (`Neighbour3 scr08-proximity …`), so the item wraps to two or more lines; the prototype's mock item is one line (`AST-000161 · Light pole Olaya …`). **The 3 px and 24 px differences are data-driven, not a layout defect.** The mask covers only `ul`, so the wrap still moves the panel's height.
+- **Prototype-only paragraph:** the prototype adds a 13 px line («Make sure it is not the same asset…») under the list in the match state: 20 px at 1366, 39 px at 390 (two lines). The app has no such element. This is **Q79** (not decided here).
+- So F is a defect for the text (plural). The height difference needs a comparison decision (the list's wrap depends on the names); the note is a BO question.
+
+### 14.5 Corrected table of the 40 failing TC-081 tests (point 3)
+Source: the compare run's error for each test (`scratchpad/compare-failures.txt`). Each snapshot is classified by the measurement above. "Real" means a defect that counts; "open" means the cause is not measured yet; "resolved" means it stops failing once the accepted items are accepted or the BO answers.
+
+| Test (screen, lang, size) | Groups in its failing snapshots | Counts as |
+|---|---|---|
+| scr01 sign-in, AR, 1366 | 1 px height (381×381 vs 381×380), not measured | open |
+| scr01 sign-in, AR, 390 | C (prototype below spec, 4 px) | resolved (accepted) |
+| scr01 sign-in, EN, 1366 | as AR, 1366 | open |
+| scr01 sign-in, EN, 390 | C | resolved (accepted) |
+| scr02 dashboard, AR, 1366 | B heading + B status rows (real); clock-masked label (comparison) | **real (B)** |
+| scr02 dashboard, AR, 390 | B heading + B status rows (real); head wrap from the labelled refresh button (accepted) | **real (B)** |
+| scr02 dashboard, EN, 1366 | as AR, 1366 | **real (B)** |
+| scr02 dashboard, EN, 390 | as AR, 390 | **real (B)** |
+| scr03 map, AR, 1366 | I (count placement, accepted) + toolbar at 1366 (not measured) | open |
+| scr03 map, AR, 390 | I (accepted) | resolved (accepted) |
+| scr03 map, EN, 1366 | I + toolbar at 1366 (not measured) | open |
+| scr03 map, EN, 390 | I + toolbar at 390 (EN): the toolbar input is 42 px on both sides, so this difference is not the input; cause not measured | open |
+| scr04 list, AR, 1366 | I + thead or toolbar at 1366 (not measured) | open |
+| scr04 list, AR, 390 | I (accepted) | resolved (accepted) |
+| scr04 list, EN, 1366 | I + thead or toolbar at 1366 (not measured) | open |
+| scr04 list, EN, 390 | I + toolbar at 390 (EN), as scr03 EN 390 | open |
+| scr05 details, AR, 1366 | D (prototype taller by 100 px) | **real (D)** |
+| scr05 details, AR, 390 | D (prototype taller by about 300 px) | **real (D)** |
+| scr05 details, EN, 1366 | D | **real (D)** |
+| scr05 details, EN, 390 | D | **real (D)** |
+| scr06 new form, AR, 390 | C (2 px) + the head (not measured) | open |
+| scr06 new form, EN, 390 | C (2 px) | resolved (accepted) |
+| scr06 edit form, AR, 1366 | E2 (71 px, the «Registered» row) | **real (E2)** |
+| scr06 edit form, AR, 390 | E2 (69 px) | **real (E2)** |
+| scr06 edit form, EN, 1366 | E2 (71 px) | **real (E2)** |
+| scr06 edit form, EN, 390 | E2 (69 px) | **real (E2)** |
+| scr07 delete dialog, AR, 1366 | G (wording, BO query Q78): not a defect until the BO answers | resolved for this table (BO question) |
+| scr07 delete dialog, AR, 390 | G (Q78) | resolved for this table (BO question) |
+| scr07 delete dialog, EN, 1366 | G (Q78) | resolved for this table (BO question) |
+| scr07 delete dialog, EN, 390 | G (Q78) | resolved for this table (BO question) |
+| scr08 proximity, AR, 1366 | F (plural text, real) + panel height (data, Q79) | **real (F)** |
+| scr08 proximity, AR, 390 | F (real) | **real (F)** |
+| scr08 proximity, EN, 1366 | F (real) | **real (F)** |
+| scr08 proximity, EN, 390 | F (real) | **real (F)** |
+| scr09 categories, AR, 390 | I (count placement, accepted) | resolved (accepted) |
+| scr10 users, AR, 390 | I (accepted) | resolved (accepted) |
+| scr11 user dialog, AR, 1366 | 4 px (the app is shorter; not measured) | open |
+| scr11 user dialog, AR, 390 | C (2 px) | resolved (accepted) |
+| scr11 user dialog, EN, 1366 | 4 px, not measured | open |
+| scr11 user dialog, EN, 390 | C (2 px) | resolved (accepted) |
+
+**Totals (40 tests):**
+- **16 would still fail if only the real defects were counted:** B ×4 (scr02), D ×4 (scr05), E2 ×4 (scr06 edit), F ×4 (scr08).
+- **11 open** (cause not measured yet): scr01 1366 ×2, scr03 1366 ×2, scr03 EN 390, scr04 1366 ×2, scr04 EN 390, scr06 new AR 390, scr11 1366 ×2.
+- **13 resolved for this table:** accepted items (C ×5: scr01 390 ×2, scr06 new EN 390, scr11 390 ×2; I ×4: scr03 AR 390, scr04 AR 390, scr09, scr10) and the 4 G tests waiting for Q78. The I parts at 1366 px are in the open group.
+
+### 14.6 Accepted, pending BO acceptance (not applied; record only)
+- **C, prototype below spec:** the app's fields are 44 px on mobile (RV-AR-10); the prototype's are 42 px. **Accepted, pending BO acceptance (prototype below spec).** Do not change the app.
+- **B, labelled refresh button:** decided in T-14 Q3 (option A, "Refresh data" label). **Accepted, pending BO acceptance.** It causes the head to wrap at 390 px (87 px against 44 px) and the 40 px button against the prototype's 32 px icon button at 1366 px.
+- **I, count placement:** the app keeps the count beside the buttons; the prototype puts it inside the heading. **Accepted, pending BO acceptance.** Not a defect.
+
+### 14.7 Open questions
+- **Q78** (delete dialog wording), **Q79** (proximity note): BO queries, see `docs/decisions/bo-queries.md`.
+- **Q4**: the TC-081 baselines are **not approved** until the AI Lead reviews them.
+- **Map cluster markers** (`asset-map.css:28`, 34 and 40 px, `role=button`): candidate tap-target defect; needs a decision on whether map clusters count as controls.
+- **Comparison decisions** (not made here): the F panel's height depends on seeded names; the dashboard label shift depends on the masked clock (the mask could cover the whole `.updated` line, which widens the mask).
