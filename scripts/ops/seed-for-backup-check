@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+export GEOASSETS_COMPOSE_PROJECT=geoassets-t16
+source "$(dirname "$0")/common.sh"
+ops_require_commands
+
+cd "$OPS_ROOT"
+mkdir -p "$OPS_ROOT/backups"
+before_state="$OPS_ROOT/backups/.t16-before-state"
+[[ ! -e "$before_state" ]] || ops_fail "A previous T-16 before-state file exists; remove only that file after reviewing it."
+
+ops_compose up -d
+
+ready=false
+for _ in $(seq 1 180); do
+  if curl "${OPS_CURL_LOOPBACK[@]}" --insecure --silent --show-error --fail --max-time 5 \
+    "$OPS_API_BASE_URL/api/health" --output /dev/null; then
+    ready=true
+    break
+  fi
+  sleep 1
+done
+[[ "$ready" == true ]] || ops_fail "The isolated source app did not become healthy within 180 seconds."
+
+counts="$(ops_db_counts)"
+IFS='|' read -r users categories assets photos _ <<< "$counts"
+[[ "$users" == 1 && "$categories" == 3 && "$assets" == 0 && "$photos" == 0 ]] ||
+  ops_fail "The source project is not freshly seeded (expected 1 user, 3 categories, 0 assets and 0 photos)."
+
+temp_dir="$(mktemp -d)"
+trap 'rm -rf "$temp_dir"' EXIT
+photo_fixture="$temp_dir/backup-check.jpg"
+base64 --decode "$OPS_ROOT/scripts/ops/fixtures/photo.jpg.b64" > "$photo_fixture"
+
+ops_api_login "$temp_dir"
+category_one="$(ops_api_create_category 'Backup check category 1' 'Backup Check 1')"
+category_two="$(ops_api_create_category 'Backup check category 2' 'Backup Check 2')"
+
+for index in $(seq 1 20); do
+  category_id="$category_one"
+  (( index % 2 == 0 )) && category_id="$category_two"
+  name="$(printf 'T16 Backup Check Asset %02d' "$index")"
+  args=(
+    "${OPS_CURL_LOOPBACK[@]}"
+    --insecure --silent --show-error --fail-with-body --max-time 60
+    --cookie "$OPS_COOKIE_JAR" --cookie-jar "$OPS_COOKIE_JAR"
+    --header "X-XSRF-TOKEN: $OPS_XSRF_TOKEN"
+    --header 'Origin: https://localhost:8443'
+    --form-string "name=$name"
+    --form-string "categoryId=$category_id"
+    --form-string 'status=GOOD'
+    --form-string 'lat=24.7136'
+    --form-string 'lng=46.6753'
+  )
+  if (( index <= 3 )); then
+    args+=(--form "photo=@$photo_fixture;type=image/jpeg;filename=t16-photo-$index.jpg")
+  fi
+  response="$(curl "${args[@]}" "$OPS_API_BASE_URL/api/assets")"
+  printf '%s' "$response" | "$OPS_PYTHON" -c \
+    'import json,sys; value=json.load(sys.stdin)["id"]; assert isinstance(value,int) and value > 0'
+done
+
+ops_capture_seed_state "$before_state" "$temp_dir"
+[[ "$(ops_state_value users "$before_state")" == 1 &&
+   "$(ops_state_value categories "$before_state")" == 5 &&
+   "$(ops_state_value assets "$before_state")" == 20 &&
+   "$(ops_state_value photos "$before_state")" == 3 &&
+   "$(ops_state_value photo_files "$before_state")" == 6 ]] ||
+  ops_fail "Seed verification failed; expected 1 user, 5 categories, 20 assets, 3 photos and 6 physical photo files."
+unset OPS_XSRF_TOKEN OPS_COOKIE_JAR
+printf 'Seeded isolated source project %s. Run: bash scripts/ops/backup %s\n' "$OPS_PROJECT" "$OPS_PROJECT"
