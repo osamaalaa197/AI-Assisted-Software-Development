@@ -66,8 +66,10 @@ Choose for each: **defect** (own small fix PR with a regression test, re-test of
 - **Element:** `<input id="_r_2_" required value="e2e.admin">` and `<input dir="ltr" id="_r_3_" required value="e2e.admin">` (the username field, same value).
 - **Colours and ratio:** foreground `#72787f`, background `#fcfdfc`, **ratio 4.37** (needs 4.5:1). Violation id `color-contrast`.
 - The job was removed in `88f6fa0` as "temporary". It is **restored** on this head (`tc016-repeat`, same settings: 10 runs, no retry).
-- **Head `6fc1189`, run 50872562104, job "T-17 TC016 repeated 10 times on WebKit" (job id 157022985830): success.** With no retry, a success means all 10 runs passed. Those 10 runs are the same test that failed once on `4316be3`; the decision on the earlier contrast failure is still open.
-- Decision for the AI Lead: a real contrast defect (4.37 < 4.5) on the username field, or an exemption. Not changed here.
+- **Head `6fc1189`, run 50872562104, job "T-17 TC016 repeated 10 times on WebKit" (job id 157022985830): success** (no retry, all 10 runs passed).
+- **Head `5139888`, run 50876891272, job 157038027663: failure.** "1 failed, 10 passed" (the 10 includes the setup test), so 9 of 10 repeats passed. Element: `<input id="_r_2_" required value="e2e.admin">` and `<input dir="ltr" id="_r_3_" required value="e2e.admin">`. **Colours: fg `#8e9499`, bg `#fbfcfb`, ratio 2.98** (needs 4.5:1).
+- **Summary of the three runs:** 9/10 (`4316be3`), 10/10 (`6fc1189`), 9/10 (`5139888`). The same input failed with two different colour pairs: `#72787f` on `#fcfdfc` (4.37) in the first run and `#8e9499` on `#fbfcfb` (2.98) in the last. **The colour of the input changes between runs, so the axe reading is probably taken while a transition or focus state is changing** (not proven; to check: the computed style after the page settles). A fixed colour defect would give the same pair every time. The decision (fix, wait for the state to settle, or exempt) is open with the AI Lead.
+- Decision for the AI Lead: the username field fails axe colour contrast on WebKit in two of three runs, with different colours each time (4.37, then 2.98). Either the state of the input is caught mid-transition, or the contrast is really below 4.5:1. Not changed here; the check of the computed style after the page settles comes first.
 
 ## 6. test-report.py — the three-browser rule
 
