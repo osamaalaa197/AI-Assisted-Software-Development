@@ -423,7 +423,7 @@ jobs:
             echo "differs=true" >> "$GITHUB_OUTPUT"
           fi
           cat /tmp/capture-differences.txt
-      - name: Contact sheet (one page: AR/EN x 1366/390 per screen, prototype version, commit)
+      - name: Contact sheet (one page, AR and EN at 1366 and 390 px per screen, prototype version, commit)
         if: always()
         working-directory: web
         run: |
