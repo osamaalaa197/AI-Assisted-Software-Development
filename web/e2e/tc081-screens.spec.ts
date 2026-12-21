@@ -253,6 +253,10 @@ for (const screen of SCREENS) {
                     tx: (c.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
                     ff: cs.fontFamily.slice(0, 40), fs: cs.fontSize, fw: cs.fontWeight, mt: cs.marginTop, mb: cs.marginBottom,
                     pc: getComputedStyle(c, '::placeholder').color, ls: cs.letterSpacing, pl: cs.paddingLeft, pr: cs.paddingRight,
+                    dir: cs.direction, ta: cs.textAlign, tis: cs.textIndent, pis: cs.paddingInlineStart, pie: cs.paddingInlineEnd,
+                    disp: cs.display, jc: cs.justifyContent, ws: cs.whiteSpace,
+                    tl: (() => { const rg = document.createRange(); rg.selectNodeContents(c); const q = rg.getBoundingClientRect(); return Math.round((q.left - r0.left) * 100) / 100; })(),
+                    tw: (() => { const rg = document.createRange(); rg.selectNodeContents(c); const q = rg.getBoundingClientRect(); return Math.round(q.width * 100) / 100; })(),
                     x: Math.round(b.left * 100 - r0.left * 100) / 100, y: Math.round((b.top - r0.top) * 100) / 100,
                     w: Math.round(b.width * 100) / 100, h: Math.round(b.height * 100) / 100,
                   });
