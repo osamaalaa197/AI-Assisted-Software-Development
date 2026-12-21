@@ -35,8 +35,9 @@ async function registerThroughTheForm(page: Page, name: string, categoryId: numb
 async function searchAndMap(page: Page, name: string, categoryId: number) {
   await page.goto('/assets');
   await page.getByRole('searchbox', { name: text('en', 'search') }).fill(name);
-  await expect(page.locator('main table tbody tr, main .rcard').filter({ hasText: name }).first()).toBeVisible();
   const narrow = (page.viewportSize()?.width ?? 1366) < 600;
+  // Wide screens show the table, narrow ones the cards (both are in the page, one is hidden).
+  await expect(page.locator(narrow ? 'main .rcard' : 'main table tbody tr').filter({ hasText: name }).first()).toBeVisible();
   if (narrow) expect(await overflow(page), 'list at 390 px').toBeLessThanOrEqual(0);
 
   await page.goto(`/map?categoryIds=${categoryId}`);
