@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+if [[ $# -gt 1 ]]; then
+  printf 'Usage: bash scripts/ops/backup [compose-project]\n' >&2
+  exit 2
+fi
+
+export GEOASSETS_COMPOSE_PROJECT="${1:-${GEOASSETS_COMPOSE_PROJECT:-geoassets}}"
+source "$(dirname "$0")/common.sh"
+ops_require_commands
+
+cd "$OPS_ROOT"
+backup_root="$OPS_ROOT/backups"
+before_state="$backup_root/.t16-before-state"
+mkdir -p "$backup_root"
+
+timestamp="$(date -u '+%Y-%m-%d_%H-%M-%S_UTC')"
+destination="$backup_root/$timestamp"
+[[ ! -e "$destination" ]] || ops_fail "Backup folder already exists: $destination"
+temp_dir="$(mktemp -d "$backup_root/.backup.tmp.XXXXXX")"
+cleanup() {
+  rm -rf "$temp_dir"
+}
+trap cleanup EXIT
+
+counts="$(ops_db_counts)"
+IFS='|' read -r users categories assets photos sample_id <<< "$counts"
+for value in "$users" "$categories" "$assets" "$photos" "$sample_id"; do
+  [[ "$value" =~ ^[0-9]+$ ]] || ops_fail "Could not read the before counts from PostgreSQL."
+done
+
+photo_files=$((photos * 2))
+sample_hash=""
+if [[ -f "$before_state" ]]; then
+  for field in users categories assets photos; do
+    [[ "$(ops_state_value "$field" "$before_state")" == "${!field}" ]] ||
+      ops_fail "The source database changed after the before state was recorded ($field count differs)."
+  done
+  [[ "$(ops_state_value sample_photo_asset_id "$before_state")" == "$sample_id" ]] ||
+    ops_fail "The selected sample photo changed after the before state was recorded."
+  [[ "$(ops_state_value photo_files "$before_state")" == "$photo_files" ]] ||
+    ops_fail "The recorded physical photo-file count does not match the database."
+  sample_hash="$(ops_state_value sample_photo_sha256 "$before_state")"
+  [[ "$sample_hash" =~ ^[0-9a-f]{64}$ ]] || ops_fail "The recorded sample photo SHA-256 is invalid."
+fi
+
+ops_compose exec -T db sh -c \
+  'exec pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$temp_dir/database.dump"
+[[ -s "$temp_dir/database.dump" ]] || ops_fail "pg_dump produced an empty archive."
+
+ops_compose exec -T db pg_restore --list < "$temp_dir/database.dump" > "$temp_dir/restore-list.txt"
+for table in users categories assets; do
+  grep -Eq "TABLE public $table([[:space:]]|$)" "$temp_dir/restore-list.txt" ||
+    ops_fail "pg_restore --list did not include public.$table."
+done
+
+ops_compose exec -T app tar -cf - -C /data/photos . > "$temp_dir/photos.tar"
+[[ -s "$temp_dir/photos.tar" ]] || ops_fail "The photo-volume tar is empty."
+tar_files="$(tar -tvf "$temp_dir/photos.tar" | awk 'substr($0, 1, 1) == "-" { count++ } END { print count + 0 }')"
+[[ "$tar_files" == "$photo_files" ]] ||
+  ops_fail "Photo-volume tar contains $tar_files files; expected $photo_files physical files ($photos originals and $photos thumbnails)."
+
+cat > "$temp_dir/manifest.txt" <<EOF
+format=geoassets-t16-backup-v1
+users=$users
+categories=$categories
+assets=$assets
+photos=$photos
+photo_files=$photo_files
+EOF
+if [[ -n "$sample_hash" ]]; then
+  printf 'sample_photo_asset_id=%s\nsample_photo_sha256=%s\n' "$sample_id" "$sample_hash" >> "$temp_dir/manifest.txt"
+fi
+
+if find "$temp_dir" -type f \( -iname '*.pfx' -o -iname '*dataprotection*' \) -print -quit | grep -q .; then
+  ops_fail "The Data Protection certificate must not be in the backup."
+fi
+if tar -tf "$temp_dir/photos.tar" | grep -Eiq '(^|/)(certs?|dataprotection)(/|\.|$)|\.pfx$'; then
+  ops_fail "The photo-volume archive unexpectedly contains a certificate path."
+fi
+
+mv "$temp_dir" "$destination"
+trap - EXIT
+[[ ! -f "$before_state" ]] || rm -f "$before_state"
+printf 'Backup created: %s\nusers=%s categories=%s assets=%s photo-bearing-assets=%s photo-files=%s sample-photo-sha256=%s\n' \
+  "$destination" "$users" "$categories" "$assets" "$photos" "$tar_files" "$sample_hash"

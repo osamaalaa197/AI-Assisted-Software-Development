@@ -135,6 +135,132 @@ jobs:
         if: always()
         run: docker compose -f compose.yaml -f compose.e2e.yaml down -v
 
+  backup-check:
+    name: T-16 Part 1 seeded backup check (TC-069)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure disposable credentials
+        run: |
+          cp .env.example .env
+          db_password="$(openssl rand -hex 16)"
+          admin_password="$(openssl rand -hex 16)"
+          echo "::add-mask::${db_password}"
+          echo "::add-mask::${admin_password}"
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${db_password}/" .env
+          sed -i "s/^GEOASSETS_ADMIN_USERNAME=.*/GEOASSETS_ADMIN_USERNAME=t16.admin/" .env
+          sed -i "s/^GEOASSETS_ADMIN_PASSWORD=.*/GEOASSETS_ADMIN_PASSWORD=${admin_password}/" .env
+      - name: Install mkcert
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mkcert
+      - name: Create runner-local certificates
+        run: LAN_IP=127.0.0.1 bash scripts/dev/setup
+      - name: Build and start isolated source project
+        run: timeout 8m docker compose -p geoassets-t16 up -d --build
+      - name: Seed source and verify the backup archive
+        run: |
+          bash scripts/ops/seed-for-backup-check
+          bash scripts/ops/backup geoassets-t16
+      - name: Upload verified backup
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t16-part1-backup
+          path: backups/*/
+          if-no-files-found: error
+      - name: Compose logs
+        if: failure()
+        run: docker compose -p geoassets-t16 logs --no-color
+      - name: Tear down isolated project and volumes
+        if: always()
+        run: docker compose -p geoassets-t16 down -v --remove-orphans
+
+  backup-restore-check:
+    name: T-16 Part 2 isolated restore check (TC-069)
+    needs: backup-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure disposable credentials
+        run: |
+          cp .env.example .env
+          db_password="$(openssl rand -hex 16)"
+          admin_password="$(openssl rand -hex 16)"
+          echo "::add-mask::${db_password}"
+          echo "::add-mask::${admin_password}"
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${db_password}/" .env
+          sed -i "s/^GEOASSETS_ADMIN_USERNAME=.*/GEOASSETS_ADMIN_USERNAME=t16.admin/" .env
+          sed -i "s/^GEOASSETS_ADMIN_PASSWORD=.*/GEOASSETS_ADMIN_PASSWORD=${admin_password}/" .env
+      - name: Install mkcert
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mkcert
+      - name: Create runner-local certificates
+        run: LAN_IP=127.0.0.1 bash scripts/dev/setup
+      - name: Build and start isolated source project
+        run: timeout 8m docker compose -p geoassets-t16 up -d --build
+      - name: Seed source and create the backup for this restore run
+        run: |
+          bash scripts/ops/seed-for-backup-check
+          bash scripts/ops/backup geoassets-t16
+          backup_folder="$(find backups -mindepth 1 -maxdepth 1 -type d -name '20*_UTC' -print | sort | tail -n 1)"
+          test -n "$backup_folder"
+          echo "T16_BACKUP_FOLDER=$backup_folder" >> "$GITHUB_ENV"
+      - name: Stop source containers and retain source volumes
+        run: timeout 1m docker compose -p geoassets-t16 stop
+      - name: Start restore database and plant a non-empty-target sentinel
+        run: |
+          timeout 1m docker compose -p geoassets-t16-restore up -d db
+          ready=false
+          for _ in $(seq 1 60); do
+            if docker compose -p geoassets-t16-restore exec -T db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = true
+          docker compose -p geoassets-t16-restore exec -T db sh -c \
+            'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE TABLE public.t16_nonempty_guard (id integer PRIMARY KEY);"'
+      - name: Verify restore rejects a non-empty database
+        run: |
+          if output="$(bash scripts/ops/restore "$T16_BACKUP_FOLDER" 2>&1)"; then
+            echo "::error::restore unexpectedly accepted a non-empty target database"
+            exit 1
+          fi
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F 'restore target database is not empty'
+          docker compose -p geoassets-t16-restore exec -T db sh -c \
+            'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DROP TABLE public.t16_nonempty_guard;"'
+      - name: Build target app image
+        run: timeout 3m docker compose -p geoassets-t16-restore build app
+      - name: Restore and verify counts, sample photo, and administrator login
+        run: bash scripts/ops/restore "$T16_BACKUP_FOLDER"
+      - name: Upload non-secret restore evidence and sample photo
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t16-part2-restore-evidence
+          path: backups/restore-evidence/
+          if-no-files-found: error
+      - name: Compose logs
+        if: failure()
+        run: |
+          docker compose -p geoassets-t16 logs --no-color
+          docker compose -p geoassets-t16-restore logs --no-color
+      - name: Tear down restore project and volumes
+        if: always()
+        run: timeout 1m docker compose -p geoassets-t16-restore down -v --remove-orphans
+      - name: Tear down source project and volumes
+        if: always()
+        run: timeout 1m docker compose -p geoassets-t16 down -v --remove-orphans
+      - name: Remove generated restore certificate
+        if: always()
+        run: rm -f backups/t16-restore-dataprotection.pfx
+
   boundary-check:
     name: Boundary source check (TC-085, ADR-008 v3.1) — re-run on the committed files, no download
     runs-on: ubuntu-latest

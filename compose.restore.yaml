@@ -1,0 +1,8 @@
+services:
+  app:
+    environment:
+      DataProtection__CertificatePassword: ${GEOASSETS_T16_RESTORE_DP_PASSWORD:?set a fresh restore certificate password}
+
+secrets:
+  dataprotection_cert:
+    file: ./backups/t16-restore-dataprotection.pfx
