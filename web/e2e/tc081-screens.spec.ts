@@ -12,7 +12,15 @@ import { LANGS, openPrototype, SIGNED_OUT, text, useLang, WIDTHS, type Lang } fr
 
 const fromPrototype = process.env.BASELINE === 'prototype';
 
-type Region = { id: string; selector: string; mask?: string[]; minWidth?: number };
+type Region = {
+  id: string;
+  selector: string;
+  mask?: string[];
+  minWidth?: number;
+  // Prototype only: elements the app does not have, hidden before the prototype is captured so both sides have the same
+  // boxes (a mask keeps the box, so the heights would still differ). Used for the sign-in hint line (A).
+  hidePrototype?: string[];
+};
 type Ctx = { lang: Lang; assetId?: number };
 type Screen = {
   id: string;
@@ -54,7 +62,7 @@ const SCREENS: Screen[] = [
     id: 'scr01-signin', signedOut: true,
     app: (page, { lang }) => app(page, '/login', lang),
     proto: (page, { lang }) => proto(page, '#/login', lang),
-    regions: [{ id: 'form', selector: '.login-wrap', mask: ['input'] }],
+    regions: [{ id: 'form', selector: '.login-form', mask: ['input'], hidePrototype: ['p.help'] }],
   },
   {
     id: 'scr02-dashboard',
@@ -152,11 +160,84 @@ for (const screen of SCREENS) {
           for (const region of screen.regions) {
             if (region.minWidth && size.width < region.minWidth) continue;
             const target = page.locator(region.selector).first();
+            const name = `screens-${screen.id}-${region.id}-${lang}-${size.name}.png`;
+            if (fromPrototype && region.hidePrototype) {
+              await target.locator(region.hidePrototype.join(', ')).evaluateAll((els) => {
+                for (const el of els) (el as HTMLElement).style.display = 'none';
+              });
+            }
             const mask = (region.mask ?? []).map((selector) => target.locator(selector));
-            await expect.soft(target).toHaveScreenshot(`screens-${screen.id}-${region.id}-${lang}-${size.name}.png`, { mask });
+            if (size.width < 1000) {
+              // 390 px (E1): the prototype's forms are wider than the screen (432–506 px), so an element capture would
+              // compare different widths. Both sides are cropped to the same strip: the viewport's full width and the
+              // element's own top and height. The page is scrolled to the top, so the box is in document coordinates.
+              await page.evaluate(() => window.scrollTo(0, 0));
+              const box = await target.boundingBox();
+              if (!box) throw new Error(`no box for ${region.selector}`);
+              await expect.soft(page).toHaveScreenshot(name, {
+                fullPage: true,
+                clip: { x: 0, y: box.y, width: size.width, height: box.height },
+                mask,
+              });
+            } else {
+              await expect.soft(target).toHaveScreenshot(name, { mask });
+            }
           }
         });
       });
     }
   }
+}
+
+// TEMPORARY (T-17 measurement, removed after the numbers are recorded): logs what the DOM measures on the prototype
+// (BASELINE=prototype) and on the app, for E2 (edit form children), B (dashboard total and headings) and I (page head
+// and font files). It never asserts.
+const MEASURE: [string, Lang, number][] = [
+  ['scr06-form-edit', 'ar', 1366], ['scr06-form-edit', 'en', 1366],
+  ['scr02-dashboard', 'ar', 1366], ['scr02-dashboard', 'en', 1366],
+  ['scr04-list', 'ar', 390], ['scr06-form-new', 'ar', 390],
+];
+for (const [id, lang, width] of MEASURE) {
+  test(`T17_measure_${id}_${lang}_${width}`, async ({ page }) => {
+    const size = WIDTHS.find((w) => w.width === width)!;
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const screen = SCREENS.find((s) => s.id === id)!;
+    const ctx: Ctx = { lang };
+    if (screen.needsAsset && !fromPrototype) {
+      const category = await createCategory(page);
+      ctx.assetId = (await createAsset(page, category.id, `Measure ${id}`, RIYADH)).id;
+    }
+    await (fromPrototype ? screen.proto(page, ctx) : screen.app(page, ctx));
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const data = await page.evaluate(() => {
+      const box = (el: Element | null) => {
+        if (!el) return null;
+        const b = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return {
+          tag: el.tagName.toLowerCase(), cls: String(el.getAttribute('class') ?? '').slice(0, 60),
+          x: Math.round(b.x), w: Math.round(b.width), h: Math.round(b.height),
+          fs: cs.fontSize, fw: cs.fontWeight, ff: cs.fontFamily.slice(0, 50), mt: cs.marginTop, mb: cs.marginBottom,
+          pt: cs.paddingTop, pb: cs.paddingBottom, mh: cs.minHeight,
+        };
+      };
+      const kids = (el: Element | null) => (el ? Array.from(el.children).map((c) => box(c)) : []);
+      const fonts = Array.from(document.fonts).map((f) => ({ family: f.family, weight: f.weight, status: f.status }));
+      const fontFiles = performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /\.woff2?(\?|$)/.test(n)).map((n) => n.split('/').pop());
+      return {
+        viewport: innerWidth, dir: document.documentElement.dir, lang: document.documentElement.lang,
+        head: box(document.querySelector('.page-head')),
+        headKids: kids(document.querySelector('.page-head')),
+        h1: box(document.querySelector('main h1')),
+        firstFormPanelKids: kids(document.querySelector('main form section.panel')),
+        total: box(document.querySelector('.panel.total')),
+        totalKids: kids(document.querySelector('.panel.total')),
+        byCatH2: Array.from(document.querySelectorAll('.dash .panel:not(.total) h2')).slice(0, 2).map((el) => box(el)),
+        h2s: Array.from(document.querySelectorAll('h2')).slice(0, 8).map((el) => box(el)),
+        fonts, fontFiles,
+      };
+    });
+    console.log('T17MEASURE ' + JSON.stringify({ side: fromPrototype ? 'prototype' : 'app', id, lang, width, data }));
+  });
 }
