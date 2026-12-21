@@ -89,7 +89,7 @@ for table in users categories assets; do
 done
 
 ops_compose exec -T db sh -c \
-  'exec pg_restore --exit-on-error --no-owner --username "$POSTGRES_USER" --role "$POSTGRES_USER" --dbname "$POSTGRES_DB"' \
+  'exec pg_restore --exit-on-error --clean --if-exists --no-owner --username "$POSTGRES_USER" --role "$POSTGRES_USER" --dbname "$POSTGRES_DB"' \
   < "$database_dump"
 
 restore_certificate="$OPS_ROOT/backups/t16-restore-dataprotection.pfx"
