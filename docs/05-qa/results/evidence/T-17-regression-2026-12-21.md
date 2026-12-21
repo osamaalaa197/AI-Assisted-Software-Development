@@ -71,7 +71,7 @@ Runs of the `tc016-repeat` job (no retry; Playwright's "10 passed" counts the se
 
 **Cause (from the colour values; the DOM was not sampled during the fade).** `#72787f` is `#1B2530` (the text colour, `--text`, same value in the prototype) at opacity ≈ 0.62 over white: 255 − 0.62 × (255 − 27) = 114 = `0x72`; G 255 − 0.62 × 218 = 120 = `0x78`; B 255 − 0.62 × 207 = 127 = `0x7f`. `#8e9499` is the same colour at ≈ 0.49. A single alpha on all three channels is a fade, not a design token. TC-016 opened the edit dialog and ran axe at once, while `dialog[open]` still animated (`web/src/shared/ui/dialog.css` line 6, `dlg-pop` 0.2 s from opacity 0). So the test read the blend, not the page's colour.
 
-**Fix (test only, no colour, tolerance or rule changed):** `web/e2e/tc011-users.spec.ts`, TC016 waits for the dialog's finite animations to finish before `expectNoAxeViolations`. The `tc016-repeat` job now runs the test ×10 with no retry on `webkit`, `chrome`, `msedge` and `firefox` (Firefox with `E2E_INSECURE_LOCAL=1`, as in D-63). Result: see the update below this line.
+**Fix (test only, no colour, tolerance or rule changed):** `web/e2e/tc011-users.spec.ts`, TC016 waits for the dialog's finite animations to finish before `expectNoAxeViolations`. The `tc016-repeat` job now runs the test ×10 with no retry on `webkit`, `chrome`, `msedge` and `firefox` (Firefox with `E2E_INSECURE_LOCAL=1`, as in D-63). **Result (run 50892538547, head `eafec5e`, the fix included):** `tc016-repeat` ran ×10, no retry, on four browsers. Jobs: webkit `157092207146`, chrome `157092207477`, msedge `157092207222`, firefox `157092207254`: **all four success (10 of 10 each)**. The fix is the wait for the dialog fade (section above); the test was not weakened.
 
 **Reduced motion:** `web/src/shared/ui/dialog.css` line 9 has `@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }`, so the dialog does not animate for users who ask for less motion. Checked by reading the CSS; not measured at run time.
 
@@ -119,3 +119,55 @@ The Firefox leg sets `E2E_INSECURE_LOCAL=1` and ignores TLS errors on the **loop
 | backlog-sync | skipped (as on earlier heads) |
 
 The E2E job is red because of the 40 TC-081 differences of §2, which are not accepted, waived or masked here. Nothing else is red. Whether the report counts the flaky chromium attempt as Fail depends on how the JUnit file records retries; not checked here.
+
+## 10. DOM measurements (AI Lead decision 4; CI logs, not local)
+
+Measured in the CI runs with a temporary test (`T17_measure_*` in `web/e2e/tc081-screens.spec.ts`, removed after this section was written). Prototype: `t17-baseline-capture` run 50892538547 (eafec5e); app: `E2E on the compose stack`, run 50889469188 (b4cf99f). Heights are the rendered `getBoundingClientRect` values in px.
+
+**E2 — edit form, first panel (1366 px, AR and EN, same values in both).** Children, in order, with heights:
+- Prototype: 71, 69, 71, 70, 124, 119, **71** (last child, margin-bottom 0).
+- App: 71, 69, 71, 70, 124, 119. The app has six children.
+- **Finding:** the 71 px is the seventh child of the prototype's edit form, the "Registered" row. It is absent from the app's edit form. The new form (`/assets/new`) has six children in both, so the difference is the edit-only row.
+- Spec: `docs/02-product-design/screen-specs.md`, SCR-06 Rationale: "number and date read-only on edit (Q6)". The date is the registration date. The app's edit form shows the read-only number (`web/src/features/assets/pages/AssetFormPage.tsx` lines 151–154) and no date row.
+- In `ui-spec.md` the word "Registered" appears only in the list filter and the table column (lines 43 and 49); no form row is specified there. The SCR-06 text is the only source found.
+
+**B — dashboard (1366 px, AR and EN).** Status-row sizes are from run 50892538547.
+- `.panel.total`: prototype 328 px, app 317 px (**11 px**). Children: the label (`div.help` in the prototype, `h2.help` in the app) is 20 px in both at 13 px; `.v` is 48 px in both at 44 px; `.stack` is 12 px in both; **`.st-rows` is 167 px in the prototype and 156 px in the app**. The 11 px is in the status rows. Status rows: 3 rows, **43 px each in the prototype and 44 px in the app** (`dashboard.css` line 14, `min-height:44px`). That is 3 px, so **the 11 px is not fully explained**: the rest is in `.st-rows` outside the three rows (not measured).
+- "By category" heading: prototype `h2` 24 px tall, 16 px font, weight 600, margins 0 / 14 px (from the prototype's global `h2{font-size:16px;margin:0 0 14px;font-weight:600}`, `docs/02-product-design/prototype/index.html` line 91). App `h2` 36 px tall, 24 px font, weight 700, margins 19.92 px top and bottom (the browser default for `h2`; no global `h2` rule in `web/src`). **Defect B (heading part) confirmed in the DOM.**
+- The total label in the app is an `h2` (the browser's default heading size is not applied because the class sets 13 px). It matches the prototype's 13 px, so only the heading class differs.
+
+**I — AR page head (390 px, list screen).**
+- Both heads are 50 px tall in both sides, so the head does not gain a line in height.
+- Prototype: `h1` 131 px wide (the title and the result count are one heading, `<h1>…<span class="count">` in `index.html` line 951), then the segmented control 201×50.
+- App: `h1` 68 px wide, then a separate `span.count` 55×23 px (a sibling of the heading, rendered by `AssetListPage.tsx` line 86 in the `actions` slot), then the segmented control 201×50.
+- **Finding:** the app puts the result count outside the heading (`span.count` 55×23, a sibling of `h1`); the prototype puts it inside the heading (the `h1` contains the count, 55×22). This changes the head's widths and its line break in AR at 390 px.
+- Fonts: the app loads IBM Plex Sans Arabic as files (`@fontsource/ibm-plex-sans-arabic` 5.3.1, imported in `web/src/main.tsx`): the measured resources are `ibm-plex-sans-arabic-arabic-*.woff2` and `…-latin-*.woff2`, 8 of 16 faces loaded on the AR list page. The prototype loads the same family from Google Fonts (`index.html` line 8) and also reports loaded faces. **The font is loaded as a file in the app; it is not the cause.**
+
+**C and H — control heights.** The app applies the mobile rule `min-height:44px` to `.field input` and `.field select` at ≤ 820 px (`web/src/shared/ui/field.css` line 15, `users.css` line 24), on top of the 40 px literal (`field.css` line 5). The prototype has no mobile override: its fields stay at 40 px plus the 2 px border.
+- 1366 px, edit form: text input 42 and select 44 in both sides (same).
+- 390 px, new form: text input **44 in the app, 42 in the prototype**; select 44 in both; textarea 90 in both; photo button 44 in the app.
+- 390 px, list toolbar search input: **42 in both sides** (`asset-list.css` line 9 sets `min-height:40px` and has no mobile raise for `.toolbar input`).
+- So the 2 px "C" difference is the app's mobile rule (44) against the prototype's 42, which is the right side of RV-AR-10. The **42 px search input at 390 px is a real gap against RV-AR-10 (≥ 44 px on mobile) in both the app and the prototype**.
+- **There is no single control-height token.** Literal `40px` values in `web/src` (not counting heights that are already 44 at mobile): `shared/ui/field.css:5` (`.field input`), `shared/ui/button.css:2` (`.btn`, `min-height:40px`), `shared/ui/button.css:9` (`.icon-btn`, `height:40px`), `features/assets/components/asset-form.css:11` (`.field select, .field textarea`), `features/assets/pages/asset-list.css:9` (`.toolbar input, select, .sheet input, select`), `asset-list.css:73` (`.cat-menu summary`), `features/users/pages/users.css:16` (`.field select`), `features/assets/components/asset-map.css:28` (`.cl.s2`, 40×40 map marker). The mobile `min-height:44px` already covers `.btn.sm`, `.chip`, `.fchip` (`asset-list.css:60`), `.cat-option` (`asset-list.css:82`), `.field input` (`field.css:15`), `.field select` (`users.css:24`) and `.btn` on the sign-in page (`sign-in.css:15`).
+
+## 11. TC-081 compare run on `eecf2d6` (after A, E1 and the regenerated baselines)
+
+Run 50894280018, job `157098174645` (E2E on the compose stack): **40 of 48 TC-081 tests fail**, as before the fix. Width mismatches are gone: every 390 px capture now has the same width on both sides, so E1 is no longer a cause. A is gone: the hint is hidden on the prototype side, and the sign-in form differs only by the mobile field height (group C). The remaining failures are layout and height differences. Each row below comes from the Playwright error of that test (`Expected an image WxH, received WxH` or the pixel count).
+
+| Group | Screen and size | Measured difference (prototype vs app) | Cause (measured or read) | Status |
+|---|---|---|---|---|
+| **C** field height (the app's mobile 44 px rule) | SCR-01 390 (both langs): 451 vs 455 px; SCR-06 new 390: 788 vs 790; SCR-11 390: 517 vs 519 (1366: 514 vs 510) | 2 px per field (app 44 at ≤ 820 px, `field.css` line 15; prototype 42) | DOM: text input 42 in the prototype, 44 in the app, at 390 px | Open: the app follows RV-AR-10 (44 px on mobile); the prototype does not |
+| **E2** edit-only "Registered" row | SCR-06 edit 1366: 745 vs 674; 390: 859 vs 790 | 71 px and 69 px | DOM: the prototype's seventh child is 71 px; the app has no such row (section 10) | Open: confirmed |
+| **B** dashboard head button | SCR-02 head 1366: 32 vs 40 px; 390: 44 vs 87 px | Button 32 (prototype) vs 40 (app); at 390 the app's head wraps | DOM: the app's labelled refresh button is taller and wraps under the title at 390 px | Open. The label is a BO question (accepted-by-BO candidates) |
+| **B** total panel and heading | SCR-02 total 1366: 329 vs 318 px; "By category" 24 vs 36 px | 11 px; heading 12 px | 11 px: status rows 43 vs 44 px (3 px), rest not measured. Heading: prototype global `h2` 16 px / 600 vs app default `h2` 24 px / 700 | The heading part is a defect; the 11 px needs one more measurement |
+| **I** head count placement | SCR-03 and SCR-04 heads 1366: 66 vs 64 px; SCR-09 and SCR-10 AR 390: pixel ratio 0.32 and 0.27 | The count is inside the prototype's heading and outside it in the app | DOM: `span.count` is a sibling of `h1` in the app (section 10) | Open: layout difference confirmed; the 2 px at 1366 is not yet measured |
+| **D** details list | SCR-05 1366: 336 vs 236 px (AR and EN, the prototype taller); 390: 533 vs 236 px | The prototype's list is about 100 px taller at 1366 and about 300 px at 390 | Not measured yet (prototype `.dl` grid 150 px label column, padding and dividers) | Open: defect D |
+| **G** delete dialog | SCR-07 1366: AR 188 vs 220 px, EN 188 vs 244; 390: AR 191 vs 247, EN 215 vs 247 | The app dialog is taller: a name line and the body paragraph; the prototype has one paragraph | Code: `ArchiveAssetDialog.tsx` lines 33–36, `en.json` line 44; the text is not in ui-spec §6 | Open: BO query Q78 |
+| **F** proximity panel | SCR-08 1366: 103 vs 100 px (both langs); 390 AR: 121 vs 124 px; 390 EN: 121 vs 145 px | 3 px (AR); 24 px (EN at 390) | Not measured. The app does not render `proxNote` (`en.json` line 138) | Open: the size is not yet measured; the note is a BO question |
+
+Small height differences not yet explained: SCR-01 AR 1366 (381×381 vs 381×380, 1 px) and the SCR-04 head at 1366 (66 vs 64 px).
+
+## 12. TC-057 — one-off flaky test (AI Lead decision 10)
+
+- Run 50872562104 (head `6fc1189`), job `157022985924` (E2E on the compose stack): chromium, TC-057 "dates typed in other forms…" failed on its first attempt after 5.4 s and passed on retry. Run: https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/50872562104/job/157022985924
+- Not investigated. It did not repeat in the compare run on `eecf2d6` (run 50894280018, job `157098174645`): no "flaky" marker and no failure of TC-057 in its log. Any repeat is to be investigated then.
