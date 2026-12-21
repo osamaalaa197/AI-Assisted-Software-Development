@@ -69,7 +69,7 @@ for _ in $(seq 1 60); do
 done
 [[ "$database_ready" == true ]] || ops_fail "The restore database did not become ready within 60 seconds."
 
-nonempty_objects="$(ops_db_query "SELECT count(*)::text FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_toast' AND c.relkind IN ('r', 'p', 'S', 'v', 'm', 'f');")"
+nonempty_objects="$(ops_db_query "SELECT count(*)::text FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_toast' AND c.relkind IN ('r', 'p', 'S', 'v', 'm', 'f') AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.refclassid = 'pg_extension'::regclass AND d.deptype = 'e');")"
 [[ "$nonempty_objects" =~ ^[0-9]+$ ]] || ops_fail "Could not determine whether the restore database is empty."
 (( nonempty_objects == 0 )) || ops_fail "The restore target database is not empty ($nonempty_objects database objects found)."
 

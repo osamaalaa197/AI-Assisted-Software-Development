@@ -33,7 +33,7 @@ CI runs this same seeded-source and backup check in a disposable `geoassets-t16`
 
 ## Restore
 
-`scripts/ops/restore <backup-folder>` restores the database dump and photo-volume tar into the empty `geoassets-t16-restore` project. It refuses a target database containing user objects, verifies the archive and manifest before restoring, then checks the restored row counts, app-served photo SHA-256, and administrator login. It generates a fresh Data Protection certificate outside the backup folder; the certificate and password are not uploaded as evidence.
+`scripts/ops/restore <backup-folder>` restores the database dump and photo-volume tar into the empty `geoassets-t16-restore` project. It refuses a target database containing user objects (while allowing objects installed by PostgreSQL extensions such as PostGIS), verifies the archive and manifest before restoring, then checks the restored row counts, app-served photo SHA-256, and administrator login. It generates a fresh Data Protection certificate outside the backup folder; the certificate and password are not uploaded as evidence.
 
 The `backup-restore-check` CI job runs the restore with a 10-minute job timeout. It creates isolated `geoassets-t16` and `geoassets-t16-restore` Compose projects, each with its own project-prefixed `db-data` and `photos` volumes. Since both publish host ports 5432 and 8443, the source containers are stopped without deleting their volumes before the restore project starts. The job first verifies that restore rejects a deliberately non-empty target, then restores to the empty target. At the end, CI removes both projects and all their volumes.
 
