@@ -53,14 +53,20 @@ Choose for each: **defect** (own small fix PR with a regression test, re-test of
 
 - **No test measures overflow on /categories.** TC-070 (`t17-regression.spec.ts`) covers register, search, map and details; TC-016 covers users; TC-001 covers sign-in.
 - The AR 390 head element on /categories is 352 px wide, inside the 390 px viewport (artifact `screens-scr09-categories-head-ar-390-actual.png`). That does not show page overflow.
-- **Added in this PR (measurement only, no assertion):** `DIAG_categories_overflow_390_ar` and `…_en` in `web/e2e/t17-regression.spec.ts`. They attach `overflow-categories-{ar,en}-390.json` (`scrollWidth`, `clientWidth`, `overflowPx`, and the first ten elements that reach past the viewport with their left and right edges) and `categories-{ar,en}-390-full.png` (full page). **Result: pending the CI run on the new head.** Until then the overflow is **not proven**.
+- **Added in this PR (measurement only, no assertion):** `DIAG_categories_overflow_390_ar` and `…_en` in `web/e2e/t17-regression.spec.ts`. They attach `overflow-categories-{ar,en}-390.json` (`scrollWidth`, `clientWidth`, `overflowPx`, and the first ten elements past the viewport) and `categories-{ar,en}-390-full.png`.
+- **Result on head `6fc1189`:** both tests passed on chrome, msedge and firefox (regression jobs, run 50872562104). The JSON attachments are not in the CI artifacts (`regression-report-chrome` holds only the two PNGs), so the numbers are **not** recorded.
+- **Full-page captures** (artifact `regression-report-chrome`, `playwright-report/data/*.png`, both **390 px wide**, the viewport width):
+  - EN: "Add category" at the top right, table fits, no horizontal scroll visible.
+  - AR: the title "التصنيفات" sits on its own row and the "إضافة تصنيف" button below it; the table fits in the width. This is cause I (§2).
+- Conclusion: no page-level overflow is visible at 390 px on /categories in either language. A full-page capture is 390 px wide, so the document is not wider than the viewport. Elements inside an `overflow: hidden` container would not show; none were measured.
 
 ## 5. TC-016 on WebKit ×10 (axe colour contrast)
 
 - Run 50861284481 (head `4316be3`), job 156983533348: **9 of 10 repeats passed; repeat 3 failed** with no retry. The Playwright summary line is "1 failed / 10 passed" (the 10 includes the setup test).
 - **Element:** `<input id="_r_2_" required value="e2e.admin">` and `<input dir="ltr" id="_r_3_" required value="e2e.admin">` (the username field, same value).
 - **Colours and ratio:** foreground `#72787f`, background `#fcfdfc`, **ratio 4.37** (needs 4.5:1). Violation id `color-contrast`.
-- The job was removed in `88f6fa0` as "temporary". It is **restored** on this head (`tc016-repeat`, same settings: 10 runs, no retry). Its result is in the run linked from the PR; this note is updated with its URL and result after the run.
+- The job was removed in `88f6fa0` as "temporary". It is **restored** on this head (`tc016-repeat`, same settings: 10 runs, no retry).
+- **Head `6fc1189`, run 50872562104, job "T-17 TC016 repeated 10 times on WebKit" (job id 157022985830): success.** With no retry, a success means all 10 runs passed. Those 10 runs are the same test that failed once on `4316be3`; the decision on the earlier contrast failure is still open.
 - Decision for the AI Lead: a real contrast defect (4.37 < 4.5) on the username field, or an exemption. Not changed here.
 
 ## 6. test-report.py — the three-browser rule
@@ -93,3 +99,17 @@ The Firefox leg sets `E2E_INSECURE_LOCAL=1` and ignores TLS errors on the **loop
 
 - **Included:** SCR-01 sign-in, SCR-02 dashboard (head, total, by-category), SCR-03 map (head, toolbar), SCR-04 list (head, toolbar, table head), SCR-05 details, SCR-06 form new and edit, **SCR-07 delete dialog, SCR-08 proximity panel (included, not excluded), SCR-09 categories, SCR-10 users, SCR-11 user dialog.** AR and EN, 1366×768 and 390×844, light theme, element captures, data masked, 2 % threshold (`playwright.config.ts`). 48 tests.
 - **Left out, with reasons:** map body, tiles and markers (tile and data dependent; popups are covered by TC-065); dashboard numbers and rows (data, masked); CR proposals behind "Show proposals" (not approved, outside scope, BO direction 2026-12-12); dark theme (TC-081 says light); screens not in the TC text (none in the design list).
+
+## 9. CI on the head `6fc1189` (run 50872562104, `ci.yml`, all jobs read with the check-runs API)
+
+| Job | Result |
+|---|---|
+| E2E on the compose stack (Playwright + axe, TC-081 visual) | **failure** — 40 failed (all in `visual-screens`, the 40 TC-081 tests of §2), 1 flaky (chromium: TC-057 `dates typed in other forms…` failed on its first attempt after 5.4 s and passed on retry; not investigated), 154 passed |
+| T-17 regression on chrome, msedge, firefox | success (the DIAG tests passed on all three) |
+| T-17 TC016 repeated 10 times on WebKit | success (§5) |
+| T-17 TC-081 screen baselines (artifact, no stack) | success |
+| Build and test; Web; supply-chain; boundary; T-15; T-16 Part 1 and Part 2 | success |
+| traceability | success |
+| backlog-sync | skipped (as on earlier heads) |
+
+The E2E job is red because of the 40 TC-081 differences of §2, which are not accepted, waived or masked here. Nothing else is red. Whether the report counts the flaky chromium attempt as Fail depends on how the JUnit file records retries; not checked here.
