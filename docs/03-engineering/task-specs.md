@@ -371,6 +371,7 @@
 | Q3 | Results location | Record TC-053/TC-060 rows in `docs/05-qa/results/v0.1.csv`; put detailed measurements, machine/data-size details and query plans in `docs/05-qa/results/evidence/`, linked from the rows |
 | Q4 | TC-060 representative query | Search `Demo asset 09999` with the category assigned to that asset by T-13's deterministic seeder and status `NEEDS_MAINTENANCE` |
 | Q5 | CI sequence with no local Docker | Open one draft PR after Part 1 to run its CI check, then add Part 2 to the same PR |
+| Q6 | TC-053 "pan answered by a new render" and viewport | Pan = a mouse drag of 96 × 64 px on an unobstructed part of the map; answered when the bounding box of at least one visible marker or cluster has changed and one animation frame has completed. Viewport 1366 × 768 (Chromium), the same as the TC-081 visual baseline |
 
 ## T-16 — Backup and restore (S10)
 **Goal.** One script and guide that restore everything.

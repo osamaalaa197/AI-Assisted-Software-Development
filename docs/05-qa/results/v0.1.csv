@@ -10,6 +10,8 @@ TC-008,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,G
 TC-009,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.Auth.ThrottleTests.TC009_TwentyRequestsPerMinute_FromOneClient_ThenTheNextIs429_ForThatClientOnly
 TC-010,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,unit.xml,vite dev proxy > TC010_dev_proxy_sends_the_api_origin_so_sign_in_passes_the_origin_check src/test/unit/dev-proxy.test.ts
 TC-025,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,results.trx,GeoAssets.Tests.Integration.DatabaseSchemaTests.TC025_Restart_MigrationIsIdempotent
+TC-053,Pass,2026-12-21,a1fdd7347b7a2a84af9cfaf0cb78520e9d5d1373,CI,evidence/TC-053-TC-060-2026-12-21.md,"map usable 1122.70 ms (limit 3000 ms) at 10000 active assets on ubuntu-latest 4 vCPU; run 50820132453"
+TC-060,Pass,2026-12-21,a1fdd7347b7a2a84af9cfaf0cb78520e9d5d1373,CI,evidence/TC-053-TC-060-2026-12-21.md,"UI 380.50 ms / API 14.13 ms (limit 2000 ms) at 10000 active assets on ubuntu-latest 4 vCPU; run 50820132453"
 TC-063,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,TC063_first_visit_Arabic_RTL_switch_to_English_LTR_persists_after_reload tc063-language.spec.ts
 TC-064,Pass,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,junit.xml,TC064_user_name_is_isolated_in_both_directions tc063-language.spec.ts
 TC-065,NotRun,2026-12-17,9f3dd3673272ac1f527cd7e049cae639f9338734,CI,unit.xml,"parts pass; whole TC owned by T-17, not merged yet — TC-065 header user text > TC065_header_full_name_is_text_not_html 1 src/test/unit/tc065-user-text.test.tsx"
