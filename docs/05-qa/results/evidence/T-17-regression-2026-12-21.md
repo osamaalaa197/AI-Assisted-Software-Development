@@ -60,17 +60,20 @@ Choose for each: **defect** (own small fix PR with a regression test, re-test of
   - AR: the title "التصنيفات" sits on its own row and the "إضافة تصنيف" button below it; the table fits in the width. This is cause I (§2).
 - Conclusion: no page-level overflow is visible at 390 px on /categories in either language. A full-page capture is 390 px wide, so the document is not wider than the viewport. Elements inside an `overflow: hidden` container would not show; none were measured.
 
-## 5. TC-016 on WebKit ×10 (axe colour contrast)
+## 5. TC-016 on WebKit ×10 — cause found; fix in this PR, four browsers
 
-- Run 50861284481 (head `4316be3`), job 156983533348: **9 of 10 repeats passed; repeat 3 failed** with no retry. The Playwright summary line is "1 failed / 10 passed" (the 10 includes the setup test).
-- **Element:** `<input id="_r_2_" required value="e2e.admin">` and `<input dir="ltr" id="_r_3_" required value="e2e.admin">` (the username field, same value).
-- **Colours and ratio:** foreground `#72787f`, background `#fcfdfc`, **ratio 4.37** (needs 4.5:1). Violation id `color-contrast`.
-- The job was removed in `88f6fa0` as "temporary". It is **restored** on this head (`tc016-repeat`, same settings: 10 runs, no retry).
-- **Head `6fc1189`, run 50872562104, job "T-17 TC016 repeated 10 times on WebKit" (job id 157022985830): success** (no retry, all 10 runs passed).
-- **Head `5139888`, run 50876891272, job 157038027663: failure.** "1 failed, 10 passed" (the 10 includes the setup test), so 9 of 10 repeats passed. Element: `<input id="_r_2_" required value="e2e.admin">` and `<input dir="ltr" id="_r_3_" required value="e2e.admin">`. **Colours: fg `#8e9499`, bg `#fbfcfb`, ratio 2.98** (needs 4.5:1).
-- **Head `b25528f`, run 50879546280, job 157048709631: failure.** "1 failed, 10 passed" (setup included). Same element; **fg `#72787f`, bg `#fcfdfc`, ratio 4.37** (the first failure's pair).
-- **Summary of the four runs:** 9/10 (`4316be3`, run 50861284481, 4.37), 10/10 (`6fc1189`, run 50872562104), 9/10 (`5139888`, run 50876891272, 2.98), 9/10 (`b25528f`, run 50879546280, 4.37). Three of four runs fail; the failing pair alternates between two values. The same input failed with two different colour pairs: `#72787f` on `#fcfdfc` (4.37) in the first run and `#8e9499` on `#fbfcfb` (2.98) in the last. **The colour of the input changes between runs, so the axe reading is probably taken while a transition or focus state is changing** (not proven; to check: the computed style after the page settles). A fixed colour defect would give the same pair every time. The decision (fix, wait for the state to settle, or exempt) is open with the AI Lead.
-- Decision for the AI Lead: the username field fails axe colour contrast on WebKit in two of three runs, with different colours each time (4.37, then 2.98). Either the state of the input is caught mid-transition, or the contrast is really below 4.5:1. Not changed here; the check of the computed style after the page settles comes first.
+Runs of the `tc016-repeat` job (no retry; Playwright's "10 passed" counts the setup test):
+- `4316be3`, run 50861284481, job 156983533348: **9 of 10**; repeat 3 failed. Element `<input id="_r_2_" required value="e2e.admin">` (and `_r_3_`, same value). Foreground `#72787f`, background `#fcfdfc`, ratio **4.37** (needs 4.5:1), rule `color-contrast`.
+- `6fc1189`, run 50872562104, job 157022985830: **10 of 10**.
+- `5139888`, run 50876891272, job 157038027663: **9 of 10**. Foreground `#8e9499`, background `#fbfcfb`, ratio **2.98**.
+- `b25528f`, run 50879546280, job 157048709631: **9 of 10**. Foreground `#72787f`, background `#fcfdfc`, ratio **4.37**.
+- `84efb16`, run 50882866634, job 157058767072: **10 of 10** (the fifth run, added in this round).
+
+**Cause (from the colour values; the DOM was not sampled during the fade).** `#72787f` is `#1B2530` (the text colour, `--text`, same value in the prototype) at opacity ≈ 0.62 over white: 255 − 0.62 × (255 − 27) = 114 = `0x72`; G 255 − 0.62 × 218 = 120 = `0x78`; B 255 − 0.62 × 207 = 127 = `0x7f`. `#8e9499` is the same colour at ≈ 0.49. A single alpha on all three channels is a fade, not a design token. TC-016 opened the edit dialog and ran axe at once, while `dialog[open]` still animated (`web/src/shared/ui/dialog.css` line 6, `dlg-pop` 0.2 s from opacity 0). So the test read the blend, not the page's colour.
+
+**Fix (test only, no colour, tolerance or rule changed):** `web/e2e/tc011-users.spec.ts`, TC016 waits for the dialog's finite animations to finish before `expectNoAxeViolations`. The `tc016-repeat` job now runs the test ×10 with no retry on `webkit`, `chrome`, `msedge` and `firefox` (Firefox with `E2E_INSECURE_LOCAL=1`, as in D-63). Result: see the update below this line.
+
+**Reduced motion:** `web/src/shared/ui/dialog.css` line 9 has `@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }`, so the dialog does not animate for users who ask for less motion. Checked by reading the CSS; not measured at run time.
 
 ## 6. test-report.py — the three-browser rule
 
