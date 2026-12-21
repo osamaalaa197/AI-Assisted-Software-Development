@@ -20,6 +20,9 @@ type Region = {
   // Prototype only: elements the app does not have, hidden before the prototype is captured so both sides have the same
   // boxes (a mask keeps the box, so the heights would still differ). Used for the sign-in hint line (A).
   hidePrototype?: string[];
+  // Both sides: elements whose size is fixed before the capture, so text that changes width or a list whose rows wrap
+  // differently (a live time, names of seeded assets) cannot move the layout. The mask still hides their content.
+  pin?: { selector: string; width?: number; height?: number }[];
 };
 type Ctx = { lang: Lang; assetId?: number };
 type Screen = {
@@ -53,7 +56,12 @@ async function app(page: Page, path: string, lang: Lang, after?: (page: Page) =>
   if (after) await after(page);
 }
 
-const HEAD: Region = { id: 'head', selector: '.page-head', mask: ['.count', '.updated .num-t'] };
+// The live clock (dashboard) is masked and pinned to a fixed width: its digits change width with the time and the
+// language, which moved the "Last updated" label by 4 px (round-4 measurement, scr02 AR 1366).
+const HEAD: Region = {
+  id: 'head', selector: '.page-head', mask: ['.count', '.updated .num-t'],
+  pin: [{ selector: '.updated .num-t', width: 60 }],
+};
 const THEAD: Region = { id: 'thead', selector: 'main table thead', minWidth: 821 };
 const DIALOG_MASK = ['input', 'select', 'p'];
 
@@ -110,7 +118,9 @@ const SCREENS: Screen[] = [
     id: 'scr08-proximity', needsAsset: true, withNeighbour: true,
     app: (page, { lang, assetId }) => app(page, `/assets/${assetId}/edit`, lang),
     proto: (page, { lang }) => proto(page, '#/edit/13', lang),
-    regions: [{ id: 'panel', selector: '.note.warn', mask: ['ul'] }],
+    // The list is pinned to a fixed height: the app's rows wrap by the length of the seeded names, the prototype's do not.
+    // The prototype-only note under the list (Q79) is not hidden: it stays a visible difference until the BO answers.
+    regions: [{ id: 'panel', selector: '.note.warn', mask: ['ul'], pin: [{ selector: 'ul', height: 80 }] }],
   },
   {
     id: 'scr07-delete-dialog', needsAsset: true,
@@ -173,6 +183,15 @@ for (const screen of SCREENS) {
                 for (const el of els) (el as HTMLElement).style.display = 'none';
               });
             }
+            for (const pin of region.pin ?? []) {
+              await target.locator(pin.selector).evaluateAll((els, { width, height }) => {
+                for (const el of els) {
+                  const style = (el as HTMLElement).style;
+                  if (width) { style.display = 'inline-block'; style.width = `${width}px`; }
+                  if (height) { style.height = `${height}px`; style.overflow = 'hidden'; }
+                }
+              }, { width: pin.width, height: pin.height });
+            }
             const mask = (region.mask ?? []).map((selector) => target.locator(selector));
             if (size.width < 1000) {
               // 390 px (E1): the prototype's forms are wider than the screen (432–506 px), so an element capture would
@@ -227,13 +246,16 @@ for (const screen of SCREENS) {
               const walk = (el: Element, depth: number) => {
                 for (const c of Array.from(el.children)) {
                   const b = c.getBoundingClientRect();
+                  const cs = getComputedStyle(c);
                   items.push({
                     d: depth, t: c.tagName.toLowerCase(), cls: String(c.getAttribute('class') ?? '').slice(0, 30),
                     ph: (c as HTMLInputElement).placeholder ?? '',
                     tx: (c.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
-                    x: Math.round(b.left - r0.left), y: Math.round(b.top - r0.top), w: Math.round(b.width), h: Math.round(b.height),
+                    ff: cs.fontFamily.slice(0, 40), fs: cs.fontSize, fw: cs.fontWeight, mt: cs.marginTop, mb: cs.marginBottom,
+                    x: Math.round(b.left * 100 - r0.left * 100) / 100, y: Math.round((b.top - r0.top) * 100) / 100,
+                    w: Math.round(b.width * 100) / 100, h: Math.round(b.height * 100) / 100,
                   });
-                  if (depth < 3 && items.length < 150) walk(c, depth + 1);
+                  if (depth < 5 && items.length < 260) walk(c, depth + 1);
                 }
               };
               walk(root, 1);
