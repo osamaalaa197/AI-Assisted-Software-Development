@@ -41,6 +41,8 @@ The `t16-part2-restore-evidence` workflow artifact contains a non-secret `restor
 
 ## AI Lead's one-time restored-data check
 
-- [ ] Confirm `restore-evidence.txt` reports matching `before_*` and `after_*` counts for users, categories, assets and photo-bearing assets.
-- [ ] Open `sample-photo.jpg` from the artifact and confirm the restored photo is viewable; compare its recorded source and restored SHA-256 values.
-- [ ] Confirm `admin_login=passed` in the evidence; the restore script signs in to the restored app using the configured administrator without logging credentials.
+- [x] Confirm `restore-evidence.txt` reports matching `before_*` and `after_*` counts for users, categories, assets and photo-bearing assets.
+- [x] Open `sample-photo.jpg` from the artifact and confirm the restored photo is viewable; compare its recorded source and restored SHA-256 values.
+- [x] Confirm `admin_login=passed` in the evidence; the restore script signs in to the restored app using the configured administrator without logging credentials.
+
+Result: **Pass**, reported by the AI Lead on 2026-12-21. See the [TC-069 result](../05-qa/results/v0.1.csv) and [reported evidence note](../05-qa/results/evidence/TC-069-2026-12-21.md).
