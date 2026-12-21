@@ -252,14 +252,15 @@ for (const screen of SCREENS) {
                     ph: (c as HTMLInputElement).placeholder ?? '',
                     tx: (c.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
                     ff: cs.fontFamily.slice(0, 40), fs: cs.fontSize, fw: cs.fontWeight, mt: cs.marginTop, mb: cs.marginBottom,
+                    pc: getComputedStyle(c, '::placeholder').color, ls: cs.letterSpacing, pl: cs.paddingLeft, pr: cs.paddingRight,
                     x: Math.round(b.left * 100 - r0.left * 100) / 100, y: Math.round((b.top - r0.top) * 100) / 100,
                     w: Math.round(b.width * 100) / 100, h: Math.round(b.height * 100) / 100,
                   });
-                  if (depth < 5 && items.length < 260) walk(c, depth + 1);
+                  if (depth < 6 && items.length < 320) walk(c, depth + 1);
                 }
               };
               walk(root, 1);
-              return { w: Math.round(r0.width), h: Math.round(r0.height), items };
+              return { w: Math.round(r0.width), h: Math.round(r0.height), ax: Math.round(r0.left * 100) / 100, ay: Math.round(r0.top * 100) / 100, vh: window.innerHeight, sy: window.scrollY, items };
             });
             console.log('M4 ' + JSON.stringify({ side: fromPrototype ? 'proto' : 'app', screen: screen.id, lang, size: size.name, region: region.id, ...dump }));
           }
