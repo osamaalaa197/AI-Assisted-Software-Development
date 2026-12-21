@@ -543,11 +543,16 @@ jobs:
           exit 1
 
   tc016-repeat:
-    # T-17 (AI Lead, part 2 answer 2): TC016 failed once on WebKit with an axe colour-contrast violation. It is run 10 times
-    # here with no retry; a failure prints the element, the two colours and the ratio. Temporary: removed once decided.
-    name: T-17 TC016 repeated 10 times on WebKit (axe colour contrast)
+    # T-17 (AI Lead, part 2 answer 2; decision 2 of the second round): TC016 failed on WebKit with an axe colour-contrast
+    # violation, a blend during the dialog fade. The fix waits for the fade; this job runs it 10 times with no retry on
+    # every T-17 browser. Temporary: removed once the 10/10 results are recorded.
+    name: T-17 TC016 repeated 10 times on ${{ matrix.browser }} (axe colour contrast)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, chrome, msedge, firefox]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -555,11 +560,11 @@ jobs:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Install web dependencies and the webkit browser
+      - name: Install web dependencies and the ${{ matrix.browser }} browser
         working-directory: web
         run: |
           npm ci
-          npx playwright install --with-deps webkit
+          npx playwright install --with-deps ${{ matrix.browser }}
       - name: Trust a local CA (mkcert) for the NSS store and the system store
         run: |
           sudo apt-get update -q
@@ -587,16 +592,17 @@ jobs:
           done
           docker compose -f compose.yaml -f compose.e2e.yaml logs app
           exit 1
-      - name: TC016 x10 on WebKit, no retry
+      - name: TC016 x10 on ${{ matrix.browser }}, no retry
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
-        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=webkit --retries=0 --repeat-each=10 -g TC016_on_your_own tc011-users.spec.ts
+          E2E_INSECURE_LOCAL: ${{ matrix.browser == 'firefox' && '1' || '0' }}
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=${{ matrix.browser }} --retries=0 --repeat-each=10 -g TC016_on_your_own tc011-users.spec.ts
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tc016-repeat-report
+          name: tc016-repeat-report-${{ matrix.browser }}
           path: |
             web/playwright-report/
             web/test-results/

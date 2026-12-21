@@ -46,6 +46,15 @@ test('TC016_on_your_own_row_deactivate_and_role_are_disabled', async ({ page }) 
   await edit.click();
   const dialog = page.getByRole('dialog', { name: ar('editUser') });
   await expect(dialog.getByRole('combobox', { name: ar('role') })).toBeDisabled();
+  // The dialog fades in over 0.2 s (dialog.css, dlg-pop). Until the fade ends the text colour is a blend with the
+  // background, so axe would read a colour the page does not use. Wait for the finite animations on the dialog only.
+  await dialog.evaluate(async (el) => {
+    await Promise.all(
+      el.getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    );
+  });
   await expectNoAxeViolations(page);
   await dialog.getByRole('button', { name: ar('cancel') }).click();
   await expect(dialog).toBeHidden();
