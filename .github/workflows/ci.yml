@@ -35,7 +35,7 @@ jobs:
         run: dotnet test GeoAssets.sln -c Release --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: TestResults/
@@ -65,7 +65,7 @@ jobs:
         run: npm run build:app
       - name: Upload unit test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-unit-results
           path: web/test-results/
@@ -122,7 +122,7 @@ jobs:
         run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual
       - name: Upload Playwright report (differences above the threshold are listed here)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
@@ -165,7 +165,7 @@ jobs:
           bash scripts/ops/backup geoassets-t16
       - name: Upload verified backup
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: t16-part1-backup
           path: backups/*/
@@ -241,7 +241,7 @@ jobs:
         run: bash scripts/ops/restore "$T16_BACKUP_FOLDER"
       - name: Upload non-secret restore evidence and sample photo
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: t16-part2-restore-evidence
           path: backups/restore-evidence/
@@ -375,7 +375,7 @@ jobs:
           } > t15-performance/query-plans.txt
       - name: Upload T-15 performance evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: t15-performance-evidence
           path: |
