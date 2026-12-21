@@ -1,13 +1,13 @@
 // T-17 part 1 — TC-081 on every screen (task-specs T-17 "Fixed decisions"; AI Lead decision: data masked).
 // The T-03 harness (tc081-visual.spec.ts) compares the shell. This spec compares the layout and chrome of the screens'
-// bodies — SCR-01…SCR-07, SCR-09…SCR-11 — against the G2 prototype (v1.4.4) in AR and EN at 1366 and 390 px, light:
+// bodies — SCR-01…SCR-11 — against the G2 prototype (file version mark read at capture time, see the contact sheet) in AR and EN at 1366 and 390 px, light:
 // headings, toolbars, table heads, panels, forms and dialogs, as element captures. Data-bearing parts (numbers, names,
 // rows, inputs' values, map) are masked on both sides, so the app's database and the prototype's mock data never
 // matter. The threshold is the shared 2 % (playwright.config.ts). Baselines come from the prototype:
 //   BASELINE=prototype npx playwright test --project=visual-screens --update-snapshots=all
-// SCR-08 (proximity panel) is a data-driven state and is not compared here (listed in the T-17 results notes).
+// SCR-08 is the proximity panel of the edit form: the prototype shows it deterministically for its asset 13 (one copy 4 m away).
 import { expect, test, type Page } from '@playwright/test';
-import { createAsset, createCategory, RIYADH } from './fixtures';
+import { createAsset, createCategory, offset, RIYADH } from './fixtures';
 import { LANGS, openPrototype, SIGNED_OUT, text, useLang, WIDTHS, type Lang } from './support';
 
 const fromPrototype = process.env.BASELINE === 'prototype';
@@ -18,6 +18,7 @@ type Screen = {
   id: string;
   signedOut?: boolean;
   needsAsset?: boolean;
+  withNeighbour?: boolean; // SCR-08: a second asset of the same category 4 m away (the prototype's id 13 has id 900 at 4 m)
   app: (page: Page, ctx: Ctx) => Promise<void>;
   proto: (page: Page, ctx: Ctx) => Promise<void>;
   regions: Region[];
@@ -44,7 +45,7 @@ async function app(page: Page, path: string, lang: Lang, after?: (page: Page) =>
   if (after) await after(page);
 }
 
-const HEAD: Region = { id: 'head', selector: '.page-head', mask: ['.count', '.updated'] };
+const HEAD: Region = { id: 'head', selector: '.page-head', mask: ['.count', '.updated .num-t'] };
 const THEAD: Region = { id: 'thead', selector: 'main table thead', minWidth: 821 };
 const DIALOG_MASK = ['input', 'select', 'p'];
 
@@ -96,6 +97,14 @@ const SCREENS: Screen[] = [
     regions: [{ id: 'fields', selector: 'main form section.panel >> nth=0', mask: ['input', 'select', 'textarea'] }],
   },
   {
+    // The prototype's asset 13 has a same-category copy 3.6–4 m away (seeded near-duplicate), so its edit form shows
+    // exactly one neighbour; the app's rows are created by the test (category + asset + neighbour 4 m away).
+    id: 'scr08-proximity', needsAsset: true, withNeighbour: true,
+    app: (page, { lang, assetId }) => app(page, `/assets/${assetId}/edit`, lang),
+    proto: (page, { lang }) => proto(page, '#/edit/13', lang),
+    regions: [{ id: 'panel', selector: '.note.warn', mask: ['ul'] }],
+  },
+  {
     id: 'scr07-delete-dialog', needsAsset: true,
     app: (page, { lang, assetId }) =>
       app(page, `/assets/${assetId}`, lang, (p) => p.getByRole('button', { name: text(lang, 'del') }).first().click()),
@@ -134,9 +143,12 @@ for (const screen of SCREENS) {
           if (screen.needsAsset && !fromPrototype) {
             const category = await createCategory(page);
             ctx.assetId = (await createAsset(page, category.id, `Asset ${screen.id}`, RIYADH)).id;
+            if (screen.withNeighbour) await createAsset(page, category.id, `Neighbour ${screen.id}`, offset(4));
           }
           await (fromPrototype ? screen.proto(page, ctx) : screen.app(page, ctx));
+          // Fonts loaded and two frames drawn: nothing may still be moving when the element is captured.
           await page.evaluate(() => document.fonts.ready);
+          await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
           for (const region of screen.regions) {
             if (region.minWidth && size.width < region.minWidth) continue;
             const target = page.locator(region.selector).first();

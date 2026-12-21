@@ -9,6 +9,12 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.E2E_BASE_URL ?? 'https://localhost:8443';
 const ADMIN_STATE = 'e2e/.auth/admin.json'; // written by e2e/auth.setup.ts (same path as ADMIN_STATE in e2e/support.ts)
 
+// Browsers of the main suite; T-17 adds the branded Chrome and Edge and Firefox in its regression job.
+const BROWSERS = [
+  { name: 'chromium', device: devices['Desktop Chrome'] },
+  { name: 'webkit', device: devices['Desktop Safari'] },
+];
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -30,18 +36,22 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
-      dependencies: ['setup'],
-      testIgnore: [/tc081-visual/, /tc081-screens/, /performance\.spec\.ts$/],
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
-      dependencies: ['setup'],
-      testIgnore: [/tc081-visual/, /tc081-screens/, /performance\.spec\.ts$/],
-    },
+    ...BROWSERS.flatMap((browser) => [
+      {
+        name: browser.name,
+        use: { ...browser.device, viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
+        dependencies: ['setup'],
+        testIgnore: [/tc081-visual/, /tc081-screens/, /t17-cross-screen/, /performance\.spec\.ts$/],
+      },
+      {
+        // T-17: the cross-screen tests create assets and categories with hostile names and archive assets. They run
+        // after the browser's other tests so they cannot change the counts or the layout those tests read.
+        name: `${browser.name}-cross`,
+        use: { ...browser.device, viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
+        dependencies: [browser.name],
+        testMatch: /t17-cross-screen/,
+      },
+    ]),
     {
       name: 't15-performance',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },

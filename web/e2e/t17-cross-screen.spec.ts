@@ -121,7 +121,10 @@ for (const lang of LANGS) {
     expect(await cluster.innerHTML()).not.toContain('<img');
     await noScript();
 
-    await map.locator('.mk').click();
+    // The cluster group animates after the first draw; wait until nothing moves, then click the single marker.
+    await expect(map.locator('.mk')).toHaveCount(1);
+    await expect(map.locator('.leaflet-zoom-anim')).toHaveCount(0);
+    await map.locator('.mk').click({ force: true });
     const popup = page.locator('.leaflet-popup-content');
     await expect(popup.getByText(single)).toBeVisible();
     await expect(popup.getByText(lang === 'en' ? category.nameEn : category.nameAr)).toBeVisible();

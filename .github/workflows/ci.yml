@@ -113,13 +113,13 @@ jobs:
           done
           docker compose -f compose.yaml -f compose.e2e.yaml logs app
           exit 1
-      - name: Playwright (Chromium + WebKit, axe; TC-081 visual in Chromium)
+      - name: Playwright (Chromium + WebKit, axe; TC-081 visual in Chromium; T-17 cross-screen tests last)
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
         # The browsers trust the mkcert CA through NSS / the system store; Playwright's API requests run in Node,
         # which reads only its own bundle, so the same CA is added for them (sign-in setup, TC-005 replay, T-05).
-        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual --project=chromium-cross --project=webkit-cross
       - name: Upload Playwright report (differences above the threshold are listed here)
         if: always()
         uses: actions/upload-artifact@v4
@@ -396,6 +396,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the contact sheet reads the prototype file's last commit
       - uses: actions/setup-node@v4
         with:
           node-version-file: web/.nvmrc
@@ -407,21 +409,41 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
       - name: Capture the prototype baselines (data masked), twice, and compare the two runs
+        id: capture
         working-directory: web
         env:
           BASELINE: prototype
         run: |
           npx playwright test --project=visual-screens --update-snapshots=all
-          cp -r src/test/visual/baseline /tmp/first
+          rm -rf /tmp/first && cp -r src/test/visual/baseline /tmp/first
           npx playwright test --project=visual-screens --update-snapshots=all
-          diff -rq /tmp/first src/test/visual/baseline || { echo "::error::two captures of the prototype differ (not deterministic)"; exit 1; }
-      - name: Upload the new baselines for review
+          if diff -rq /tmp/first src/test/visual/baseline > /tmp/capture-differences.txt; then
+            echo "The two captures are identical." > /tmp/capture-differences.txt
+          else
+            echo "differs=true" >> "$GITHUB_OUTPUT"
+          fi
+          cat /tmp/capture-differences.txt
+      - name: Contact sheet (one page: AR/EN x 1366/390 per screen, prototype version, commit)
+        if: always()
+        working-directory: web
+        run: |
+          mkdir -p /tmp/review
+          node scripts/t17-contact-sheet.mjs src/test/visual/baseline /tmp/review/contact-sheet.html
+          cp /tmp/capture-differences.txt /tmp/review/capture-differences.txt
+          cp -r src/test/visual/baseline /tmp/review/second-capture
+          cp -r /tmp/first /tmp/review/first-capture
+      - name: Upload the baselines and the contact sheet for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: tc081-screen-baselines
-          path: web/src/test/visual/baseline/screens-*.png
+          path: /tmp/review
           if-no-files-found: error
+      - name: Fail when the two captures differ
+        if: steps.capture.outputs.differs == 'true'
+        run: |
+          echo "::error::two captures of the prototype differ (not deterministic); see capture-differences.txt in the artifact"
+          exit 1
 
   boundary-check:
     name: Boundary source check (TC-085, ADR-008 v3.1) — re-run on the committed files, no download
