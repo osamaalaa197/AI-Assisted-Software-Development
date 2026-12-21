@@ -43,7 +43,7 @@ export function AssetMapPage() {
   const lang = i18n.language as Lang;
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  // The map has no pages: whatever page a shared list URL carried is ignored (T-13 Q1).
+  // The map has no pages: whatever page a shared list URL carried is ignored (T-13 Q2).
   const mapFilters: Filters = { ...filters, page: 1 };
   const apply = (next: Filters, replace = false) => setParams(toQuery({ ...next, page: 1 }), { replace });
   const queryText = toQuery(mapFilters).toString();
