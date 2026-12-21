@@ -67,6 +67,15 @@ export async function expectNoAxeViolations(page: Page) {
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
 
+/** Collects every Content-Security-Policy refusal the browser logs on this page (nothing is allowed to be ignored). */
+export function watchCspViolations(page: Page): string[] {
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (/content security policy/i.test(message.text())) violations.push(message.text().slice(0, 300));
+  });
+  return violations;
+}
+
 /** Only the shell is compared in T-03 (Q7): the page body is hidden on both sides. */
 export const HIDE_BODY = 'main { display: none !important; }';
 

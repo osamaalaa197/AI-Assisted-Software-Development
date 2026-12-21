@@ -5,7 +5,7 @@
 // number, name, category, status and a link to the details. The test creates its own category and assets through the
 // API (the database is shared by every test); the assets sit in two far-apart cities so they are single markers.
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations, text, useLang } from './support';
+import { expectNoAxeViolations, text, useLang, watchCspViolations } from './support';
 
 const unique = (prefix: string) => `${prefix} ${Math.random().toString(36).slice(2, 10)}`;
 
@@ -43,12 +43,7 @@ async function seed(page: Page) {
 
 test('TC050_TC051_map_shows_the_filtered_assets_with_status_shapes_legend_and_no_csp_violation', async ({ page }) => {
   await useLang(page, 'en');
-  const violations: string[] = [];
-  page.on('console', (message) => {
-    // Fonts inlined as data: URIs by the build are refused by `font-src 'self'` on every page, map or not (found by this
-    // check, reported separately); this test owns the map's own styles, images and scripts.
-    if (/content security policy/i.test(message.text()) && !/data:font|the font/i.test(message.text())) violations.push(message.text().slice(0, 300));
-  });
+  const violations = watchCspViolations(page);
   const { category } = await seed(page);
 
   await page.goto(`/map?categoryIds=${category.id}`);

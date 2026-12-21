@@ -11,6 +11,10 @@ export default defineConfig({
   build: {
     outDir: '../src/GeoAssets.Api/wwwroot',
     emptyOutDir: true,
+    // The CSP has `font-src 'self'` (ADR-006) and no `data:`. Vite inlines any asset under 4 KB as a data: URL, which
+    // included the eight Cyrillic-ext font files (1.1-1.5 KB) of @fontsource/ibm-plex-sans-arabic, so the browser refused
+    // them. Fonts are always emitted as files; every other asset keeps the default (undefined = default 4096 rule).
+    assetsInlineLimit: (file) => (/\.woff2?$/i.test(file) ? false : undefined),
   },
   server: {
     proxy: {
