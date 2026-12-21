@@ -1,7 +1,7 @@
 // TC-081 (part: the shell screens): every route renders in AR and EN at 1366 and 390 px with a clean axe check,
 // no horizontal overflow at 390 px (RV-AR-31) and shell targets of at least 44 px on mobile (RV-AR-10).
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations, LANGS, text, useLang, WIDTHS } from './support';
+import { expectNoAxeViolations, LANGS, text, useLang, watchCspViolations, WIDTHS } from './support';
 
 test.describe.configure({ timeout: 120_000 }); // 11 routes with an axe run each
 
@@ -11,12 +11,15 @@ for (const lang of LANGS) {
   for (const size of WIDTHS) {
     test(`TC081_shell_routes_render_and_pass_axe_${lang}_${size.name}`, async ({ page }) => {
       await useLang(page, lang);
+      const csp = watchCspViolations(page); // fonts, styles, scripts, images: no screen may be refused by the CSP (ADR-006)
       await page.setViewportSize({ width: size.width, height: size.height });
       for (const route of ROUTES) {
         await page.goto(route);
         await expect(page.locator('main').first(), route).toBeVisible();
         await expect(page).toHaveTitle(new RegExp(` · ${text(lang, 'app')}$`));
+        await page.evaluate(() => document.fonts.ready);
         await expectNoAxeViolations(page);
+        expect(csp, `${route}: CSP violations`).toEqual([]);
         if (size.width === 390) {
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
           expect(overflow, `${route}: horizontal overflow at 390 px`).toBeLessThanOrEqual(0);
