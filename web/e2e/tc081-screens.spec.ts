@@ -195,3 +195,54 @@ for (const screen of SCREENS) {
     }
   }
 }
+
+// TEMPORARY (T-17 round 4 measurement): DOM geometry of every region, both sides. Logs one "M4 " line per test. Removed after it is recorded in evidence §15.
+for (const screen of SCREENS) {
+  for (const lang of LANGS) {
+    for (const size of WIDTHS) {
+      test.describe(`M4 ${screen.id} ${lang} ${size.name}`, () => {
+        if (screen.signedOut) test.use({ storageState: SIGNED_OUT });
+        test(`T17_measure4_${screen.id}_${lang}_${size.name}`, async ({ page }) => {
+          await page.setViewportSize({ width: size.width, height: size.height });
+          const ctx: Ctx = { lang };
+          if (screen.needsAsset && !fromPrototype) {
+            const category = await createCategory(page);
+            ctx.assetId = (await createAsset(page, category.id, `Asset ${screen.id}`, RIYADH)).id;
+            if (screen.withNeighbour) await createAsset(page, category.id, `Neighbour ${screen.id}`, offset(4));
+          }
+          await (fromPrototype ? screen.proto(page, ctx) : screen.app(page, ctx));
+          await page.evaluate(() => document.fonts.ready);
+          await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+          for (const region of screen.regions) {
+            if (region.minWidth && size.width < region.minWidth) continue;
+            const target = page.locator(region.selector).first();
+            if (fromPrototype && region.hidePrototype) {
+              await target.locator(region.hidePrototype.join(', ')).evaluateAll((els) => {
+                for (const el of els) (el as HTMLElement).style.display = 'none';
+              });
+            }
+            const dump = await target.evaluate((root) => {
+              const r0 = root.getBoundingClientRect();
+              const items: unknown[] = [];
+              const walk = (el: Element, depth: number) => {
+                for (const c of Array.from(el.children)) {
+                  const b = c.getBoundingClientRect();
+                  items.push({
+                    d: depth, t: c.tagName.toLowerCase(), cls: String(c.getAttribute('class') ?? '').slice(0, 30),
+                    ph: (c as HTMLInputElement).placeholder ?? '',
+                    tx: (c.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
+                    x: Math.round(b.left - r0.left), y: Math.round(b.top - r0.top), w: Math.round(b.width), h: Math.round(b.height),
+                  });
+                  if (depth < 3 && items.length < 150) walk(c, depth + 1);
+                }
+              };
+              walk(root, 1);
+              return { w: Math.round(r0.width), h: Math.round(r0.height), items };
+            });
+            console.log('M4 ' + JSON.stringify({ side: fromPrototype ? 'proto' : 'app', screen: screen.id, lang, size: size.name, region: region.id, ...dump }));
+          }
+        });
+      });
+    }
+  }
+}
