@@ -235,6 +235,7 @@ for (const [id, lang, width] of MEASURE) {
         totalKids: kids(document.querySelector('.panel.total')),
         byCatH2: Array.from(document.querySelectorAll('.dash .panel:not(.total) h2')).slice(0, 2).map((el) => box(el)),
         h2s: Array.from(document.querySelectorAll('h2')).slice(0, 8).map((el) => box(el)),
+        controls: Array.from(document.querySelectorAll('main input, main select, main textarea, main button')).slice(0, 16).map((el) => ({ ...box(el), type: (el as HTMLInputElement).type ?? '' })),
         fonts, fontFiles,
       };
     });
