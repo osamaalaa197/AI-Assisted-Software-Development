@@ -121,10 +121,9 @@ for (const lang of LANGS) {
     expect(await cluster.innerHTML()).not.toContain('<img');
     await noScript();
 
-    // The cluster group animates after the first draw; wait until nothing moves, then click the single marker.
-    await expect(map.locator('.mk')).toHaveCount(1);
-    await expect(map.locator('.leaflet-zoom-anim')).toHaveCount(0);
-    await map.locator('.mk').click({ force: true });
+    // Selecting the asset's card in the column opens its popup on the map (task-specs T-13); a click on the marker itself
+    // is TC-052. This avoids a click on a marker that is still settling after the clustered first draw.
+    await page.locator('.rcard').filter({ hasText: single }).click();
     const popup = page.locator('.leaflet-popup-content');
     await expect(popup.getByText(single)).toBeVisible();
     await expect(popup.getByText(lang === 'en' ? category.nameEn : category.nameAr)).toBeVisible();

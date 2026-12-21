@@ -426,6 +426,8 @@ jobs:
       - name: Contact sheet (one page, AR and EN at 1366 and 390 px per screen, prototype version, commit)
         if: always()
         working-directory: web
+        env:
+          CAPTURE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p /tmp/review
           node scripts/t17-contact-sheet.mjs src/test/visual/baseline /tmp/review/contact-sheet.html

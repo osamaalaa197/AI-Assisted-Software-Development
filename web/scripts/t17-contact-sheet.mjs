@@ -2,7 +2,7 @@
 // For each screen and region it shows the four variants — AR/EN × 1366/390 px — side by side, labelled with the SCR id,
 // the prototype version read from the prototype file, and the commit the baselines were captured from.
 //   node scripts/t17-contact-sheet.mjs <baseline-dir> <out.html>
-// Environment: GITHUB_SHA (commit), GITHUB_SERVER_URL / GITHUB_REPOSITORY / GITHUB_RUN_ID (run link; optional).
+// Environment: CAPTURE_SHA or GITHUB_SHA (commit), GITHUB_SERVER_URL / GITHUB_REPOSITORY / GITHUB_RUN_ID (run link; optional).
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -25,7 +25,7 @@ let lastCommit = '';
 try {
   lastCommit = execFileSync('git', ['log', '-1', '--format=%h %ad', '--date=short', '--', 'docs/02-product-design/prototype/index.html'], { cwd: repo }).toString().trim();
 } catch { /* not a git checkout */ }
-const sha = process.env.GITHUB_SHA ?? 'local';
+const sha = process.env.CAPTURE_SHA ?? process.env.GITHUB_SHA ?? 'local';
 const run = process.env.GITHUB_RUN_ID && process.env.GITHUB_REPOSITORY
   ? `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : '';
 
