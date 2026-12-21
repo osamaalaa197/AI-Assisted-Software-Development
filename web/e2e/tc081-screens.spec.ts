@@ -195,3 +195,66 @@ for (const screen of SCREENS) {
     }
   }
 }
+
+// TEMPORARY (T-17 round 3 measurement, removed after the numbers are recorded): controls below 44 px at each size,
+// the dashboard heading and total-panel geometry (B), the proximity panel (F). Logs only, never asserts.
+const MEASURE3: [string, Lang, number][] = [
+  ['scr01-signin', 'ar', 390], ['scr02-dashboard', 'ar', 390], ['scr02-dashboard', 'ar', 1366], ['scr02-dashboard', 'en', 1366],
+  ['scr03-map', 'ar', 390], ['scr04-list', 'ar', 390], ['scr04-list', 'en', 390],
+  ['scr06-form-new', 'en', 390], ['scr06-form-edit', 'ar', 390], ['scr07-delete-dialog', 'ar', 390],
+  ['scr09-categories', 'ar', 390], ['scr10-users', 'ar', 390], ['scr11-user-dialog', 'ar', 390],
+  ['scr08-proximity', 'ar', 390], ['scr08-proximity', 'en', 390], ['scr08-proximity', 'ar', 1366], ['scr08-proximity', 'en', 1366],
+];
+for (const [id, lang, width] of MEASURE3) {
+  test(`T17_measure3_${id}_${lang}_${width}`, async ({ page }) => {
+    const size = WIDTHS.find((w) => w.width === width)!;
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const screen = SCREENS.find((s) => s.id === id)!;
+    const ctx: Ctx = { lang };
+    if (screen.needsAsset && !fromPrototype) {
+      const category = await createCategory(page);
+      ctx.assetId = (await createAsset(page, category.id, `Measure3 ${id}`, RIYADH)).id;
+      if (screen.withNeighbour) await createAsset(page, category.id, `Neighbour3 ${id}`, offset(4));
+    }
+    await (fromPrototype ? screen.proto(page, ctx) : screen.app(page, ctx));
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const data = await page.evaluate(() => {
+      const r = (el: Element) => { const b = el.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; };
+      const cs = (el: Element) => getComputedStyle(el);
+      const cls = (el: Element) => String(el.getAttribute('class') ?? '').slice(0, 40);
+      const txt = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      // 1. every visible control with a height below 44 px, in header, nav and main
+      const controls = Array.from(document.querySelectorAll('header *, nav *, main *'))
+        .filter((el) => ['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY'].includes(el.tagName) || el.getAttribute('role') === 'button')
+        .filter((el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && cs(el).display !== 'none' && cs(el).visibility !== 'hidden'; })
+        .map((el) => ({ tag: el.tagName.toLowerCase(), type: (el as HTMLInputElement).type ?? '', cls: cls(el), txt: txt(el), ...r(el), mh: cs(el).minHeight, pad: cs(el).paddingTop + '/' + cs(el).paddingBottom }))
+        .filter((c) => c.h < 44);
+      const out: Record<string, unknown> = { viewport: innerWidth, controlsBelow44: controls, controlsCount: document.querySelectorAll('main button').length };
+      // 2. dashboard: heading, total panel, status rows, updated label (B)
+      const total = document.querySelector('.panel.total');
+      if (total) {
+        const tb = total.getBoundingClientRect();
+        out.total = { ...r(total), children: Array.from(total.children).map((c) => ({ tag: c.tagName.toLowerCase(), cls: cls(c), top: Math.round(c.getBoundingClientRect().top - tb.top), ...r(c), mt: cs(c).marginTop, mb: cs(c).marginBottom, fs: cs(c).fontSize, lh: cs(c).lineHeight })) };
+        const rows = document.querySelector('.st-rows');
+        if (rows) { const rb = rows.getBoundingClientRect(); out.statusRows = { ...r(rows), mt: cs(rows).marginTop, kids: Array.from(rows.children).map((c) => ({ top: Math.round(c.getBoundingClientRect().top - rb.top), ...r(c), mt: cs(c).marginTop, mb: cs(c).marginBottom, pad: cs(c).paddingTop + '/' + cs(c).paddingBottom, mh: cs(c).minHeight })) }; }
+      }
+      out.h2s = Array.from(document.querySelectorAll('.dash h2, main h2')).slice(0, 4).map((el) => ({ txt: txt(el), cls: cls(el), ...r(el), fs: cs(el).fontSize, fw: cs(el).fontWeight, lh: cs(el).lineHeight, mt: cs(el).marginTop, mb: cs(el).marginBottom }));
+      const upd = document.querySelector('.updated');
+      if (upd) {
+        const t = upd.querySelector('.num-t');
+        const tn = upd.firstChild as Text | null;
+        const range = document.createRange(); if (tn) range.selectNodeContents(tn);
+        out.updated = { text: txt(upd), timeText: t ? (t.textContent ?? '') : null, timeBox: t ? r(t) : null, labelBox: tn ? (() => { const b = range.getBoundingClientRect(); return { x: Math.round(b.x), w: Math.round(b.width), h: Math.round(b.height) }; })() : null, box: r(upd) };
+      }
+      // 3. proximity panel (F)
+      const note = document.querySelector('main .note.warn, main .note.ok');
+      if (note) {
+        const nb = note.getBoundingClientRect();
+        out.proximity = { cls: cls(note), ...r(note), kids: Array.from(note.querySelectorAll(':scope > div > *, :scope > *')).map((c) => ({ tag: c.tagName.toLowerCase(), cls: cls(c), top: Math.round(c.getBoundingClientRect().top - nb.top), ...r(c), fs: cs(c).fontSize, lh: cs(c).lineHeight, txt: txt(c) })) , text: (note.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 240) };
+      }
+      return out;
+    });
+    console.log('T17MEASURE3 ' + JSON.stringify({ side: fromPrototype ? 'prototype' : 'app', id, lang, width, data }));
+  });
+}
