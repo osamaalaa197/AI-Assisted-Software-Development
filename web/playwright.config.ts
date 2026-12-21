@@ -34,13 +34,13 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
       dependencies: ['setup'],
-      testIgnore: [/tc081-visual/, /performance\.spec\.ts$/],
+      testIgnore: [/tc081-visual/, /tc081-screens/, /performance\.spec\.ts$/],
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
       dependencies: ['setup'],
-      testIgnore: [/tc081-visual/, /performance\.spec\.ts$/],
+      testIgnore: [/tc081-visual/, /tc081-screens/, /performance\.spec\.ts$/],
     },
     {
       name: 't15-performance',
@@ -49,5 +49,17 @@ export default defineConfig({
       testMatch: /performance\.spec\.ts$/,
     },
     { name: 'visual', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } }, testMatch: /tc081-visual/ },
+    {
+      // T-17 TC-081 on every screen: app against the prototype baselines, data masked. Baseline capture
+      // (BASELINE=prototype) reads only the prototype, so it needs neither the stack nor the admin session.
+      name: 'visual-screens',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1366, height: 768 },
+        storageState: process.env.BASELINE === 'prototype' ? undefined : ADMIN_STATE,
+      },
+      dependencies: process.env.BASELINE === 'prototype' ? [] : ['setup'],
+      testMatch: /tc081-screens/,
+    },
   ],
 });

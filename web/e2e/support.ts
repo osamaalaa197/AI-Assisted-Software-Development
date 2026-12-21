@@ -91,7 +91,7 @@ const fontCss = () =>
  * Opens a prototype screen with no third-party request (ADR-006): the page, Leaflet and the font come from the
  * repository and node_modules, tiles are one blank PNG, anything else is refused. Proposals off, light, Admin.
  */
-export async function openPrototype(page: Page, hash: string, lang: Lang) {
+export async function openPrototype(page: Page, hash: string, lang: Lang, hideBody = true) {
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.split('/').pop() ?? '';
@@ -117,7 +117,7 @@ export async function openPrototype(page: Page, hash: string, lang: Lang) {
     localStorage.setItem('ga_theme', 'light');
   }, lang);
   await page.goto(`https://prototype.test/index.html${hash}`);
-  await page.addStyleTag({ content: `.proto-bar { display: none !important; } ${HIDE_BODY}` });
+  await page.addStyleTag({ content: `.proto-bar { display: none !important; } ${hideBody ? HIDE_BODY : ''}` });
   await page.evaluate(() => document.fonts.ready);
 }
 

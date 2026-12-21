@@ -1,0 +1,150 @@
+// T-17 part 1 — TC-081 on every screen (task-specs T-17 "Fixed decisions"; AI Lead decision: data masked).
+// The T-03 harness (tc081-visual.spec.ts) compares the shell. This spec compares the layout and chrome of the screens'
+// bodies — SCR-01…SCR-07, SCR-09…SCR-11 — against the G2 prototype (v1.4.4) in AR and EN at 1366 and 390 px, light:
+// headings, toolbars, table heads, panels, forms and dialogs, as element captures. Data-bearing parts (numbers, names,
+// rows, inputs' values, map) are masked on both sides, so the app's database and the prototype's mock data never
+// matter. The threshold is the shared 2 % (playwright.config.ts). Baselines come from the prototype:
+//   BASELINE=prototype npx playwright test --project=visual-screens --update-snapshots=all
+// SCR-08 (proximity panel) is a data-driven state and is not compared here (listed in the T-17 results notes).
+import { expect, test, type Page } from '@playwright/test';
+import { createAsset, createCategory, RIYADH } from './fixtures';
+import { LANGS, openPrototype, SIGNED_OUT, text, useLang, WIDTHS, type Lang } from './support';
+
+const fromPrototype = process.env.BASELINE === 'prototype';
+
+type Region = { id: string; selector: string; mask?: string[]; minWidth?: number };
+type Ctx = { lang: Lang; assetId?: number };
+type Screen = {
+  id: string;
+  signedOut?: boolean;
+  needsAsset?: boolean;
+  app: (page: Page, ctx: Ctx) => Promise<void>;
+  proto: (page: Page, ctx: Ctx) => Promise<void>;
+  regions: Region[];
+};
+
+/** The prototype: loads the dashboard, reads an asset id from its mock data when the screen needs one, then goes to the screen. */
+async function proto(page: Page, hash: string, lang: Lang, after?: (page: Page) => Promise<void>) {
+  await openPrototype(page, hash, lang, false);
+  await page.locator('main h1, .login-wrap h1').first().waitFor();
+  if (after) await after(page);
+}
+async function protoWithAsset(page: Page, hash: (id: number) => string, lang: Lang, after?: (page: Page) => Promise<void>) {
+  await openPrototype(page, '#/dashboard', lang, false);
+  const id = (await page.evaluate('assets[0].id')) as number;
+  await page.evaluate((h) => { location.hash = h; }, hash(id));
+  await page.locator('main h1').first().waitFor();
+  if (after) await after(page);
+}
+async function app(page: Page, path: string, lang: Lang, after?: (page: Page) => Promise<void>) {
+  await useLang(page, lang);
+  await page.goto(path);
+  await page.locator('main h1, .login-wrap h1').first().waitFor();
+  await page.waitForLoadState('networkidle');
+  if (after) await after(page);
+}
+
+const HEAD: Region = { id: 'head', selector: '.page-head', mask: ['.count', '.updated'] };
+const THEAD: Region = { id: 'thead', selector: 'main table thead', minWidth: 821 };
+const DIALOG_MASK = ['input', 'select', 'p'];
+
+const SCREENS: Screen[] = [
+  {
+    id: 'scr01-signin', signedOut: true,
+    app: (page, { lang }) => app(page, '/login', lang),
+    proto: (page, { lang }) => proto(page, '#/login', lang),
+    regions: [{ id: 'form', selector: '.login-wrap', mask: ['input'] }],
+  },
+  {
+    id: 'scr02-dashboard',
+    app: (page, { lang }) => app(page, '/', lang),
+    proto: (page, { lang }) => proto(page, '#/dashboard', lang),
+    regions: [
+      HEAD,
+      { id: 'total', selector: '.panel.total', mask: ['.v', '.stack', '.st-row b'] },
+      { id: 'bycat', selector: '.dash .panel:not(.total) h2' },
+    ],
+  },
+  {
+    id: 'scr03-map',
+    app: (page, { lang }) => app(page, '/map', lang),
+    proto: (page, { lang }) => proto(page, '#/assets', lang),
+    regions: [HEAD, { id: 'toolbar', selector: '.toolbar' }],
+  },
+  {
+    id: 'scr04-list',
+    app: (page, { lang }) => app(page, '/assets', lang),
+    proto: (page, { lang }) => proto(page, '#/assets', lang, (p) => p.locator('button[data-v="list"]').click()),
+    regions: [HEAD, { id: 'toolbar', selector: '.toolbar' }, THEAD],
+  },
+  {
+    id: 'scr05-details', needsAsset: true,
+    app: (page, { lang, assetId }) => app(page, `/assets/${assetId}`, lang),
+    proto: (page, { lang }) => protoWithAsset(page, (id) => `#/asset/${id}`, lang),
+    regions: [{ id: 'fields', selector: 'main section.panel >> nth=0', mask: ['dd'] }],
+  },
+  {
+    id: 'scr06-form-new',
+    app: (page, { lang }) => app(page, '/assets/new', lang),
+    proto: (page, { lang }) => proto(page, '#/new', lang),
+    regions: [HEAD, { id: 'fields', selector: 'main form section.panel >> nth=0', mask: ['input', 'select', 'textarea'] }],
+  },
+  {
+    id: 'scr06-form-edit', needsAsset: true,
+    app: (page, { lang, assetId }) => app(page, `/assets/${assetId}/edit`, lang),
+    proto: (page, { lang }) => protoWithAsset(page, (id) => `#/edit/${id}`, lang),
+    regions: [{ id: 'fields', selector: 'main form section.panel >> nth=0', mask: ['input', 'select', 'textarea'] }],
+  },
+  {
+    id: 'scr07-delete-dialog', needsAsset: true,
+    app: (page, { lang, assetId }) =>
+      app(page, `/assets/${assetId}`, lang, (p) => p.getByRole('button', { name: text(lang, 'del') }).first().click()),
+    proto: (page, { lang }) => protoWithAsset(page, (id) => `#/asset/${id}`, lang, (p) => p.locator('#delBtn').click()),
+    regions: [{ id: 'dialog', selector: 'dialog[open]', mask: DIALOG_MASK }],
+  },
+  {
+    id: 'scr09-categories',
+    app: (page, { lang }) => app(page, '/categories', lang),
+    proto: (page, { lang }) => proto(page, '#/categories', lang),
+    regions: [HEAD, THEAD],
+  },
+  {
+    id: 'scr10-users',
+    app: (page, { lang }) => app(page, '/users', lang),
+    proto: (page, { lang }) => proto(page, '#/users', lang),
+    regions: [HEAD, THEAD],
+  },
+  {
+    id: 'scr11-user-dialog',
+    app: (page, { lang }) =>
+      app(page, '/users', lang, (p) => p.getByRole('button', { name: text(lang, 'addUser') }).click()),
+    proto: (page, { lang }) => proto(page, '#/users', lang, (p) => p.locator('#addU').click()),
+    regions: [{ id: 'dialog', selector: 'dialog[open]', mask: DIALOG_MASK }],
+  },
+];
+
+for (const screen of SCREENS) {
+  for (const lang of LANGS) {
+    for (const size of WIDTHS) {
+      test.describe(`${screen.id} ${lang} ${size.name}`, () => {
+        if (screen.signedOut) test.use({ storageState: SIGNED_OUT });
+        test(`TC081_screen_${screen.id}_${lang}_${size.name}_matches_the_prototype`, async ({ page }) => {
+          await page.setViewportSize({ width: size.width, height: size.height });
+          const ctx: Ctx = { lang };
+          if (screen.needsAsset && !fromPrototype) {
+            const category = await createCategory(page);
+            ctx.assetId = (await createAsset(page, category.id, `Asset ${screen.id}`, RIYADH)).id;
+          }
+          await (fromPrototype ? screen.proto(page, ctx) : screen.app(page, ctx));
+          await page.evaluate(() => document.fonts.ready);
+          for (const region of screen.regions) {
+            if (region.minWidth && size.width < region.minWidth) continue;
+            const target = page.locator(region.selector).first();
+            const mask = (region.mask ?? []).map((selector) => target.locator(selector));
+            await expect(target).toHaveScreenshot(`screens-${screen.id}-${region.id}-${lang}-${size.name}.png`, { mask });
+          }
+        });
+      });
+    }
+  }
+}

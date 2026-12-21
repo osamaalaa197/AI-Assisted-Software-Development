@@ -390,6 +390,39 @@ jobs:
         if: always()
         run: docker compose -p geoassets-t15 -f compose.yaml -f compose.e2e.yaml down -v --remove-orphans
 
+  t17-baseline-capture:
+    name: T-17 TC-081 screen baselines from the G2 prototype (artifact for review; no stack)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies and Chromium
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Capture the prototype baselines (data masked), twice, and compare the two runs
+        working-directory: web
+        env:
+          BASELINE: prototype
+        run: |
+          npx playwright test --project=visual-screens --update-snapshots=all
+          cp -r src/test/visual/baseline /tmp/first
+          npx playwright test --project=visual-screens --update-snapshots=all
+          diff -rq /tmp/first src/test/visual/baseline || { echo "::error::two captures of the prototype differ (not deterministic)"; exit 1; }
+      - name: Upload the new baselines for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tc081-screen-baselines
+          path: web/src/test/visual/baseline/screens-*.png
+          if-no-files-found: error
+
   boundary-check:
     name: Boundary source check (TC-085, ADR-008 v3.1) — re-run on the committed files, no download
     runs-on: ubuntu-latest
