@@ -103,6 +103,13 @@ with open(path,'w',newline='',encoding='utf-8') as fh:
     w=csv.DictWriter(fh,fieldnames=['tc','result','date','commit','by','evidence','notes']); w.writeheader()
     for k in sorted(rows): w.writerow(rows[k])
 feats=sorted({f for v in tcs.values() for f in v['feats']})
+# Emoji marks only when the console can print them (Windows cp1252 consoles cannot); otherwise plain text.
+def _can_print(s):
+    try:
+        s.encode(sys.stdout.encoding or 'ascii'); return True
+    except (UnicodeEncodeError, LookupError):
+        return False
+YES,NO=('\u2705','\u274c') if _can_print('\u2705\u274c') else ('Yes','No')
 print(f'# Test report — {a.release}\n\n| Feature | Required TCs | Executed | Passed | Execution | Pass rate | Ready? |\n|---|---|---|---|---|---|---|')
 notready=[]
 for f in feats:
@@ -113,7 +120,7 @@ for f in feats:
     ready=len(ps)==len(req)
     if not ready: notready.append((f,[k for k in req if k not in ps]))
     pct=lambda x,y:f'{100*x/y:.0f} %' if y else '—'
-    print(f'| {f} | {len(req)} | {len(ex)} | {len(ps)} | {pct(len(ex),len(req))} | {pct(len(ps),len(ex))} | {"✅" if ready else "❌"} |')
+    print(f'| {f} | {len(req)} | {len(ex)} | {len(ps)} | {pct(len(ex),len(req))} | {pct(len(ps),len(ex))} | {YES if ready else NO} |')
 req_all=[k for k,v in tcs.items() if not v['opt']]
 print(f'\nRequired TCs: {len(req_all)} · executed on {a.commit} {sum(rows.get(k,{}).get("commit")==a.commit and rows.get(k,{}).get("result") in ("Pass","Fail","Blocked") for k in req_all)} · passed {sum(rows.get(k,{}).get("commit")==a.commit and rows.get(k,{}).get("result")=="Pass" for k in req_all)} · results file: {path}')
 print('Checked by hand, not by this script: no open Critical/Major bug (GitHub issues labelled bug) and the visual comparison TC-081 accepted.')
