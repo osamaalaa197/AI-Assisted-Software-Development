@@ -57,6 +57,10 @@ public sealed class AuthHost : IDisposable
     public static async Task<AuthHost> StartFreshAsync(PostGisFixture db) =>
         new(await db.CreateEmptyDatabaseAsync(), "Development", null, null);
 
+    /// <summary>The API on a given database (already migrated/seeded or not); start-up runs migrations and seed.</summary>
+    public static AuthHost StartAt(string connectionString) =>
+        new(connectionString, "Development", null, null);
+
     public IServiceProvider Services => _factory.Services;
 
     /// <summary>A browser-like client: HTTPS, its own cookie jar, the app's Origin, optionally its own client IP.</summary>

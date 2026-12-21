@@ -11,22 +11,16 @@ import type { Lang } from '../../../shared/lib/i18n';
 import '../../../shared/ui/button.css';
 import { EmptyState } from '../../../shared/ui/EmptyState';
 import { ErrorState } from '../../../shared/ui/ErrorState';
-import { Icon } from '../../../shared/ui/Icon';
 import { Page } from '../../../shared/ui/Page';
 import '../../../shared/ui/table.css';
 import { Toast, toastOf } from '../../../shared/ui/Toast';
 import { ASSETS_KEY, CATEGORY_LIST_KEY, fetchAssets, fetchCategoryList, type AssetListItem, type CategoryRef } from '../api/assets';
-import { CategoryFilter } from '../components/CategoryFilter';
-import { DateRangeFields } from '../components/DateRangeFields';
-import { FilterSheet } from '../components/FilterSheet';
+import { FilterBar } from '../components/FilterBar';
 import { ListIcon } from '../components/ListIcons';
-import { StatusChips } from '../components/StatusChips';
+import { ViewToggle } from '../components/ViewToggle';
 import { resultToastOf } from '../details/toastState';
-import { filterCount, hasFilters, NO_FILTERS, PAGE_SIZE, readFilters, STATUS_LABEL, toQuery, type Filters } from '../lib/filters';
-import { isoToTyped } from '../lib/dates';
+import { NO_FILTERS, PAGE_SIZE, readFilters, STATUS_LABEL, toQuery, type Filters } from '../lib/filters';
 import './asset-list.css';
-
-const SEARCH_DELAY_MS = 300;
 
 export function AssetListPage() {
   const { t, i18n } = useTranslation();
@@ -44,7 +38,6 @@ export function AssetListPage() {
   const toast = closedFor === location.key ? null : handed;
   const filters = readFilters(params);
   const apply = (next: Filters, replace = false) => setParams(toQuery(next), { replace });
-  const change = (patch: Partial<Filters>) => apply({ ...filters, ...patch, page: 1 });
 
   const categories = useQuery({ queryKey: CATEGORY_LIST_KEY, queryFn: fetchCategoryList });
   const list = useQuery({
@@ -52,33 +45,6 @@ export function AssetListPage() {
     queryFn: () => fetchAssets(filters),
     placeholderData: keepPreviousData,
   });
-
-  // Search box: typing waits 300 ms (prototype) and replaces the history entry, so Back does not step through letters.
-  const [qText, setQText] = useState(filters.q);
-  const committedQ = useRef(filters.q);
-  // The wait can end after another filter changed the URL: the timer reads the newest filters, never its own render's.
-  const latest = useRef(filters);
-  useEffect(() => {
-    latest.current = filters;
-  });
-  useEffect(() => {
-    if (filters.q !== committedQ.current) {
-      committedQ.current = filters.q;
-      setQText(filters.q);
-    }
-  }, [filters.q]);
-  useEffect(() => {
-    if (qText === committedQ.current) return;
-    const timer = setTimeout(() => {
-      committedQ.current = qText;
-      apply({ ...latest.current, q: qText, page: 1 }, true);
-    }, SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the pending text is the only trigger
-  }, [qText]);
-
-  const [rangeOpen, setRangeOpen] = useState(filters.from !== '' || filters.to !== '');
-  const [sheetOpener, setSheetOpener] = useState<HTMLElement | null>(null);
 
   const total = list.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -108,59 +74,18 @@ export function AssetListPage() {
     const category = categoryById.get(id);
     return category ? categoryName(category, lang) : '';
   };
-
-  const chips: { key: string; label: string; remove: () => void }[] = [
-    ...filters.cats.map((id) => ({ key: `c${id}`, label: `${t('cat')}: ${nameOf(id)}`, remove: () => change({ cats: filters.cats.filter((c) => c !== id) }) })),
-    ...filters.sts.map((s) => ({ key: s, label: t(STATUS_LABEL[s]), remove: () => change({ sts: filters.sts.filter((x) => x !== s) }) })),
-    ...(filters.from ? [{ key: 'from', label: `${t('from')} ${isoToTyped(filters.from, lang)}`, remove: () => change({ from: '' }) }] : []),
-    ...(filters.to ? [{ key: 'to', label: `${t('to')} ${isoToTyped(filters.to, lang)}`, remove: () => change({ to: '' }) }] : []),
-  ];
   const badge = (status: string) => {
     const key = STATUS_LABEL[status as keyof typeof STATUS_LABEL];
     return <span className={`badge ${key}`}><span className={`shape ${key}`} aria-hidden="true" />{t(key)}</span>;
   };
-  const count = filterCount(filters);
   const clear = () => apply(NO_FILTERS);
   const open = (id: number) => void navigate(`/assets/${id}`);
   const items: AssetListItem[] = list.data?.items ?? [];
 
   return (
-    <Page title={t('assets')} actions={list.data ? <span className="count" aria-live="polite">{t('results', { count: total })}</span> : null}>
+    <Page title={t('assets')} actions={<>{list.data ? <span className="count" aria-live="polite">{t('results', { count: total })}</span> : null}<ViewToggle view="list" filters={filters} /></>}>
       <Toast message={toast} onDone={() => setClosedFor(location.key)} />
-      <div className="toolbar">
-        <div className="search">
-          <Icon name="search" />
-          <input type="search" value={qText} placeholder={t('search')} aria-label={t('search')} maxLength={100} onChange={(e) => setQText(e.target.value)} />
-        </div>
-        <span className="desk">
-          <CategoryFilter categories={categories.data ?? []} value={filters.cats} onChange={(cats) => change({ cats })} />
-          <StatusChips value={filters.sts} onChange={(sts) => change({ sts })} />
-          <button type="button" className="btn sm" aria-expanded={rangeOpen} onClick={() => setRangeOpen(!rangeOpen)}>
-            <ListIcon name="cal" />
-            {t('regRange')}
-            {filters.from || filters.to ? <span className="badge-n" aria-hidden="true">•</span> : null}
-          </button>
-        </span>
-        <button type="button" className="btn filter-btn" onClick={(e) => setSheetOpener(e.currentTarget)}>
-          <ListIcon name="filter" />
-          {t('filters')}
-          {count ? <span className="badge-n">{formatNumber(count, lang)}</span> : null}
-        </button>
-        {hasFilters(filters) ? <button type="button" className="btn link" onClick={clear}>{t('clear')}</button> : null}
-        {rangeOpen ? (
-          <div className="more desk open"><DateRangeFields from={filters.from} to={filters.to} onChange={(range) => change(range)} /></div>
-        ) : null}
-      </div>
-      {chips.length ? (
-        <div className="active-f">
-          {chips.map((chip) => (
-            <button key={chip.key} type="button" className="fchip" aria-label={`${t('remove')}: ${chip.label}`} onClick={chip.remove}>
-              {chip.label}
-              <Icon name="x" />
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <FilterBar filters={filters} categories={categories.data ?? []} apply={apply} />
 
       {list.isError && !list.data ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.isPending ? (
@@ -217,10 +142,6 @@ export function AssetListPage() {
             </button>
           </nav>
         </>
-      ) : null}
-      {sheetOpener ? (
-        <FilterSheet filters={filters} categories={categories.data ?? []} opener={sheetOpener}
-          onApply={(draft) => { setSheetOpener(null); apply({ ...draft, q: filters.q, page: 1 }); }} />
       ) : null}
     </Page>
   );

@@ -2,7 +2,7 @@
 // The only place the assets screens call the HTTP client.
 import { apiFetch } from '../../../shared/api/client';
 import type { components } from '../../../shared/api/schema';
-import { toQuery, type Filters } from '../lib/filters';
+import { PAGE_SIZE, toQuery, type Filters } from '../lib/filters';
 
 // ---- Form (T-09) ----
 type AssetDto = components['schemas']['AssetResponse'];
@@ -82,3 +82,26 @@ export const archiveAsset = (id: number, version: number) =>
  */
 export const SESSION_ROLE_KEY = ['auth', 'me'] as const;
 export const fetchSessionRole = () => apiFetch<{ role: 'ADMIN' | 'VIEWER' }>('/api/auth/me');
+
+// ---- Map (T-13) ----
+/** One active asset on the map: api-contract `GET /assets/points` rows `[id, lat, lng, status, categoryId]`. */
+export type MapPoint = { id: number; lat: number; lng: number; status: Status; categoryId: number };
+export const POINTS_KEY = ['assets', 'points'] as const;
+/** The map asks with the list's filters and no page (api-contract v1.3: same filters, no paging). */
+export const fetchPoints = async (filters: Filters): Promise<MapPoint[]> => {
+  const query = toQuery({ ...filters, page: 1 }).toString();
+  const rows = await apiFetch<unknown[][]>(query ? `/api/assets/points?${query}` : '/api/assets/points');
+  return rows.map(([id, lat, lng, status, categoryId]) => ({
+    id: Number(id), lat: Number(lat), lng: Number(lng), status: status as Status, categoryId: Number(categoryId),
+  }));
+};
+
+/** The map's results column holds at most this many rows: pages 1–5 of the list (task-specs T-13 Q14). */
+export const COLUMN_LIMIT = 100;
+export const COLUMN_KEY = ['assets', 'column'] as const;
+export async function fetchColumn(filters: Filters): Promise<AssetPage> {
+  const first = await fetchAssets({ ...filters, page: 1 });
+  const pages = Math.min(Math.ceil(COLUMN_LIMIT / PAGE_SIZE), Math.ceil(first.total / PAGE_SIZE));
+  const rest = await Promise.all(Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => fetchAssets({ ...filters, page: i + 2 })));
+  return { items: [first, ...rest].flatMap((page) => page.items).slice(0, COLUMN_LIMIT), total: first.total, page: 1 };
+}
