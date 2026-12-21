@@ -193,7 +193,7 @@ describe('TC-052 popup and TC-065 text', () => {
       const el = r.container.querySelector<HTMLElement>('.leaflet-popup-content [role=alert]');
       expect(el).not.toBeNull();
       return el!;
-    });
+    }, { timeout: 4000 }); // a 5xx is retried once after a second before the error shows
     fail = false;
     await user.click(within(popup).getByRole('button', { name: en.errors.retry }));
     expect(await screen.findByRole('link', { name: en.details })).toBeInTheDocument();
