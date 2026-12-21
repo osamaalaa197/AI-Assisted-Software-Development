@@ -6,12 +6,14 @@ using GeoAssets.Api.Features.Categories;
 using GeoAssets.Api.Features.Config;
 using GeoAssets.Api.Features.Dashboard;
 using GeoAssets.Api.Features.Health;
+using GeoAssets.Api.Features.Map;
 using GeoAssets.Api.Features.Proximity;
 using GeoAssets.Api.Features.Search;
 using GeoAssets.Api.Features.Users;
 using GeoAssets.Api.Infrastructure;
 using GeoAssets.Api.Shared;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,11 +24,22 @@ builder.AddGeoAssetsAuth();
 builder.AddGeoAssetsRequestProtection();
 builder.Services.AddSingleton<IPhotoStore, FilePhotoStore>();
 builder.Services.AddScoped<IAssetSearch, PgTrigramAssetSearch>();
+builder.Services.AddScoped<IAssetPoints, PgAssetPoints>();
+// gzip/Brotli response compression for JSON answers, also over HTTPS (task-specs T-13 Q3).
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes = ["application/json", "application/problem+json"];
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+});
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = PhotoRules.MaxRequestBytes);
 // OpenAPI document of the contract (task-specs T-03 Q2, D-48): served only in Development (api-contract).
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.UseResponseCompression();
 
 // The build writes the OpenAPI document by running this entry point without settings or a database
 // (GetDocument.Insider, task-specs T-03 Q2): it only needs the endpoints, so start-up work is skipped there.
@@ -60,6 +73,7 @@ app.MapDashboardEndpoints();
 app.MapAssetEndpoints();
 app.MapProximityEndpoints();
 app.MapSearchEndpoints();
+app.MapMapEndpoints();
 app.MapUsersEndpoints();
 
 if (app.Environment.IsDevelopment())
