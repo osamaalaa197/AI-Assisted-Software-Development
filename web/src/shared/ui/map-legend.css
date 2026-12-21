@@ -1,0 +1,19 @@
+/* Ported from the G2 prototype (v1.4.4): .legend, .shape (design-system catalogue, DD-03). Tokens only. */
+.legend {
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 12px;
+  max-width: 250px;
+  max-height: calc(100% - 30px);
+  overflow: auto;
+  border-radius: var(--r);
+  box-shadow: var(--sh-2);
+  font-family: var(--font);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.legend div { display: flex; align-items: center; gap: 8px; }
+.legend .shape { display: inline-block; width: 10px; height: 10px; flex: none; }
+.legend .shape.GOOD { border-radius: 50%; background: var(--good); }
+.legend .shape.MAINT { width: 0; height: 0; border-inline: 6px solid transparent; border-bottom: 10px solid var(--maint); }
+.legend .shape.OUT { background: var(--out); border-radius: 1px; }
