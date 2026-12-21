@@ -64,7 +64,12 @@ export async function useLang(page: Page, lang: Lang) {
 /** WCAG 2.1 AA automated check (axe), clean = no violation. */
 export async function expectNoAxeViolations(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+  // A colour-contrast violation names the two colours and the ratio, so a one-off failure can be judged from the report.
+  const detail = (n: (typeof result.violations)[number]['nodes'][number]) => {
+    const d = n.any[0]?.data as { fgColor?: string; bgColor?: string; contrastRatio?: number; expectedContrastRatio?: string } | undefined;
+    return d?.contrastRatio ? `${n.target.join(' ')} [${n.html.slice(0, 120)}] fg ${d.fgColor} bg ${d.bgColor} ratio ${d.contrastRatio} (needs ${d.expectedContrastRatio})` : n.target.join(' ');
+  };
+  expect(result.violations.map((v) => `${v.id}: ${v.nodes.map(detail).join(', ')}`)).toEqual([]);
 }
 
 /** Collects every Content-Security-Policy refusal the browser logs on this page (nothing is allowed to be ignored). */

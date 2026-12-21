@@ -47,6 +47,7 @@ def tests(f):
         res='Fail' if tc_el.find('failure') is not None or tc_el.find('error') is not None else 'Blocked' if tc_el.find('skipped') is not None else 'Pass'
         yield tc_el.get('name','')+' '+tc_el.get('classname',''), res, host
 BROWSERS3=('chrome','msedge','firefox')   # T-17: Chrome, Edge (branded channels) and Firefox
+other_fail=set()   # TCs with a failing test that did not run on the three browsers (Vitest, dotnet, Chromium, WebKit)
 per_browser={}   # TC -> {browser: Pass/Fail/Blocked} from the Playwright projects above
 for f in a.junit:
     for name,res,host in tests(f):
@@ -56,13 +57,16 @@ for f in a.junit:
         if host in BROWSERS3:
             b=per_browser.setdefault(k,{})
             b[host]='Fail' if 'Fail' in (res,b.get(host)) else 'Blocked' if 'Blocked' in (res,b.get(host)) else 'Pass'
+        elif res=='Fail': other_fail.add(k)
         prev=rows.get(k)
         if prev and prev.get('commit')==a.commit and prev['result']=='Fail': continue   # any failing test of a TC fails the TC
         rows[k]={'tc':k,'result':res,'date':today,'commit':a.commit,'by':'CI','evidence':os.path.basename(f),'notes':name.strip()}
 # A TC that ran on Chrome, Edge or Firefox is Pass only when it passed on all three (T-17, D-63): one failure fails it,
 # a missing browser leaves it NotRun and names the browser. The Chromium and WebKit results of the other job do not count here.
 for k,b in per_browser.items():
-    if 'Fail' in b.values(): rows[k]['result']='Fail'; rows[k]['notes']=f'failed on {", ".join(x for x in BROWSERS3 if b.get(x)=="Fail")} — {rows[k]["notes"]}'
+    if k in other_fail:
+        rows[k]['result']='Fail'; rows[k]['notes']=f'a test of this TC failed outside the three browsers — {rows[k]["notes"]}'
+    elif 'Fail' in b.values(): rows[k]['result']='Fail'; rows[k]['notes']=f'failed on {", ".join(x for x in BROWSERS3 if b.get(x)=="Fail")} — {rows[k]["notes"]}'
     elif all(b.get(x)=='Pass' for x in BROWSERS3): rows[k]['result']='Pass'; rows[k]['notes']=f'passed on chrome, msedge, firefox — {rows[k]["notes"]}'
     else: rows[k]['result']='NotRun'; rows[k]['notes']=f'not passed on every browser; missing or blocked: {", ".join(x for x in BROWSERS3 if b.get(x)!="Pass")} — {rows[k]["notes"]}'
 # TCs verified by a CI job, not by a named test (e.g. TC-079, the supply-chain gates): one row per TC, release and
@@ -76,6 +80,7 @@ if os.path.exists(JOBS):
             sys.exit(f"{JOBS}: {j['tc']}: result must be Pass/Fail/Blocked/NotRun and evidence a job URL")
         prev=rows.get(j['tc'])
         if prev and prev.get('commit')==a.commit and prev['result']=='Fail': continue   # a failing named test wins
+        if j['tc'] in per_browser and j['result']=='Pass' and (prev or {}).get('result')!='Pass': continue   # a job cannot lift a missing browser
         rows[j['tc']]={'tc':j['tc'],'result':j['result'],'date':j['date'],'commit':j['commit'],'by':'CI','evidence':j['evidence'],'notes':j['notes']}
 # TC parts (task-specs shared rule "TC parts", D-39): a TC passes only when its owning task — the one listing it in
 # "Closes." without "(part …)" — is merged; until then a passing part is recorded as NotRun with what has passed.

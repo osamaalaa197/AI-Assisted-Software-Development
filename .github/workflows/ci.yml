@@ -209,15 +209,77 @@ jobs:
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
-          # Playwright's Firefox keeps its own certificate store and does not read the mkcert CA that Chrome and Edge
-          # trust through NSS; only that leg ignores certificate errors, TLS itself is proven by the other two legs.
-          E2E_INSECURE_LOCAL: ${{ matrix.browser == 'firefox' && '1' || '0' }}
         run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=${{ matrix.browser }} --project=${{ matrix.browser }}-cross
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: regression-report-${{ matrix.browser }}
+          path: |
+            web/playwright-report/
+            web/test-results/
+      - name: Compose logs
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.e2e.yaml logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose -f compose.yaml -f compose.e2e.yaml down -v
+
+  tc016-repeat:
+    # T-17 (AI Lead, part 2 answer 2): TC016 failed once on WebKit with an axe colour-contrast violation. It is run 10 times
+    # here with no retry; a failure prints the element, the two colours and the ratio. Temporary: removed once decided.
+    name: T-17 TC016 repeated 10 times on WebKit (axe colour contrast)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies and the webkit browser
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps webkit
+      - name: Trust a local CA (mkcert) for the NSS store and the system store
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mkcert libnss3-tools
+          mkdir -p "$HOME/.pki/nssdb"
+          certutil -d "sql:$HOME/.pki/nssdb" -N --empty-password 2>/dev/null || true
+      - name: Settings for this run (throw-away values, never reused)
+        run: |
+          cp .env.example .env
+          pw="$(openssl rand -hex 16)"
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${pw}/" .env
+          admin_pw="$(openssl rand -hex 12)"
+          echo "::add-mask::${admin_pw}"
+          sed -i "s/^GEOASSETS_ADMIN_USERNAME=.*/GEOASSETS_ADMIN_USERNAME=e2e.admin/" .env
+          sed -i "s/^GEOASSETS_ADMIN_PASSWORD=.*/GEOASSETS_ADMIN_PASSWORD=${admin_pw}/" .env
+          echo "E2E_ADMIN_USERNAME=e2e.admin" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_PASSWORD=${admin_pw}" >> "$GITHUB_ENV"
+          bash scripts/dev/setup
+      - name: Start app, db and the tile stub
+        run: |
+          docker compose -f compose.yaml -f compose.e2e.yaml up -d --build
+          for i in $(seq 1 60); do
+            curl -fsS https://localhost:8443/api/health && exit 0
+            sleep 3
+          done
+          docker compose -f compose.yaml -f compose.e2e.yaml logs app
+          exit 1
+      - name: TC016 x10 on WebKit, no retry
+        working-directory: web
+        env:
+          E2E_BASE_URL: https://localhost:8443
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=webkit --retries=0 --repeat-each=10 -g TC016_on_your_own tc011-users.spec.ts
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tc016-repeat-report
           path: |
             web/playwright-report/
             web/test-results/

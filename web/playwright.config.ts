@@ -16,7 +16,8 @@ const BROWSERS = [
   { name: 'webkit', device: devices['Desktop Safari'] },
   { name: 'chrome', device: { ...devices['Desktop Chrome'], channel: 'chrome' } },
   { name: 'msedge', device: { ...devices['Desktop Edge'], channel: 'msedge' } },
-  { name: 'firefox', device: devices['Desktop Firefox'] },
+  // Firefox keeps its own store: it is told to trust the system roots, where the CI mkcert CA is installed (no ignoreHTTPSErrors).
+  { name: 'firefox', device: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'security.enterprise_roots.enabled': true } } } },
 ];
 
 export default defineConfig({
