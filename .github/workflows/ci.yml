@@ -120,6 +120,27 @@ jobs:
         # The browsers trust the mkcert CA through NSS / the system store; Playwright's API requests run in Node,
         # which reads only its own bundle, so the same CA is added for them (sign-in setup, TC-005 replay, T-05).
         run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual --project=chromium-cross --project=webkit-cross
+      - name: TC-081 screens preview, baselines captured here and not committed, differences listed, never fails the job
+        # Until the AI Lead approves the baselines (contact sheet of the t17-baseline-capture job) nothing is committed:
+        # the prototype is captured on this runner, then the app is compared with it. Every difference above 2 % is
+        # a finding for the AI Lead (defect or acceptance request); none is accepted or waived here.
+        if: always()
+        working-directory: web
+        continue-on-error: true
+        env:
+          E2E_BASE_URL: https://localhost:8443
+        run: |
+          BASELINE=prototype npx playwright test --project=visual-screens --update-snapshots=all --output=test-results-capture
+          NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=visual-screens --output=test-results-screens 2>&1 | tee screens-compare.txt
+      - name: Upload the TC-081 screens differences
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tc081-screens-differences
+          path: |
+            web/screens-compare.txt
+            web/test-results-screens/
+          if-no-files-found: ignore
       - name: Upload Playwright report (differences above the threshold are listed here)
         if: always()
         uses: actions/upload-artifact@v4
