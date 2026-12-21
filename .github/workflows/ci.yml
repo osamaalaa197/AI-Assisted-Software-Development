@@ -262,7 +262,7 @@ jobs:
         run: rm -f backups/t16-restore-dataprotection.pfx
 
   t15-performance:
-    name: T-15 Part 1 performance proof (TC-060)
+    name: T-15 performance proof (TC-053, TC-060)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -327,13 +327,18 @@ jobs:
       - name: Seed 10,000 assets with the T-13 seeder
         id: seed
         run: docker compose -p geoassets-t15 -f compose.yaml -f compose.e2e.yaml run --rm -e ASPNETCORE_ENVIRONMENT=Testing app --seed-demo 10000
-      - name: Playwright search/filter timing (TC-060)
+      - name: Verify seeded active asset count
+        run: |
+          active_count="$(docker compose -p geoassets-t15 -f compose.yaml -f compose.e2e.yaml exec -T db sh -c 'psql -X -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM assets WHERE NOT is_archived"')"
+          echo "active_assets=${active_count}" | tee -a t15-performance/machine.txt
+          test "$active_count" -eq 10000
+      - name: Playwright map/search timing (TC-053, TC-060)
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
           T15_PERFORMANCE_OUTPUT: ../t15-performance/measurements.jsonl
-        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test e2e/tc060-performance.spec.ts --project=t15-performance --workers=1
-      - name: Record search query plans
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=t15-performance --workers=1
+      - name: Record map and search query plans
         if: always() && steps.seed.outcome == 'success'
         run: |
           set -euo pipefail
@@ -357,12 +362,18 @@ jobs:
             AND status = 'NEEDS_MAINTENANCE'
           ORDER BY registered_at DESC, id DESC
           LIMIT 20 OFFSET 0;
+
+          EXPLAIN (ANALYZE, BUFFERS)
+          SELECT id, location, status, category_id
+          FROM assets
+          WHERE NOT is_archived
+          ORDER BY registered_at DESC, id DESC;
           SQL
           {
-            echo "TC-060 search/filter plans; category_id=${category_id}"
+            echo "TC-060 search/filter and TC-053 map point plans; category_id=${category_id}"
             docker compose -p geoassets-t15 -f compose.yaml -f compose.e2e.yaml exec -T db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < t15-performance/search-explain.sql
           } > t15-performance/query-plans.txt
-      - name: Upload T-15 Part 1 evidence
+      - name: Upload T-15 performance evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
