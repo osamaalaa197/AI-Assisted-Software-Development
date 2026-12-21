@@ -264,7 +264,7 @@ for (const screen of SCREENS) {
                 }
               };
               walk(root, 1);
-              return { w: Math.round(r0.width), h: Math.round(r0.height), ax: Math.round(r0.left * 100) / 100, ay: Math.round(r0.top * 100) / 100, vh: window.innerHeight, sy: window.scrollY, items };
+              return { w: Math.round(r0.width), h: Math.round(r0.height), ax: Math.round(r0.left * 100) / 100, ay: Math.round(r0.top * 100) / 100, vh: window.innerHeight, sy: window.scrollY, iw: window.innerWidth, sw: document.documentElement.scrollWidth, sx: window.scrollX, items };
             });
             console.log('M4 ' + JSON.stringify({ side: fromPrototype ? 'proto' : 'app', screen: screen.id, lang, size: size.name, region: region.id, ...dump }));
           }
