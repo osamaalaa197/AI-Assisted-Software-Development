@@ -154,8 +154,15 @@ for (const screen of SCREENS) {
             if (screen.withNeighbour) await createAsset(page, category.id, `Neighbour ${screen.id}`, offset(4));
           }
           await (fromPrototype ? screen.proto(page, ctx) : screen.app(page, ctx));
-          // Fonts loaded and two frames drawn: nothing may still be moving when the element is captured.
+          // Fonts loaded and two frames drawn: nothing may still be moving when the element is captured. A dialog
+          // fades in over 0.2 s (dialog.css), so the finite animations that are running are awaited as well (the
+          // second capture of scr07 AR 390 caught the fade in the middle).
           await page.evaluate(() => document.fonts.ready);
+          await page.evaluate(() => Promise.all(
+            document.getAnimations()
+              .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)
+              .map((a) => a.finished.catch(() => undefined)),
+          ));
           await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
           for (const region of screen.regions) {
             if (region.minWidth && size.width < region.minWidth) continue;
@@ -235,6 +242,9 @@ for (const [id, lang, width] of MEASURE) {
         totalKids: kids(document.querySelector('.panel.total')),
         byCatH2: Array.from(document.querySelectorAll('.dash .panel:not(.total) h2')).slice(0, 2).map((el) => box(el)),
         h2s: Array.from(document.querySelectorAll('h2')).slice(0, 8).map((el) => box(el)),
+        statusRowKids: Array.from(document.querySelectorAll('.st-row')).slice(0, 4).map((el) => box(el)),
+        statusRowB: Array.from(document.querySelectorAll('.st-row b')).slice(0, 2).map((el) => box(el)),
+        headCount: box(document.querySelector('.page-head .count')),
         controls: Array.from(document.querySelectorAll('main input, main select, main textarea, main button')).slice(0, 16).map((el) => ({ ...box(el), type: (el as HTMLInputElement).type ?? '' })),
         fonts, fontFiles,
       };
