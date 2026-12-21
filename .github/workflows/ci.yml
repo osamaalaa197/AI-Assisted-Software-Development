@@ -132,6 +132,7 @@ jobs:
         run: |
           BASELINE=prototype npx playwright test --project=visual-screens --update-snapshots=all --output=test-results-capture
           NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=visual-screens --output=test-results-screens 2>&1 | tee screens-compare.txt
+          CAPTURE_SHA="${{ github.event.pull_request.head.sha || github.sha }}" node scripts/t17-diff-sheet.mjs test-results-screens screens-differences.html
       - name: Upload the TC-081 screens differences
         if: always()
         uses: actions/upload-artifact@v4
@@ -139,6 +140,7 @@ jobs:
           name: tc081-screens-differences
           path: |
             web/screens-compare.txt
+            web/screens-differences.html
             web/test-results-screens/
           if-no-files-found: ignore
       - name: Upload Playwright report (differences above the threshold are listed here)
@@ -437,10 +439,12 @@ jobs:
         run: |
           npx playwright test --project=visual-screens --update-snapshots=all
           rm -rf /tmp/first && cp -r src/test/visual/baseline /tmp/first
-          npx playwright test --project=visual-screens --update-snapshots=all
-          if diff -rq /tmp/first src/test/visual/baseline > /tmp/capture-differences.txt; then
-            echo "The two captures are identical." > /tmp/capture-differences.txt
+          # The second capture is compared with the first at the product threshold (2 %), not byte for byte:
+          # single anti-aliased pixels differ between runs, a layout difference would not.
+          if npx playwright test --project=visual-screens --output=test-results-second > /tmp/second-capture.txt 2>&1; then
+            echo "The second capture matches the first within the 2 % threshold." > /tmp/capture-differences.txt
           else
+            { echo "The second capture differs from the first above the threshold:"; grep -E "^\s+[0-9]+\) " /tmp/second-capture.txt; } > /tmp/capture-differences.txt
             echo "differs=true" >> "$GITHUB_OUTPUT"
           fi
           cat /tmp/capture-differences.txt
@@ -453,8 +457,7 @@ jobs:
           mkdir -p /tmp/review
           node scripts/t17-contact-sheet.mjs src/test/visual/baseline /tmp/review/contact-sheet.html
           cp /tmp/capture-differences.txt /tmp/review/capture-differences.txt
-          cp -r src/test/visual/baseline /tmp/review/second-capture
-          cp -r /tmp/first /tmp/review/first-capture
+          cp /tmp/second-capture.txt /tmp/review/second-capture-log.txt
       - name: Upload the baselines and the contact sheet for review
         if: always()
         uses: actions/upload-artifact@v4

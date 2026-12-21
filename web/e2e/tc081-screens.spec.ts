@@ -153,7 +153,7 @@ for (const screen of SCREENS) {
             if (region.minWidth && size.width < region.minWidth) continue;
             const target = page.locator(region.selector).first();
             const mask = (region.mask ?? []).map((selector) => target.locator(selector));
-            await expect(target).toHaveScreenshot(`screens-${screen.id}-${region.id}-${lang}-${size.name}.png`, { mask });
+            await expect.soft(target).toHaveScreenshot(`screens-${screen.id}-${region.id}-${lang}-${size.name}.png`, { mask });
           }
         });
       });
