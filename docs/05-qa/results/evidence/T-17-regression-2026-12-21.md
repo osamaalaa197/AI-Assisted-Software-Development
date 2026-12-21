@@ -171,3 +171,10 @@ Small height differences not yet explained: SCR-01 AR 1366 (381×381 vs 381×380
 
 - Run 50872562104 (head `6fc1189`), job `157022985924` (E2E on the compose stack): chromium, TC-057 "dates typed in other forms…" failed on its first attempt after 5.4 s and passed on retry. Run: https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/50872562104/job/157022985924
 - Not investigated. It did not repeat in the compare run on `eecf2d6` (run 50894280018, job `157098174645`): no "flaky" marker and no failure of TC-057 in its log. Any repeat is to be investigated then.
+
+## 13. T-16 Part 2 flake (TC-069 evidence), one failure
+
+- **Failed once:** run 50892538547 (head `eafec5e`), job `157093409414`, "T-16 Part 2 isolated restore check (TC-069)". Run: https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/50892538547/job/157093409414
+- **Where:** the step "Restore and verify counts, sample photo, and administrator login" exited with code 2. The restore database log shows `FATAL: terminating connection due to administrator command` and `server closed the connection unexpectedly`, so the connection was closed by the server, not by the check. The step before it ("Verify restore rejects a non-empty database") was not the failing step.
+- **Passed on the next two heads:** `eecf2d6`, run 50894280018, job 157099346855 (https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/50894280018/job/157099346855) and `660b761`, run 50896777221, job 157108818593 (https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/50896777221/job/157108818593). It also passed on `b4cf99f` (job 157083069355).
+- **Status:** one failure in four runs. Not investigated further. The re-run of the failed jobs for `eafec5e` was cancelled by a later push (the workflow shares one concurrency group per branch), so it was not repeated on that head. **If it repeats, open a separate investigation** (TC-069 is T-16's evidence, not part of this PR).
