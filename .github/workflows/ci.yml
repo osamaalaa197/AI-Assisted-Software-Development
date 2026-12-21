@@ -113,24 +113,22 @@ jobs:
           done
           docker compose -f compose.yaml -f compose.e2e.yaml logs app
           exit 1
-      - name: Playwright (Chromium + WebKit, axe; TC-081 visual in Chromium; T-17 cross-screen tests last)
+      - name: Playwright (Chromium + WebKit, axe; TC-081 visual and approved screen baselines in Chromium; T-17 cross-screen tests last)
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
         # The browsers trust the mkcert CA through NSS / the system store; Playwright's API requests run in Node,
         # which reads only its own bundle, so the same CA is added for them (sign-in setup, TC-005 replay, T-05).
-        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual --project=chromium-cross --project=webkit-cross
-      - name: TC-081 screens preview, baselines captured here and not committed, differences listed, never fails the job
-        # Until the AI Lead approves the baselines (contact sheet of the t17-baseline-capture job) nothing is committed:
-        # the prototype is captured on this runner, then the app is compared with it. Every difference above 2 % is
-        # a finding for the AI Lead (defect or acceptance request); none is accepted or waived here.
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual --project=visual-screens --project=chromium-cross --project=webkit-cross
+      - name: TC-081 screens, list every difference above the threshold for the AI Lead (never accepts or waives one)
+        # The prototype baselines were approved by the AI Lead (contact sheet of the t17-baseline-capture job) and are committed.
+        # The compare step above fails the job on any difference; this step only produces the report (prototype, app, diff).
         if: always()
         working-directory: web
         continue-on-error: true
         env:
           E2E_BASE_URL: https://localhost:8443
         run: |
-          BASELINE=prototype npx playwright test --project=visual-screens --update-snapshots=all --output=test-results-capture
           NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=visual-screens --output=test-results-screens 2>&1 | tee screens-compare.txt
           CAPTURE_SHA="${{ github.event.pull_request.head.sha || github.sha }}" node scripts/t17-diff-sheet.mjs test-results-screens screens-differences.html
       - name: Upload the TC-081 screens differences
