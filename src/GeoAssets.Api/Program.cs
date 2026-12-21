@@ -41,6 +41,24 @@ var app = builder.Build();
 
 app.UseResponseCompression();
 
+// One-shot demo seeder (task-specs T-13 Q4): `--seed-demo N` migrates, seeds the categories and adds N demo
+// assets, prints the counts and exits without serving. Development/Testing only; checked before every other
+// start-up requirement, so Production refuses it before any certificate, admin or database work.
+if (DemoSeed.Requested(app.Configuration) is { } demoSeedCount)
+{
+    DemoSeed.EnsureAllowed(app.Environment);
+    if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("Default")))
+    {
+        throw new InvalidOperationException(
+            $"GeoAssets cannot run {DemoSeed.Flag}: ConnectionStrings__Default is not set (copy .env.example to .env).");
+    }
+
+    await using var demoScope = app.Services.CreateAsyncScope();
+    var seeded = await DemoSeed.RunAsync(demoScope.ServiceProvider.GetRequiredService<AppDbContext>(), demoSeedCount);
+    Console.WriteLine($"Demo seed: created {seeded.Created} assets; {seeded.TotalActive} active assets in the database.");
+    return;
+}
+
 // The build writes the OpenAPI document by running this entry point without settings or a database
 // (GetDocument.Insider, task-specs T-03 Q2): it only needs the endpoints, so start-up work is skipped there.
 if (!OpenApiDocumentBuild.IsRunning)
