@@ -9,10 +9,14 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.E2E_BASE_URL ?? 'https://localhost:8443';
 const ADMIN_STATE = 'e2e/.auth/admin.json'; // written by e2e/auth.setup.ts (same path as ADMIN_STATE in e2e/support.ts)
 
-// Browsers of the main suite; T-17 adds the branded Chrome and Edge and Firefox in its regression job.
+// Browsers of the main suite (chromium, webkit: the e2e job) and of the T-17 regression job: the branded Chrome and Edge
+// channels and Firefox (TC-072). Every project reads the same admin session and runs at 1366 x 768 unless the test sets a viewport.
 const BROWSERS = [
   { name: 'chromium', device: devices['Desktop Chrome'] },
   { name: 'webkit', device: devices['Desktop Safari'] },
+  { name: 'chrome', device: { ...devices['Desktop Chrome'], channel: 'chrome' } },
+  { name: 'msedge', device: { ...devices['Desktop Edge'], channel: 'msedge' } },
+  { name: 'firefox', device: devices['Desktop Firefox'] },
 ];
 
 export default defineConfig({
