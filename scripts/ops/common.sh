@@ -27,7 +27,13 @@ ops_require_commands() {
 }
 
 ops_compose() {
-  docker compose --project-directory "$OPS_ROOT" -p "$OPS_PROJECT" "$@"
+  if [[ -n "${OPS_COMPOSE_OVERRIDE:-}" ]]; then
+    docker compose --project-directory "$OPS_ROOT" \
+      -f "$OPS_ROOT/compose.yaml" -f "$OPS_COMPOSE_OVERRIDE" \
+      -p "$OPS_PROJECT" "$@"
+  else
+    docker compose --project-directory "$OPS_ROOT" -p "$OPS_PROJECT" "$@"
+  fi
 }
 
 ops_db_query() {

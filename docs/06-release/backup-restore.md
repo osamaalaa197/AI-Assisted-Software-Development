@@ -33,11 +33,14 @@ CI runs this same seeded-source and backup check in a disposable `geoassets-t16`
 
 ## Restore
 
-Part 2 of T-16 adds the restore procedure and records the restore evidence here. Restore must target an empty database and a separate Compose project. The source containers are stopped (without deleting their volumes) before the restore project starts because both Compose projects publish host ports 5432 and 8443. The restore project uses its own volumes and a freshly generated Data Protection certificate.
+`scripts/ops/restore <backup-folder>` restores the database dump and photo-volume tar into the empty `geoassets-t16-restore` project. It refuses a target database containing user objects, verifies the archive and manifest before restoring, then checks the restored row counts, app-served photo SHA-256, and administrator login. It generates a fresh Data Protection certificate outside the backup folder; the certificate and password are not uploaded as evidence.
+
+The `backup-restore-check` CI job runs the restore with a 10-minute job timeout. It creates isolated `geoassets-t16` and `geoassets-t16-restore` Compose projects, each with its own project-prefixed `db-data` and `photos` volumes. Since both publish host ports 5432 and 8443, the source containers are stopped without deleting their volumes before the restore project starts. The job first verifies that restore rejects a deliberately non-empty target, then restores to the empty target. At the end, CI removes both projects and all their volumes.
+
+The `t16-part2-restore-evidence` workflow artifact contains a non-secret `restore-evidence.txt` and `sample-photo.jpg`; it does not contain database credentials, the Data Protection certificate, or the certificate password. Review this artifact for the one-time check below.
 
 ## AI Lead's one-time restored-data check
 
-- [ ] Open the restored app and sign in with the configured administrator credentials.
-- [ ] Confirm the asset list shows the same active asset count as the before-state.
-- [ ] Open one asset with a photo and confirm the photo is visible.
-- [ ] Confirm the restore evidence records matching before/after counts for users, categories, assets and photo-bearing assets, and the same SHA-256 for the sample photo endpoint.
+- [ ] Confirm `restore-evidence.txt` reports matching `before_*` and `after_*` counts for users, categories, assets and photo-bearing assets.
+- [ ] Open `sample-photo.jpg` from the artifact and confirm the restored photo is viewable; compare its recorded source and restored SHA-256 values.
+- [ ] Confirm `admin_login=passed` in the evidence; the restore script signs in to the restored app using the configured administrator without logging credentials.

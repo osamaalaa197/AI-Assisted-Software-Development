@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+if [[ $# -ne 1 ]]; then
+  printf 'Usage: bash scripts/ops/restore <backup-folder>\n' >&2
+  exit 2
+fi
+
+export GEOASSETS_COMPOSE_PROJECT=geoassets-t16-restore
+unset OPS_COMPOSE_OVERRIDE GEOASSETS_T16_RESTORE_DP_PASSWORD
+source "$(dirname "$0")/common.sh"
+ops_require_commands
+command -v openssl >/dev/null 2>&1 || ops_fail "Required command not found: openssl"
+
+backup_dir="$1"
+[[ "$backup_dir" = /* ]] || backup_dir="$OPS_ROOT/$backup_dir"
+[[ -d "$backup_dir" ]] || ops_fail "Backup folder not found: $backup_dir"
+backup_dir="$(cd "$backup_dir" && pwd)"
+database_dump="$backup_dir/database.dump"
+photos_tar="$backup_dir/photos.tar"
+manifest="$backup_dir/manifest.txt"
+[[ -s "$database_dump" && -s "$photos_tar" && -s "$manifest" ]] ||
+  ops_fail "Backup folder must contain database.dump, photos.tar and manifest.txt."
+[[ "$(ops_state_value format "$manifest")" == "geoassets-t16-backup-v1" ]] ||
+  ops_fail "Unsupported backup manifest format."
+
+for field in users categories assets photos photo_files; do
+  value="$(ops_state_value "$field" "$manifest")"
+  [[ "$value" =~ ^[0-9]+$ ]] || ops_fail "Backup manifest has an invalid $field value."
+done
+sample_id="$(ops_state_value sample_photo_asset_id "$manifest")"
+sample_hash="$(ops_state_value sample_photo_sha256 "$manifest")"
+[[ "$sample_id" =~ ^[0-9]+$ && "$sample_id" -gt 0 ]] ||
+  ops_fail "Backup manifest has no valid sample photo asset id."
+[[ "$sample_hash" =~ ^[0-9a-f]{64}$ ]] ||
+  ops_fail "Backup manifest has no valid sample photo SHA-256."
+
+tar_file_count="$(tar -tvf "$photos_tar" | awk 'substr($0, 1, 1) == "-" { count++ } END { print count + 0 }')"
+[[ "$tar_file_count" == "$(ops_state_value photo_files "$manifest")" ]] ||
+  ops_fail "The photo archive does not match the physical file count in the manifest."
+"$OPS_PYTHON" - "$photos_tar" <<'PY'
+import pathlib
+import sys
+import tarfile
+
+with tarfile.open(sys.argv[1], "r:") as archive:
+    for member in archive.getmembers():
+        path = pathlib.PurePosixPath(member.name)
+        if path.is_absolute() or ".." in path.parts:
+            raise SystemExit(f"Unsafe photo archive path: {member.name}")
+        if not (member.isfile() or member.isdir()):
+            raise SystemExit(f"Unsupported photo archive entry: {member.name}")
+PY
+
+OPS_PROJECT=geoassets-t16
+ops_compose stop
+OPS_PROJECT=geoassets-t16-restore
+ops_compose up -d db
+
+database_ready=false
+for _ in $(seq 1 60); do
+  if ops_compose exec -T db sh -c \
+    'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >/dev/null 2>&1; then
+    database_ready=true
+    break
+  fi
+  sleep 1
+done
+[[ "$database_ready" == true ]] || ops_fail "The restore database did not become ready within 60 seconds."
+
+nonempty_objects="$(ops_db_query "SELECT count(*)::text FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_toast' AND c.relkind IN ('r', 'p', 'S', 'v', 'm', 'f');")"
+[[ "$nonempty_objects" =~ ^[0-9]+$ ]] || ops_fail "Could not determine whether the restore database is empty."
+(( nonempty_objects == 0 )) || ops_fail "The restore target database is not empty ($nonempty_objects database objects found)."
+
+temp_dir="$(mktemp -d)"
+restore_list="$temp_dir/restore-list.txt"
+certificate_dir=""
+cleanup() {
+  rm -rf "$temp_dir"
+  [[ -z "$certificate_dir" ]] || rm -rf "$certificate_dir"
+}
+trap cleanup EXIT
+
+ops_compose exec -T db pg_restore --list < "$database_dump" > "$restore_list"
+for table in users categories assets; do
+  grep -Eq "TABLE public $table([[:space:]]|$)" "$restore_list" ||
+    ops_fail "pg_restore --list did not include public.$table."
+done
+
+ops_compose exec -T db sh -c \
+  'exec pg_restore --exit-on-error --no-owner --role "$POSTGRES_USER" --dbname "$POSTGRES_DB"' \
+  < "$database_dump"
+
+restore_certificate="$OPS_ROOT/backups/t16-restore-dataprotection.pfx"
+[[ ! -e "$restore_certificate" ]] ||
+  ops_fail "A restore Data Protection certificate already exists; inspect and remove only that file before retrying."
+
+certificate_dir="$(mktemp -d "$OPS_ROOT/backups/.t16-restore-cert.XXXXXX")"
+certificate_password="$(openssl rand -hex 32)"
+export GEOASSETS_T16_CERT_PASSWORD="$certificate_password"
+openssl req -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes \
+  -subj "/CN=GeoAssets T-16 restore" \
+  -keyout "$certificate_dir/key.pem" -out "$certificate_dir/cert.pem"
+openssl pkcs12 -export -inkey "$certificate_dir/key.pem" -in "$certificate_dir/cert.pem" \
+  -out "$certificate_dir/dataprotection.pfx" -passout env:GEOASSETS_T16_CERT_PASSWORD
+unset GEOASSETS_T16_CERT_PASSWORD
+mv "$certificate_dir/dataprotection.pfx" "$restore_certificate"
+rm -rf "$certificate_dir"
+chmod 644 "$restore_certificate"
+
+export GEOASSETS_T16_RESTORE_DP_PASSWORD="$certificate_password"
+OPS_COMPOSE_OVERRIDE="$OPS_ROOT/compose.restore.yaml"
+export OPS_COMPOSE_OVERRIDE
+ops_compose run --rm --no-deps -T --entrypoint tar app -xf - -C /data/photos < "$photos_tar"
+ops_compose up -d app
+
+ready=false
+for _ in $(seq 1 180); do
+  if curl "${OPS_CURL_LOOPBACK[@]}" --insecure --silent --show-error --fail --max-time 5 \
+    "$OPS_API_BASE_URL/api/health" --output /dev/null; then
+    ready=true
+    break
+  fi
+  sleep 1
+done
+[[ "$ready" == true ]] || ops_fail "The restored app did not become healthy within 180 seconds."
+
+ops_api_login "$temp_dir"
+counts="$(ops_db_counts)"
+IFS='|' read -r users categories assets photos _ <<< "$counts"
+for field in users categories assets photos; do
+  actual="${!field}"
+  expected="$(ops_state_value "$field" "$manifest")"
+  [[ "$actual" == "$expected" ]] ||
+    ops_fail "Restored $field count $actual does not match the backup count $expected."
+done
+
+evidence_dir="$OPS_ROOT/backups/restore-evidence"
+[[ ! -e "$evidence_dir" ]] || ops_fail "Restore evidence already exists: $evidence_dir"
+mkdir -p "$evidence_dir"
+restored_hash="$(ops_api_photo_sha256 "$sample_id" "$evidence_dir/sample-photo.jpg")"
+[[ "$restored_hash" == "$sample_hash" ]] ||
+  ops_fail "Restored sample photo SHA-256 does not match the backup manifest."
+
+cat > "$evidence_dir/restore-evidence.txt" <<EOF
+format=geoassets-t16-restore-evidence-v1
+restore_project=$OPS_PROJECT
+before_users=$(ops_state_value users "$manifest")
+after_users=$users
+before_categories=$(ops_state_value categories "$manifest")
+after_categories=$categories
+before_assets=$(ops_state_value assets "$manifest")
+after_assets=$assets
+before_photo_bearing_assets=$(ops_state_value photos "$manifest")
+after_photo_bearing_assets=$photos
+photo_volume_files=$tar_file_count
+admin_login=passed
+sample_photo_asset_id=$sample_id
+source_sample_photo_sha256=$sample_hash
+restored_sample_photo_sha256=$restored_hash
+EOF
+chmod 600 "$evidence_dir/restore-evidence.txt"
+unset OPS_XSRF_TOKEN OPS_COOKIE_JAR GEOASSETS_T16_RESTORE_DP_PASSWORD OPS_COMPOSE_OVERRIDE
+printf 'Restore verification passed: users=%s categories=%s assets=%s photo-bearing-assets=%s photo-files=%s admin-login=passed sample-photo-sha256=%s\n' \
+  "$users" "$categories" "$assets" "$photos" "$tar_file_count" "$restored_hash"
+printf 'Non-secret evidence: %s\n' "$evidence_dir"
