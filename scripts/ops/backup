@@ -50,7 +50,7 @@ ops_compose exec -T db sh -c \
   'exec pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$temp_dir/database.dump"
 [[ -s "$temp_dir/database.dump" ]] || ops_fail "pg_dump produced an empty archive."
 
-ops_compose exec -T db pg_restore --list - < "$temp_dir/database.dump" > "$temp_dir/restore-list.txt"
+ops_compose exec -T db pg_restore --list < "$temp_dir/database.dump" > "$temp_dir/restore-list.txt"
 for table in users categories assets; do
   grep -Eq "TABLE public $table([[:space:]]|$)" "$temp_dir/restore-list.txt" ||
     ops_fail "pg_restore --list did not include public.$table."
