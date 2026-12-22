@@ -292,3 +292,72 @@ Source: the compare run's error for each test (`scratchpad/compare-failures.txt`
 - **Q4**: the TC-081 baselines are **not approved** until the AI Lead reviews them.
 - **Map cluster markers** (`asset-map.css:28`, 34 and 40 px, `role=button`): candidate tap-target defect; needs a decision on whether map clusters count as controls.
 - **Comparison decisions** (not made here): the F panel's height depends on seeded names; the dashboard label shift depends on the masked clock (the mask could cover the whole `.updated` line, which widens the mask).
+
+## 15. Round 4: the open tests, D, the pins, and the issues (head `35193ca`; measured in CI runs 50918615907, 50920719714, 50927658306 and 50929699731, all with a temporary DOM measurement test with no assertions, removed in the last commit)
+
+### 15.1 Changes in #110 (test code only, no application code)
+- **Clock pin (scr02 head):** the masked live clock is given a fixed width of 60 px on both sides before the capture (`pin` option in the spec). Measured cause of the 4 px label shift: the clock's text width changes with the digits and the language (the label sits beside it).
+- **Proximity list pin (scr08 panel):** the `ul` is fixed at 80 px with overflow hidden on both sides, so the wrapping of the seeded names no longer changes the height. The prototype-only note under the list (Q79) is **not** hidden: the panel still differs until the BO answers Q79.
+- **Baselines:** 11 prototype baselines regenerated from the contact sheet of run 50918615907 (commit `a67fae2`): scr02 head ×4 and scr08 panel ×4 (the two pins), and three captures that differ slightly: scr01 EN 1366 (9 px, by at most 1 level of 255), scr04 thead EN 1366 (2 px, 1 level) and scr01 AR 390 (2 px on one edge, up to 21 levels). **Not approved (Q4).**
+- **Result after the pins:** the E2E compare still fails 40 of 48 TC-081 tests (run 50927658306 and run 50929699731; the count is 40; I did not compare the names against the previous list). Expected: scr02 and scr08 still fail for their real causes.
+
+### 15.2 D: asset details (scr05), DOM, AR and EN
+| | App | Prototype |
+|---|---|---|
+| 1366 px: region (screenshot) | 655 × 236 | 624 × 336 (the app is 31 px wider) |
+| 1366 px: label column (`dt` width) | 74 px | 150 px |
+| 1366 px: row pitch | 34 px (24 px row + 10 px gap) | 49 px (rows with no gap) |
+| 390 px: region | 362 × 236, label and value side by side | 362 × 533, label above value |
+
+Spec: SCR-05 says "all fields + photo + mini map on one page" and nothing about label placement, row spacing or mobile stacking; ui-spec has no such rule. The reference is the prototype, which is not approved. **Opened as #115 as a question for the BO: whether the prototype layout is the target.**
+
+### 15.3 The 11 open tests (round 4), each with its cause
+| Test | Measured cause | Class | Where it goes |
+|---|---|---|---|
+| scr01 sign-in AR and EN, 1366 (1 px height) | The form sits 12.5 px higher in the app (top 194.41 against 181.91 in the prototype). Its content is identical inside (every field and button at the same offset). A centred box with a half-pixel edge differs by one row: 380 against 381 px | **noise** (comparison sensitivity; no visible difference inside the form) | Decision for the user: a 1-px tolerance for this region (not built) |
+| scr03 map AR and EN, 1366 (toolbar, 2 px) | The category control: the app has the multi-select disclosure (170 × 42 px), the prototype a single native `select` (148 × 44 px). This moves the search box by 22 px and the toolbar by 2 px. ui-spec §43 says "Category multi-select" | **real**, design: the app follows the written spec | Question for the BO (not yet a query; see 15.5) |
+| scr03 map EN, 390 (toolbar) | The search input's placeholder: the app shows the browser default #757575, the prototype the token `--muted` #56626D. `field.css` line 8 sets the token only inside `.field`, and this input is not inside `.field` | **real**, CSS | **New defect candidate, not yet an issue** (not in #114, which covers sizes). The AR text is shorter, so its difference stays under the 2 % threshold. Question for the user: open it? |
+| scr03 map EN, 390 (heading) | The page heading is "Map" in the app (EN and AR «الخريطة») and "Assets" in the prototype (both modes). screen-specs SCR-03 is titled "Assets — Map view" | **real** text difference against the written title | Question for the BO / AI Lead (not yet a query) |
+| scr04 list AR, 1366 (toolbar) | As scr03 1366 (category control) | **real**, design | As scr03 1366 |
+| scr04 list EN, 1366 (toolbar and thead) | Toolbar: as scr03 1366. Thead: the column widths differ: Category 308 px (app) against 200 px (prototype), Status 192 px against 349 px. Column widths are not in the written spec | **real**, layout (widths) | Question for the BO (not yet a query) |
+| scr04 list EN, 390 (toolbar) | As scr03 EN 390 (placeholder colour) | **real**, CSS | As scr03 EN 390 |
+| scr06 new AR, 390 (heading) | The heading's box, font, weight, colour and ink total are identical (ink 967 against 967). The prototype's ink lies 12 px further right. The prototype's page is **402 px wide** at a 390 px viewport (`document.documentElement.scrollWidth`); the full-page capture reflows at that width, and the right-aligned heading moves 12 px (402 − 14 = 388, the prototype's ink edge) | **comparison artefact** caused by a prototype overflow, not an app defect | Prototype overflow (see 15.4) |
+| scr11 user dialog AR and EN, 1366 (4 px) | The password help line: the app has no 4 px space above it (the prototype's `.help` has a top margin of 4 px) and its weight is 500 (the prototype 400). The prototype's dialog is also 1 px wider (459 against 458) | **real**, small: spacing and weight | Question for the BO (no written rule) |
+
+Totals of the 11 open tests: 2 noise (scr01 1366), 1 comparison artefact (scr06 new AR 390), 8 real (4 category control, 2 placeholder colour, 2 help line; the scr03 EN 390 and scr04 EN 1366 also carry the title and column widths).
+
+### 15.4 Prototype overflow at 390 px (new)
+`document.documentElement.scrollWidth` at 390 px in the prototype (CI run 50929699731): scr06 new AR 402, EN 446; scr06 edit AR 475, EN 519; scr08 AR 475, EN 519; scr09 AR 446, EN 444; scr10 AR 434, EN 460; scr11 dialog AR 434, EN 460. The app is 390 px on every screen. The prototype is therefore wider than the screen on these screens, and the full-page captures are taken at the wider width. This affects every AR 390 comparison on those screens, including the heading differences recorded as **I** (scr09 and scr10 AR 390). **Not yet separated:** how much of each I difference is this reflow. It is recorded as a limit of the comparison, not as an app defect.
+
+### 15.5 Questions that are not BO queries yet (the AI Lead decides whether to open them)
+1. The category control: ui-spec §43 says "Category multi-select"; the prototype shows a single select.
+2. The SCR-03 heading: "Map" in the app, "Assets" in the prototype and in screen-specs SCR-03 "Assets — Map view".
+3. The result column widths in the list (no written rule).
+4. The password help line's spacing and weight in the dialog (no written rule).
+
+### 15.6 Targets outside the literal list (point 4)
+- **Quoted:** NFR-02 (SRS §5): "Latest stable Chrome, Edge, Safari, Firefox." It names browsers and no size. TC-071 (test-cases.md line 132): "touch targets ≥ 44 px on 390 px". NFR-10 names "WCAG 2.1 AA" for contrast only.
+- **Written rule for sizes:** ui-spec §182: "≥ 44 × 44 px on mobile for every button, chip, toggle and icon button (RV-AR-10)" (links are not named), and ui-spec §33 (tap target ≥ 44 × 44 px).
+- **Which standard:** WCAG 2.1 has no 44 px size rule at AA (2.5.5 Target Size is Level AAA, 44 × 44 CSS px, with inline and spacing exceptions). WCAG 2.2 has 2.5.8 Target Size (Minimum) at Level AA, 24 × 24 CSS px. The 44 px rule is therefore the project's own rule, not a WCAG AA requirement. (The WCAG facts are from the standard as I know it; check the W3C text before the BO decides.)
+- **Back link (21 px):** NFR-02 names no size, so it does not fail NFR-02. It fails TC-071 as written. It fails WCAG 2.2 2.5.8 (24 px) and 2.1 2.5.5 (44 px).
+- **Covered by the written spec:** the Leaflet zoom buttons (30 × 30 px) and the search input (42 px) are buttons or fields, covered by ui-spec §182 and RV-AR-10 → defect C/H (#114).
+- **Not covered:** the map cluster markers, the attribution link, the back link and the brand link → **BO query Q80** (`docs/decisions/bo-queries.md`), pending.
+
+### 15.7 Accepted by the BO (recorded only, pending BO acceptance)
+- **C, prototype below spec:** the app's mobile fields and buttons are 44 px (RV-AR-10); the prototype's fields are 42 px. The app is not changed to match.
+- **Refresh button (T-14 Q3, option A):** the labelled "Refresh data" button. Side effect the BO must see: the dashboard head wraps at 390 px (87 px against 44 px) and the button is 40 px at 1366 px against the prototype's 32 px icon.
+- **Count placement (I):** the count stays beside the buttons. Not a defect. Its 390 px AR differences may include the prototype overflow (15.4), not yet separated.
+
+### 15.8 Flake: TC-034 EN, WebKit (new in run 50927658306)
+`tc034-tc049-details.spec.ts:51`, "admin opens details then archives and returns to the list (EN)", WebKit: axe reported `color-contrast` on the delete dialog's title and text during its 0.2 s fade (fg #dadddd on #f5f7f6, 1.27:1). The same mechanism as TC-016 (D-63 Q3). It passed on the next run (50929699731). **Not fixed here.** If it repeats, the same animation wait used in `tc011-users.spec.ts` can be applied to this test.
+
+### 15.9 Issues opened (label `defect`; one per defect; none fixed in #110)
+| Issue | Defect | Spec source | Measured |
+|---|---|---|---|
+| #111 | F: proximity count has no plural forms (AR and EN) | SRS FR-26, FR-32; Arabic plural rule | `en.json` line 88, `ar.json` line 92 |
+| #112 | E2: edit form has no read-only registration date row | BO answer Q6; screen-specs SCR-06; TC-032 | prototype row 71 px; region 745 against 674 px at 1366 px |
+| #113 | B: dashboard heading and status-row spacing | none written; prototype (not approved); RV-AR-10 keeps 44 px rows | heading 36 against 24 px; panel 317 against 328 px at 390 px |
+| #114 | C/H: toolbar search input 42 px and Leaflet zoom buttons 30 px at 390 px | ui-spec §182 and §33; RV-AR-10; TC-071 | DOM at 390 px |
+| #115 | D: asset details layout (label above value on mobile; label column and row spacing) | none written; prototype (not approved): **BO question** | table in 15.2 |
+
+The re-test for each issue is in its body (the TC-081 screen and region, plus the TC).
