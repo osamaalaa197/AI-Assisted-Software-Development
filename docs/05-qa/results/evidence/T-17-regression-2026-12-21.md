@@ -357,7 +357,7 @@ Totals of the 11 open tests: 2 noise (scr01 1366), 1 comparison artefact (scr06 
 |---|---|---|---|
 | #111 | F: proximity count has no plural forms (AR and EN) | SRS FR-26, FR-32; Arabic plural rule | `en.json` line 88, `ar.json` line 92 |
 | #112 | E2: edit form has no read-only registration date row | BO answer Q6; screen-specs SCR-06; TC-032 | prototype row 71 px; region 745 against 674 px at 1366 px |
-| #113 | B: dashboard heading and status-row spacing | none written; prototype (not approved); RV-AR-10 keeps 44 px rows | heading 36 against 24 px; panel 317 against 328 px at 390 px |
+| #113 | B: dashboard heading and status-row spacing | none written; prototype (not approved); RV-AR-10 keeps 44 px rows | heading 36 against 24 px; panel 317 against 328 px at 390 px  *Relabelled `bo-question` in round 6 (§17.4).* |
 | #114 | C/H: toolbar search input 42 px and Leaflet zoom buttons 30 px at 390 px | ui-spec §182 and §33; RV-AR-10; TC-071 | DOM at 390 px |
 | #115 | D: asset details layout (label above value on mobile; label column and row spacing) | none written; prototype (not approved): **BO question** | table in 15.2 |
 
@@ -454,3 +454,70 @@ Added as **Q81** in `docs/decisions/bo-queries.md`: the G2 approval of prototype
 ### 16.9 Notes
 - The commit message of `3494a6e` uses the word the AI Lead asked not to be written (in the negative, next to "(Q4)"). It claims nothing; changing it would need a force-push (not done).
 - The contact sheet header still prints "TC-081 (test-cases.md) names: G2 prototype v1.4.4", while test-cases.md says v1.4.5 (D-63 Q9). Not changed here.
+
+## 17. Round 6: Q4 review set, CI job split, #113, categories overflow and date placeholders (AI Lead decisions 1–7; CI run 51321065320 on `bc07c1c`)
+
+Nothing in this section accepts, waives or widens anything. Q4 stays open for the 15 files of §17.1 only.
+
+### 17.1 Q4 review set (decision 1)
+- **Scope given by the AI Lead (round 6):** his Q4 approval is dated 2026-12-23 and covers the contact sheet of run 50892538547 (the baselines committed in `eecf2d6`); recorded in D-63 (9). Still under review: the 11 baselines regenerated in `a67fae2` and the 4 sign-in baselines regenerated in `3494a6e`.
+- **Sheet:** CI run **51321065320**, job "T-17 Q4 review sheet" (158544146769), artifact **`tc081-q4-review-sheet`** (id 17657521346): `q4-review-sheet.html` and `q4-review-set.txt`. Built by `web/scripts/t17-q4-review-sheet.mjs` from the list `web/scripts/t17-q4-review-set.json`. Each file is read from git at the commit that wrote it, then numbered and named with its SHA-256 and size. No capture.
+- **Overlap:** two paths are in both commits (scr01 AR 390 and scr01 EN 1366). Their `a67fae2` versions (#1, #2) are no longer in the tree: the sheet marks them "superseded by 3494a6e (not in use)". The other 13 are the baselines in use at `bc07c1c`.
+
+| # | Commit | File | px | In use |
+|---|---|---|---|---|
+| 1 | a67fae2 | screens-scr01-signin-form-ar-390.png | 390×451 | superseded by 3494a6e |
+| 2 | a67fae2 | screens-scr01-signin-form-en-1366.png | 381×381 | superseded by 3494a6e |
+| 3–6 | a67fae2 | screens-scr02-dashboard-head-{ar,en}-{1366,390}.png | 1326×32 / 390×44 | yes |
+| 7 | a67fae2 | screens-scr04-list-thead-en-1366.png | 1324×45 | yes |
+| 8–11 | a67fae2 | screens-scr08-proximity-panel-{ar,en}-{1366,390}.png | 645×162 / 390×180 | yes |
+| 12–15 | 3494a6e | screens-scr01-signin-form-{ar,en}-{1366,390}.png | 381×380 / 390×451 | yes |
+
+  SHA-256 of each file: in `q4-review-set.txt`.
+
+### 17.2 CI job split (decision 2) — built
+- **`ci.yml`:**
+  - The `e2e` job runs without `--project=visual-screens` and without the two TC-081-screens steps. It is renamed "E2E on the compose stack (Playwright + axe, TC-081 shell visual)".
+  - New job **`tc081-screens`**: its own compose stack, Chromium; JUnit at `test-results-screens/junit.xml`; differences sheet; artifact `tc081-screens-differences`. It has **no `continue-on-error`**.
+- **Result on `bc07c1c` (run 51321065320):**
+  - **E2E job succeeds:** 149 tests ran (the 143 gating tests plus the 6 temporary round-6 measurement tests: 3 ran in chromium-cross, 3 skipped elsewhere): 146 passed, 3 skipped.
+  - **`tc081-screens` fails:** 49 tests (48 + setup), 38 failed, 11 passed; the failing list is the same 38 as on `4ebe527`. Its JUnit has 49 test cases, 38 with a failure.
+- **`test-report.py` rule (D-64):** a TC made of parts from several jobs is Pass only when every part is in the reports. TC-081 needs `TC081_shell_` and `TC081_screen_`, and a missing part gives NotRun. Unit tests: `scripts/trace/test_test_report.py`, 10 pass (6 earlier and 4 new: both parts → Pass; shell only → NotRun naming the part; a failing screen test → Fail; TC-081 is in the table). The helper now names each JUnit file by the full test name, so two tests of one TC no longer overwrite each other.
+  - **Checked on the real reports of `bc07c1c`:** with the E2E JUnit and the `tc081-screens` JUnit, TC-081 = **Fail**; with the E2E JUnit only, TC-081 = **NotRun** ("TC081_screen part not in the reports"). Neither run is Pass.
+- **Results and traceability:**
+  - `docs/05-qa/results/v0.1.csv` TC-081: NotRun → **Fail** (commit `bc07c1c`, evidence: the `tc081-screens` job URL).
+  - `traceability-matrix.md` regenerated: the NFR row now reads "6/17 pass, 1 fail (v0.1 @ bc07c1c)".
+  - `docs/05-qa/results/README.md`: both TC-081 reports are required, and the team rule "CI green" now excludes `tc081-screens`, whose red result is recorded, not hidden.
+  - D-64 holds the options considered.
+- **No branch protection or required checks on `main`** (branch protection API: "Branch not protected"; rulesets: none). "Gating" is the team rule only. The AI Lead adds required checks to **T-18**.
+- **Commit contents differ from their messages (pushed; no force-push):** `9f2d6eb` holds only `test-report.py` and its tests, although its message also names the `ci.yml` split. `17249b0`, whose message names only the Q4 review-sheet job, also holds the `ci.yml` split. Cause: a staging step failed in the worktree (its `.git` is a file). The code is the same; only the split between commits differs.
+
+### 17.3 Categories overflow at 390 px (decision 4) — measured, no issue opened
+Temporary test in `chromium-cross` (removed). It creates one category with the cross-screen names, then measures `/categories` at 390 px in AR and EN. A DOM-only probe keeps one row and replaces its two names.
+- **Before** (63 rows, run's data): page 390 px, table 362 px; widest unbroken run in any name cell 71 px (8 characters).
+- **After** adding `hostileScript("… ع")` / `hostile("… en")`: page **609 px (AR) / 612 px (EN)**, table 595 / 598 px. Columns 236 / 190 / 56–59 / 111 px.
+- **The overflowing cells:** nameAr, run `<script>window.__xss=1</script>` (31 characters, 216 px, cell 236 px), and nameEn, run `onerror=window.__xss=1>` (23 characters, 170 px, cell 190 px).
+- **Cell style:** `overflow-wrap: normal; word-break: normal; white-space: normal` (`web/src/shared/ui/table.css`), so an unbroken run cannot wrap and sets the column's minimum width.
+- **So the cause is the long unbroken test names, confirmed.** Each alone overflows: the EN name alone gives 431–436 px, the AR name alone 487–491 px.
+- **Where it starts (probe, one row, the other name short):**
+
+| Unbroken run | Latin in nameEn: page px (AR UI / EN UI) | Arabic in nameAr: page px (AR UI / EN UI) |
+|---|---|---|
+| 10 | 390 / 390 | 390 / 390 |
+| 15 | 390 / 390 | 390 / 390 |
+| 20 | 393 / 398 | 395 / 391 |
+| 22 | 408 / 413 | 410 / 406 |
+| 31 | 466 / 471 | 458 / 454 |
+| 50 | 591 / 596 | 575 / 571 |
+| 100 | 921 / 926 | 875 / 871 |
+
+  The page first passes 390 px between 15 and 20 unbroken characters. A **100-character name with spaces** in both columns fits (390 px).
+- **Written limit on the length of a category name:** SRS FR-17 sets **no** length; it requires both names and no repeat within a language. The limit is in the engineering documents: `api-contract.md` line 79, "category nameAr / nameEn | 1–100 chars each"; `data-model.md` lines 75 and 77, "required ≤ 100". Code: `CategoryNameRule.MaxLength = 100`. **No written rule limits a word's length or forbids characters without spaces.** A valid name (≤ 100 characters) can therefore hold a 100-character run, which makes the page 871–926 px wide at 390 px.
+- **Written overflow rule:** RV-AR-31 (horizontal overflow at 390 px, `docs/reviews/open-findings.md` line 25); TC-024 checks it, but only with the names it creates (short).
+- **Decision for the AI Lead:** defect against RV-AR-31 or not. No issue opened, nothing changed.
+
+### 17.4 #113 relabelled (decision 3)
+`defect` → `bo-question`: same basis as #115, no written rule. Measurements kept (§14.3). Comment added; it follows Q81; #121 updated. The defect list in the PR body no longer has it.
+
+### 17.5 #119 date inputs measured (decision 5)
+Computed `::placeholder` colour in Chromium, run 51321065320, at 1366 px (date popover open) and 390 px (filter sheet open), AR and EN: the toolbar search and **both date inputs** (`.date-field`, not `.field`) are **rgb(117, 117, 117) = #757575**; `--muted` on the page is #56626d. The issue body now gives the measured values instead of "not measured".
