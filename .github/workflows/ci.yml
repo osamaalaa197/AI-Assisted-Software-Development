@@ -626,8 +626,10 @@ jobs:
     # WebKit with an axe colour-contrast violation, a blend during the dialog fade. The shared helper waitForDialogSettled
     # (e2e/support.ts) waits for the fade before every axe check that follows a dialog or sheet: TC016, TC034, TC020,
     # TC024 (x2 tests) and TC057 (filter sheet). This job runs those 8 tests 10 times with no retry on four browsers.
+    # Round 8: the tests whose nearby-response wait was fixed (TC027 x2, TC036; TC065 proximity x2 in the cross project,
+    # run with --no-deps after the first step has written the admin session) also run 10 times with no retry.
     # Temporary: removed once the 10/10 results are recorded.
-    name: T-17 dialog axe tests repeated 10 times on ${{ matrix.browser }} (axe colour contrast)
+    name: T-17 dialog axe and nearby-wait tests repeated 10 times on ${{ matrix.browser }} (no retry)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -682,6 +684,26 @@ jobs:
           NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=${{ matrix.browser }} --retries=0 --repeat-each=10
           -g "TC016_on_your_own|TC034_TC046_TC049|TC024_delete_an_unused|TC020_add_with_both|TC024_categories_page|TC057_filter_sheet"
           tc011-users.spec.ts tc034-tc049-details.spec.ts tc020-tc024-categories.spec.ts tc057-tc059-asset-list.spec.ts
+      - name: Nearby-wait tests x10 on ${{ matrix.browser }}, no retry (TC027 x2, TC036)
+        if: always()
+        working-directory: web
+        env:
+          E2E_BASE_URL: https://localhost:8443
+          E2E_INSECURE_LOCAL: ${{ matrix.browser == 'firefox' && '1' || '0' }}
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: test-results/nearby-junit.xml
+        run: >-
+          NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=${{ matrix.browser }} --retries=0 --repeat-each=10
+          --reporter=list,junit -g "TC027_required_fields|TC036_a_click_places" tc027-tc039-asset-form.spec.ts
+      - name: Nearby-wait test x10 on ${{ matrix.browser }}-cross, no retry (TC065 proximity panel AR, EN)
+        if: always()
+        working-directory: web
+        env:
+          E2E_BASE_URL: https://localhost:8443
+          E2E_INSECURE_LOCAL: ${{ matrix.browser == 'firefox' && '1' || '0' }}
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: test-results/nearby-cross-junit.xml
+        run: >-
+          NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=${{ matrix.browser }}-cross --no-deps --retries=0 --repeat-each=10
+          --reporter=list,junit -g "TC065_markup_is_text_in_the_proximity_panel" t17-cross-screen.spec.ts
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
