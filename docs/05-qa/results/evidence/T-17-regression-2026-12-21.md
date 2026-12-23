@@ -521,3 +521,10 @@ Temporary test in `chromium-cross` (removed). It creates one category with the c
 
 ### 17.5 #119 date inputs measured (decision 5)
 Computed `::placeholder` colour in Chromium, run 51321065320, at 1366 px (date popover open) and 390 px (filter sheet open), AR and EN: the toolbar search and **both date inputs** (`.date-field`, not `.field`) are **rgb(117, 117, 117) = #757575**; `--muted` on the page is #56626d. The issue body now gives the measured values instead of "not measured".
+
+## 18. Round 7: Q4 for 13 baselines and the overflow defect (AI Lead, 2026-12-23)
+- **Q4 approved by the AI Lead for the 13 baselines in use** of the review set (contact sheet of run 51322741266): 9 from `a67fae2`, 4 from `3494a6e`. SHA-256 of the committed bytes = the sheet's hashes (checked, 13 of 13). The record is `approvals.md` §G3, row "(T-17, Q4, D-63)", with evidence `docs/decisions/evidence/2026-12-23-ai-lead-q4-tc081-baselines.md`; see also D-63 (10).
+  - The 2 superseded `a67fae2` versions are not approved.
+  - Any later baseline regeneration needs a new contact sheet and a new review.
+  - TC-081 stays **Fail** (38 of 48): the differences are decided separately (§16–§17, Q81).
+- **#122** (defect, RV-AR-31): long words without spaces overflow at 390 px. Measured on the categories page (§17.3): 20 unbroken characters → 391–398 px; the cross-screen names (31 + 23) → 609–612 px; 100 characters → 871–926 px. The issue lists every screen with user-entered text and a regression test with a 100-character name without spaces at 390 px in AR and EN. Not fixed in #110.
