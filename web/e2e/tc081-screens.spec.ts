@@ -23,6 +23,10 @@ type Region = {
   // Both sides: elements whose size is fixed before the capture, so text that changes width or a list whose rows wrap
   // differently (a live time, names of seeded assets) cannot move the layout. The mask still hides their content.
   pin?: { selector: string; width?: number; height?: number }[];
+  // Both sides: inline styles on page elements (outside the region), set before the capture. Used to top-align the
+  // sign-in form: centred, its top fell on a fractional pixel (194.41 in the app, 181.91 in the prototype), so the
+  // same form rasterised 380 or 381 px tall (round 4, 15.3). Top-aligned at a whole pixel, both sides start the same.
+  layout?: { selector: string; style: Record<string, string> }[];
 };
 type Ctx = { lang: Lang; assetId?: number };
 type Screen = {
@@ -70,7 +74,10 @@ const SCREENS: Screen[] = [
     id: 'scr01-signin', signedOut: true,
     app: (page, { lang }) => app(page, '/login', lang),
     proto: (page, { lang }) => proto(page, '#/login', lang),
-    regions: [{ id: 'form', selector: '.login-form', mask: ['input'], hidePrototype: ['p.help'] }],
+    regions: [{
+      id: 'form', selector: '.login-form', mask: ['input'], hidePrototype: ['p.help'],
+      layout: [{ selector: '.login-main', style: { 'place-items': 'start center', 'padding-top': '32px' } }],
+    }],
   },
   {
     id: 'scr02-dashboard',
@@ -183,6 +190,11 @@ for (const screen of SCREENS) {
                 for (const el of els) (el as HTMLElement).style.display = 'none';
               });
             }
+            for (const rule of region.layout ?? []) {
+              await page.locator(rule.selector).evaluateAll((els, style) => {
+                for (const el of els) for (const [k, v] of Object.entries(style)) (el as HTMLElement).style.setProperty(k, v);
+              }, rule.style);
+            }
             for (const pin of region.pin ?? []) {
               await target.locator(pin.selector).evaluateAll((els, { width, height }) => {
                 for (const el of els) {
@@ -209,6 +221,64 @@ for (const screen of SCREENS) {
               await expect.soft(target).toHaveScreenshot(name, { mask });
             }
           }
+        });
+      });
+    }
+  }
+}
+
+// TEMPORARY (T-17 round 5 measurement, AI Lead decision 5): the page head at 390 px without the prototype's overflow
+// artefact, and the sign-in form box after the top-align (decision 4). Both sides, no assertions. One "M5 " line per
+// region. The head is measured in the DOM at the 390 px viewport (no full-page capture, so no reflow at the document's
+// scroll width) and captured as an element only (masked like HEAD), base64 in the log. Removed after evidence §16.
+const M5 = SCREENS.filter((s) => ['scr01-signin', 'scr03-map', 'scr04-list', 'scr09-categories', 'scr10-users'].includes(s.id));
+for (const screen of M5) {
+  for (const lang of LANGS) {
+    for (const size of WIDTHS) {
+      if (screen.id !== 'scr01-signin' && size.width > 1000) continue;
+      test.describe(`M5 ${screen.id} ${lang} ${size.name}`, () => {
+        if (screen.signedOut) test.use({ storageState: SIGNED_OUT });
+        test(`T17_measure5_${screen.id}_${lang}_${size.name}`, async ({ page }) => {
+          await page.setViewportSize({ width: size.width, height: size.height });
+          const ctx: Ctx = { lang };
+          await (fromPrototype ? screen.proto(page, ctx) : screen.app(page, ctx));
+          await page.evaluate(() => document.fonts.ready);
+          await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+          const side = fromPrototype ? 'proto' : 'app';
+          if (screen.id === 'scr01-signin') {
+            const region = screen.regions[0]!;
+            for (const rule of region.layout ?? []) {
+              await page.locator(rule.selector).evaluateAll((els, style) => {
+                for (const el of els) for (const [k, v] of Object.entries(style)) (el as HTMLElement).style.setProperty(k, v);
+              }, rule.style);
+            }
+            if (fromPrototype) await page.locator('.login-form p.help').evaluateAll((els) => els.forEach((e) => ((e as HTMLElement).style.display = 'none')));
+            const box = await page.locator('.login-form').evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+            console.log('M5 ' + JSON.stringify({ side, screen: screen.id, lang, size: size.name, form: box }));
+            return;
+          }
+          const head = page.locator('.page-head').first();
+          const dump = await head.evaluate((root) => {
+            const rect = (el: Element | null) => {
+              if (!el) return null;
+              const r = el.getBoundingClientRect();
+              return { x: Math.round(r.x * 10) / 10, y: Math.round(r.y * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 };
+            };
+            const h1 = root.querySelector('h1');
+            const count = root.querySelector('.count');
+            const lh = h1 ? parseFloat(getComputedStyle(h1).lineHeight) : 0;
+            return {
+              scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth,
+              dir: document.documentElement.dir, head: rect(root), flexWrap: getComputedStyle(root).flexWrap,
+              h1: rect(h1), h1LineHeight: lh, h1Lines: h1 && lh ? Math.round(h1.getBoundingClientRect().height / lh) : null,
+              h1Text: (h1?.childNodes[0]?.textContent ?? '').trim(),
+              count: rect(count), countInsideH1: !!count?.closest('h1'),
+              children: Array.from(root.children).map((c) => ({ t: c.tagName.toLowerCase(), cls: String(c.getAttribute('class') ?? ''), ...rect(c) })),
+              buttons: Array.from(root.querySelectorAll('a, button')).map((b) => ({ t: (b.textContent ?? '').trim().slice(0, 20), ...rect(b) })),
+            };
+          });
+          const png = await head.screenshot({ mask: [head.locator('.count')], animations: 'disabled', caret: 'hide', scale: 'css' });
+          console.log('M5 ' + JSON.stringify({ side, screen: screen.id, lang, size: size.name, ...dump, png: png.toString('base64') }));
         });
       });
     }
