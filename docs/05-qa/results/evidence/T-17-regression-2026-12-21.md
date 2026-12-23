@@ -528,3 +528,25 @@ Computed `::placeholder` colour in Chromium, run 51321065320, at 1366 px (date p
   - Any later baseline regeneration needs a new contact sheet and a new review.
   - TC-081 stays **Fail** (38 of 48): the differences are decided separately (§16–§17, Q81).
 - **#122** (defect, RV-AR-31): long words without spaces overflow at 390 px. Measured on the categories page (§17.3): 20 unbroken characters → 391–398 px; the cross-screen names (31 + 23) → 609–612 px; 100 characters → 871–926 px. The issue lists every screen with user-entered text and a regression test with a 100-character name without spaces at 390 px in AR and EN. Not fixed in #110.
+
+## 19. Round 8: TC-027 test race (AI Lead decision: a test race, not a flaky app)
+- **Failed run:** CI run 51334417796 (head `73e6e4f`, docs-only commit).
+  - **Attempt 1:** E2E job https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/51334417796/job/158589565472 failed. `TC027_required_fields_block_the_save_then_a_full_registration_succeeds_ar_390px` on chromium failed on its first try and on Playwright's retry: `expect(new URL((await checked).url()).searchParams.has('categoryId')).toBe(false)` received `true` (`tc027-tc039-asset-form.spec.ts:70` at that commit). 134 passed; the cross-screen tests did not run.
+  - **Attempt 2 (re-run of the failed jobs):** E2E job https://github.com/osamaalaa197/AI-Assisted-Software-Development/actions/runs/51334417796/job/158593512457 passed, 143 of 143.
+- **Cause:** placing the marker sends two `GET /api/assets/nearby` requests in parallel. One is the inside-KSA check, `?lat&lng` with no `categoryId` (`web/src/features/assets/api/assets.ts` line 37, T-09 Q6). The other, sent once a category is chosen, is the same-category check with `categoryId` (line 71, T-10). Their answers come in any order. The test waited for the **first** nearby answer and assumed it was the inside-KSA one; in attempt 1 the same-category answer came first.
+- **Fix (test code only, `e79f907`):**
+  - `isInsideKsaCheck(url)`: path `/api/assets/nearby`, with `lat` and `lng`, without `categoryId`. TC027 (AR, EN) waits for that response with status 200. TC036 uses the same predicate; no category is chosen there, so only that check runs, but its wait no longer accepts any nearby answer.
+  - **Same pattern elsewhere (grep of `waitForResponse`, `waitForRequest` and response listeners in `web/e2e`):** `t17-cross-screen.spec.ts` TC065 (proximity panel) waited for the first nearby answer on the edit page; it now waits for the same-category check of its own category (`categoryId` = the test's category). `tc040-tc045-proximity.spec.ts` (`nearbyResponse`, `nearbyResponseFor`) already matches on `categoryId`, and `nearbyResponseFor` also on the category id and the moved longitude: unchanged. No other test waits for a response.
+- **Repeat ×10, no retry (run 51337540936, head `7fd63c4`; job "T-17 dialog axe and nearby-wait tests repeated 10 times"):**
+
+| Browser (job) | TC027 AR, EN + TC036 (3 tests ×10) | TC065 proximity AR, EN, cross project with `--no-deps` (2 ×10) | Dialog set (8 ×10) |
+|---|---|---|---|
+| webkit (158600192939) | 30/30 | 20/20 | 80/80 |
+| chrome (158600193728) | 30/30 | 20/20 | 80/80 |
+| msedge (158600193264) | 30/30 | 20/20 | 80/80 |
+| firefox (158600193277) | 30/30 | 20/20 | 80/80 |
+
+  The same run's E2E job passed 143 of 143.
+- **CI on `7fd63c4`:** all 20 jobs of `ci.yml` and `traceability.yml` were checked.
+  - 18 succeed. `T-15 performance proof` was first **cancelled** by its 10-minute timeout while installing npm packages and Chromium (no test step reached; job 158600193173). Its re-run succeeded (job 158607464747).
+  - `tc081-screens` is red by design (38 of 48, D-64). `backlog-sync` is skipped (push to main only).
