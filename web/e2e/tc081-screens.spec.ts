@@ -278,7 +278,24 @@ for (const screen of M5) {
             };
           });
           const png = await head.screenshot({ mask: [head.locator('.count')], animations: 'disabled', caret: 'hide', scale: 'css' });
-          console.log('M5 ' + JSON.stringify({ side, screen: screen.id, lang, size: size.name, ...dump, png: png.toString('base64') }));
+          // v2: what sticks out past the viewport (largest first), then the same capture with horizontal overflow hidden on
+          // both sides, to tell an RTL scroll offset of the capture from a real difference in the head.
+          const outside = await page.evaluate(() => {
+            const cw = document.documentElement.clientWidth;
+            return Array.from(document.querySelectorAll('body *'))
+              .map((el) => ({ el, r: el.getBoundingClientRect() }))
+              .filter(({ r }) => r.width > 0 && (r.right > cw + 0.5 || r.left < -0.5))
+              .sort((a, b) => b.r.width - a.r.width).slice(0, 12)
+              .map(({ el, r }) => ({
+                t: el.tagName.toLowerCase(), cls: String(el.getAttribute('class') ?? '').slice(0, 30),
+                tx: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 50), l: Math.round(r.left), w: Math.round(r.width),
+                ws: getComputedStyle(el).whiteSpace, ow: getComputedStyle(el).overflowWrap, ox: getComputedStyle(el).overflowX,
+              }));
+          });
+          await page.evaluate(() => { for (const el of [document.documentElement, document.body]) el.style.setProperty('overflow-x', 'hidden'); window.scrollTo(0, 0); });
+          const png2 = await head.screenshot({ mask: [head.locator('.count')], animations: 'disabled', caret: 'hide', scale: 'css' });
+          const rows = await page.locator('main table tbody tr').count().catch(() => 0);
+          console.log('M5 ' + JSON.stringify({ side, screen: screen.id, lang, size: size.name, ...dump, rows, outside, png: png.toString('base64'), png2: png2.toString('base64') }));
         });
       });
     }
