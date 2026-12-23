@@ -29,23 +29,16 @@ public static class RequestProtection
 
     public static void AddGeoAssetsRequestProtection(this WebApplicationBuilder builder)
     {
-        // Hosting:BehindTlsProxy (e.g. Render, Back4App): the proxy terminates TLS and forwards plain HTTP, so
-        // without X-Forwarded-Proto the app sees every request as HTTP and the antiforgery system's
-        // Cookie.SecurePolicy = Always throws "the current request is not an SSL request". Forwarding the scheme
-        // here is independent of the client-IP trust decision below (RV-SEC-35): it does not widen who the app
-        // trusts to report the caller's address, only lets it recognise the edge's own TLS termination.
         var behindTlsProxy = builder.Configuration.GetValue<bool>("Hosting:BehindTlsProxy");
         var proxies = KnownProxies(builder.Configuration["ForwardedHeaders:KnownProxies"]);
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
-            options.ForwardedHeaders = ForwardedHeaders.None;
-            if (proxies.Count > 0) options.ForwardedHeaders |= ForwardedHeaders.XForwardedFor;
-            if (behindTlsProxy) options.ForwardedHeaders |= ForwardedHeaders.XForwardedProto;
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
             options.KnownProxies.Clear();          // no loopback default: only configured proxies (RV-SEC-35)
             options.KnownIPNetworks.Clear();
             foreach (var proxy in proxies) options.KnownProxies.Add(proxy);
         });
-        builder.Services.AddSingleton(new ConfiguredProxies(proxies.Count > 0 || behindTlsProxy));
+        builder.Services.AddSingleton(new ProxySettings(proxies.Count > 0, behindTlsProxy));
 
         builder.Services.AddRateLimiter(options =>
         {
@@ -104,10 +97,28 @@ public static class RequestProtection
     /// </summary>
     public static void UseGeoAssetsForwardedHeaders(this WebApplication app)
     {
-        if (app.Services.GetRequiredService<ConfiguredProxies>().Any) app.UseForwardedHeaders();
+        var settings = app.Services.GetRequiredService<ProxySettings>();
+        if (settings.KnownProxiesConfigured) app.UseForwardedHeaders();
+
+        // Hosting:BehindTlsProxy (e.g. Render, Back4App): the platform's edge already terminated TLS before
+        // forwarding plain HTTP to this container, so every request reaching Kestrel here did arrive over HTTPS
+        // even though this last hop is not. Antiforgery's Cookie.SecurePolicy = Always (DefaultAntiforgery.
+        // CheckSSLConfig) and any other Secure-cookie code need Request.IsHttps to reflect that, or they throw
+        // "the current request is not an SSL request" / silently drop Secure cookies. Forwarded-header detection
+        // depends on the proxy actually sending X-Forwarded-Proto, which isn't guaranteed, so this sets the scheme
+        // directly instead. It is independent of the client-IP trust decision above (RV-SEC-35): it does not widen
+        // who the app trusts to report the caller's address, only lets it recognise the edge's own TLS termination.
+        if (settings.BehindTlsProxy)
+        {
+            app.Use(async (context, next) =>
+            {
+                context.Request.Scheme = "https";
+                await next(context);
+            });
+        }
     }
 
-    private sealed record ConfiguredProxies(bool Any);
+    private sealed record ProxySettings(bool KnownProxiesConfigured, bool BehindTlsProxy);
 
     /// <summary>
     /// After authorization: every POST/PUT/PATCH/DELETE needs a valid token for the current user unless its endpoint
