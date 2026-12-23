@@ -9,6 +9,16 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.E2E_BASE_URL ?? 'https://localhost:8443';
 const ADMIN_STATE = 'e2e/.auth/admin.json'; // written by e2e/auth.setup.ts (same path as ADMIN_STATE in e2e/support.ts)
 
+// Browsers of the main suite (chromium, webkit: the e2e job) and of the T-17 regression job: the branded Chrome and Edge
+// channels and Firefox (TC-072). Every project reads the same admin session and runs at 1366 x 768 unless the test sets a viewport.
+const BROWSERS = [
+  { name: 'chromium', device: devices['Desktop Chrome'] },
+  { name: 'webkit', device: devices['Desktop Safari'] },
+  { name: 'chrome', device: { ...devices['Desktop Chrome'], channel: 'chrome' } },
+  { name: 'msedge', device: { ...devices['Desktop Edge'], channel: 'msedge' } },
+  { name: 'firefox', device: devices['Desktop Firefox'] },
+];
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -30,18 +40,22 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
-      dependencies: ['setup'],
-      testIgnore: [/tc081-visual/, /performance\.spec\.ts$/],
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
-      dependencies: ['setup'],
-      testIgnore: [/tc081-visual/, /performance\.spec\.ts$/],
-    },
+    ...BROWSERS.flatMap((browser) => [
+      {
+        name: browser.name,
+        use: { ...browser.device, viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
+        dependencies: ['setup'],
+        testIgnore: [/tc081-visual/, /tc081-screens/, /t17-cross-screen/, /performance\.spec\.ts$/],
+      },
+      {
+        // T-17: the cross-screen tests create assets and categories with hostile names and archive assets. They run
+        // after the browser's other tests so they cannot change the counts or the layout those tests read.
+        name: `${browser.name}-cross`,
+        use: { ...browser.device, viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
+        dependencies: [browser.name],
+        testMatch: /t17-cross-screen/,
+      },
+    ]),
     {
       name: 't15-performance',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 }, storageState: ADMIN_STATE },
@@ -49,5 +63,17 @@ export default defineConfig({
       testMatch: /performance\.spec\.ts$/,
     },
     { name: 'visual', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } }, testMatch: /tc081-visual/ },
+    {
+      // T-17 TC-081 on every screen: app against the prototype baselines, data masked. Baseline capture
+      // (BASELINE=prototype) reads only the prototype, so it needs neither the stack nor the admin session.
+      name: 'visual-screens',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1366, height: 768 },
+        storageState: process.env.BASELINE === 'prototype' ? undefined : ADMIN_STATE,
+      },
+      dependencies: process.env.BASELINE === 'prototype' ? [] : ['setup'],
+      testMatch: /tc081-screens/,
+    },
   ],
 });

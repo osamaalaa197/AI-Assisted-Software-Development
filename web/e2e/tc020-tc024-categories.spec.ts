@@ -4,7 +4,7 @@
 // rename shows at once. axe is clean on the page and in each dialog, in Arabic and English, and the page has no
 // horizontal overflow at 390 px (RV-AR-31). Names are unique per run: the database is shared by every test.
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations, LANGS, strings, text, useLang } from './support';
+import { expectNoAxeViolations, LANGS, strings, text, useLang, waitForDialogSettled } from './support';
 
 const errors = strings.en.errors as Record<string, Record<string, string> | string>;
 const unique = (prefix: string) => `${prefix} ${Math.random().toString(36).slice(2, 10)}`;
@@ -35,6 +35,7 @@ test('TC024_delete_an_unused_category_removes_it', async ({ page }) => {
   await row.getByRole('button', { name: `${text('en', 'del')}: ${nameEn}` }).click();
   const dialog = page.getByRole('dialog', { name: text('en', 'delCatQ') });
   await expect(dialog.getByText(nameEn)).toBeVisible();
+  await waitForDialogSettled(dialog); // 0.2 s fade-in: axe would read a blended colour
   await expectNoAxeViolations(page);
   await page.keyboard.press('Enter'); // focus is on Delete: Enter = confirm (ui-spec §13)
 
@@ -51,6 +52,7 @@ test('TC020_add_with_both_names_and_a_blank_name_is_required', async ({ page }) 
   await expect(nameEn).toHaveAttribute('aria-invalid', 'true');
   await expect(nameEn).toHaveAccessibleDescription((errors.REQUIRED as Record<string, string>).general!);
   await expect(nameEn).toBeFocused();
+  await waitForDialogSettled(dialog);
   await expectNoAxeViolations(page); // dialog with an error shown
 
   const english = unique('Added');
@@ -89,7 +91,7 @@ for (const lang of LANGS) {
     await expect(page.getByRole('row').nth(1)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: text(lang, 'addCat') }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await waitForDialogSettled(page.getByRole('dialog')); // visible and its fade-in finished
     await expectNoAxeViolations(page);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();

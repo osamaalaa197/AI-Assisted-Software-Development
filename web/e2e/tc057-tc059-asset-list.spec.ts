@@ -3,7 +3,7 @@
 // its field; TC-059 (E part): 20 per page, newest first, «Page 1 of 2». The test creates its own category and assets
 // through the API (unique names; the database is shared by every test and seed rows may be deleted by TC-076).
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations, strings, text, useLang } from './support';
+import { expectNoAxeViolations, strings, text, useLang, waitForDialogSettled } from './support';
 
 const errors = strings.en.errors as Record<string, Record<string, string> | string>;
 const unique = (prefix: string) => `${prefix} ${Math.random().toString(36).slice(2, 10)}`;
@@ -124,7 +124,7 @@ test.describe('phone', () => {
     const opener = page.getByRole('button', { name: new RegExp(`^${text('ar', 'filters')}`) }); // the name carries the active-filter count
     await opener.click();
     const sheet = page.getByRole('dialog', { name: text('ar', 'filters'), exact: true });
-    await expect(sheet).toBeVisible();
+    await waitForDialogSettled(sheet); // the sheet has no animation today; the helper keeps axe safe if one is added
     await expectNoAxeViolations(page);
     await sheet.getByRole('button', { name: text('ar', 'OUT') }).click();
     await page.keyboard.press('Escape');
