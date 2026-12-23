@@ -110,6 +110,7 @@ public static class RequestProtection
         // who the app trusts to report the caller's address, only lets it recognise the edge's own TLS termination.
         if (settings.BehindTlsProxy)
         {
+            app.Logger.LogWarning("GEOASSETS_SCHEME_OVERRIDE_ACTIVE: forcing Request.Scheme=https on every request (Hosting:BehindTlsProxy=true).");
             app.Use(async (context, next) =>
             {
                 context.Request.Scheme = "https";
