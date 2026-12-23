@@ -30,7 +30,7 @@ Built from the artifact `tc081-screens-differences` of run 50864453590 (`screens
 | **F. Proximity panel** | SCR-08 proximity (edit form) · AR, EN · 1366 and 390 | 4 | `.note.warn` 1366: 645×103→100 (0.15–0.22); 390: AR 420→320 (0.40), EN 464→320 (0.41) | `screens-scr08-proximity-panel-en-390-diff.png` | (1) **App defect:** the heading reads "1 assets of the same category within 10 m". The app uses `errors.proxCount` (en.json line 88) for every count with no `_one` key, and T-02 Q4 says the plural form is an i18next plural key. The prototype reads "1 asset …". (2) **Missing element:** the app does not show the prototype's paragraph "Make sure it is not the same asset. You can save anyway, move the marker, or open the existing asset." (`proxNote`): it is not among the T-10 Q6 rows. (3) Icon: the prototype uses a warning triangle, the app a circle icon. (4) Width: the prototype's panel is 420–464 px in a 390 px viewport (prototype overflow, as in E1) | **App defect (1), missing element (2) — decision needed, icon (3) — design decision, width (4) — prototype-only** |
 | **G. Delete dialog body** | SCR-07 delete · AR, EN · 1366 and 390 | 4 | `dialog[open]` 1366: 460×188→220 (AR, 0.18), →244 (EN, 0.25); 390: 352×192→248 (AR, 0.25), 216→248 (EN, 0.17) | `screens-scr07-delete-dialog-dialog-en-1366-diff.png` | The prototype puts the asset number and name in one paragraph (`prototype index.html:1021`, `delBody`). The app puts the name on its own paragraph and the sentence "AST-… will be removed from lists, the map and the dashboard." in a second (accessibility snapshot in `error-context.md`) | **Content and layout difference** (app vs prototype). Decide which is the approved copy |
 | **H. User dialog height** | SCR-11 user dialog · AR, EN · 1366 and 390 | 4 | 1366: 460×514→510 (size only); 390: 352×518→520 (AR 0.16, EN 0.06) | `screens-scr11-user-dialog-dialog-en-390-diff.png` | 2–4 px vertical difference. Same family as cause C (control height) — **not yet checked** | **Minor — needs a decision**; likely the same control-height cause as C |
-| **I. AR head wrap at 390** | SCR-09 categories AR 390 (1 test), SCR-10 users AR 390 (1 test) | 2 | `.page-head` same width 352 (prototype 216 tall → app 248 tall); ratio 0.71 (categories) and 0.29 (users) | `screens-scr09-categories-head-ar-390-diff.png`, `screens-scr10-users-head-ar-390-diff.png` | In Arabic at 390 px the app puts the title on its own line above the add button (head 32 px taller). The prototype keeps title and button on one line. EN 390 passes for both screens | **Layout difference at 390 px, RTL only — app behaviour to decide** (it does not overflow the element). Connected to the overflow question in §4 |
+| **I. AR head wrap at 390** *(corrected in §16.5: no head difference on these two screens; the failure is the prototype's overflow)* | SCR-09 categories AR 390 (1 test), SCR-10 users AR 390 (1 test) | 2 | `.page-head` same width 352 (prototype 216 tall → app 248 tall); ratio 0.71 (categories) and 0.29 (users) | `screens-scr09-categories-head-ar-390-diff.png`, `screens-scr10-users-head-ar-390-diff.png` | In Arabic at 390 px the app puts the title on its own line above the add button (head 32 px taller). The prototype keeps title and button on one line. EN 390 passes for both screens | **Layout difference at 390 px, RTL only — app behaviour to decide** (it does not overflow the element). Connected to the overflow question in §4 |
 
 **Count check:** A 4 + B 4 + C 8 + D 4 + E1 4 + E2 2 + F 4 + G 4 + H 4 + I 2 = **40 tests** (SCR-06 counts once for new and edit).
 
@@ -270,8 +270,8 @@ Source: the compare run's error for each test (`scratchpad/compare-failures.txt`
 | scr08 proximity, AR, 390 | F (real) | **real (F)** |
 | scr08 proximity, EN, 1366 | F (real) | **real (F)** |
 | scr08 proximity, EN, 390 | F (real) | **real (F)** |
-| scr09 categories, AR, 390 | I (count placement, accepted) | resolved (accepted) |
-| scr10 users, AR, 390 | I (accepted) | resolved (accepted) |
+| scr09 categories, AR, 390 | ~~I (count placement, accepted)~~ → prototype overflow at 390 (comparison artefact; this screen has no count), §16.5 | resolved (artefact) |
+| scr10 users, AR, 390 | ~~I (accepted)~~ → prototype overflow at 390 (comparison artefact; this screen has no count), §16.5 | resolved (artefact) |
 | scr11 user dialog, AR, 1366 | 4 px (the app is shorter; not measured) | open |
 | scr11 user dialog, AR, 390 | C (2 px) | resolved (accepted) |
 | scr11 user dialog, EN, 1366 | 4 px, not measured | open |
@@ -285,7 +285,7 @@ Source: the compare run's error for each test (`scratchpad/compare-failures.txt`
 ### 14.6 Accepted, pending BO acceptance (not applied; record only)
 - **C, prototype below spec:** the app's fields are 44 px on mobile (RV-AR-10); the prototype's are 42 px. **Accepted, pending BO acceptance (prototype below spec).** Do not change the app.
 - **B, labelled refresh button:** decided in T-14 Q3 (option A, "Refresh data" label). **Accepted, pending BO acceptance.** It causes the head to wrap at 390 px (87 px against 44 px) and the 40 px button against the prototype's 32 px icon button at 1366 px.
-- **I, count placement:** the app keeps the count beside the buttons; the prototype puts it inside the heading. **Accepted, pending BO acceptance.** Not a defect.
+- **I, count placement:** the app keeps the count beside the buttons; the prototype puts it inside the heading. **Accepted, pending BO acceptance.** Not a defect. *(Scope corrected in §16.5: SCR-03 and SCR-04 only.)*
 
 ### 14.7 Open questions
 - **Q78** (delete dialog wording), **Q79** (proximity note): BO queries, see `docs/decisions/bo-queries.md`.
@@ -314,7 +314,7 @@ Spec: SCR-05 says "all fields + photo + mini map on one page" and nothing about 
 ### 15.3 The 11 open tests (round 4), each with its cause
 | Test | Measured cause | Class | Where it goes |
 |---|---|---|---|
-| scr01 sign-in AR and EN, 1366 (1 px height) | The form sits 12.5 px higher in the app (top 194.41 against 181.91 in the prototype). Its content is identical inside (every field and button at the same offset). A centred box with a half-pixel edge differs by one row: 380 against 381 px | **noise** (comparison sensitivity; no visible difference inside the form) | Decision for the user: a 1-px tolerance for this region (not built) |
+| scr01 sign-in AR and EN, 1366 (1 px height) | The form sits 12.5 px higher in the app (top 194.41 against 181.91 in the prototype). Its content is identical inside (every field and button at the same offset). A centred box with a half-pixel edge differs by one row: 380 against 381 px | **noise** (comparison sensitivity; no visible difference inside the form) | Decision for the user: a 1-px tolerance for this region (not built). *Round 5: no tolerance; the form is top-aligned on both sides and both tests pass (§16.3)* |
 | scr03 map AR and EN, 1366 (toolbar, 2 px) | The category control: the app has the multi-select disclosure (170 × 42 px), the prototype a single native `select` (148 × 44 px). This moves the search box by 22 px and the toolbar by 2 px. ui-spec §43 says "Category multi-select" | **real**, design: the app follows the written spec | Question for the BO (not yet a query; see 15.5) |
 | scr03 map EN, 390 (toolbar) | The search input's placeholder: the app shows the browser default #757575, the prototype the token `--muted` #56626D. `field.css` line 8 sets the token only inside `.field`, and this input is not inside `.field` | **real**, CSS | **New defect candidate, not yet an issue** (not in #114, which covers sizes). The AR text is shorter, so its difference stays under the 2 % threshold. Question for the user: open it? |
 | scr03 map EN, 390 (heading) | The page heading is "Map" in the app (EN and AR «الخريطة») and "Assets" in the prototype (both modes). screen-specs SCR-03 is titled "Assets — Map view" | **real** text difference against the written title | Question for the BO / AI Lead (not yet a query) |
@@ -327,7 +327,7 @@ Spec: SCR-05 says "all fields + photo + mini map on one page" and nothing about 
 Totals of the 11 open tests: 2 noise (scr01 1366), 1 comparison artefact (scr06 new AR 390), 8 real (4 category control, 2 placeholder colour, 2 help line; the scr03 EN 390 and scr04 EN 1366 also carry the title and column widths).
 
 ### 15.4 Prototype overflow at 390 px (new)
-`document.documentElement.scrollWidth` at 390 px in the prototype (CI run 50929699731): scr06 new AR 402, EN 446; scr06 edit AR 475, EN 519; scr08 AR 475, EN 519; scr09 AR 446, EN 444; scr10 AR 434, EN 460; scr11 dialog AR 434, EN 460. The app is 390 px on every screen. The prototype is therefore wider than the screen on these screens, and the full-page captures are taken at the wider width. This affects every AR 390 comparison on those screens, including the heading differences recorded as **I** (scr09 and scr10 AR 390). **Not yet separated:** how much of each I difference is this reflow. It is recorded as a limit of the comparison, not as an app defect.
+`document.documentElement.scrollWidth` at 390 px in the prototype (CI run 50929699731): scr06 new AR 402, EN 446; scr06 edit AR 475, EN 519; scr08 AR 475, EN 519; scr09 AR 446, EN 444; scr10 AR 434, EN 460; scr11 dialog AR 434, EN 460. The app is 390 px on every screen. The prototype is therefore wider than the screen on these screens, and the full-page captures are taken at the wider width. This affects every AR 390 comparison on those screens, including the heading differences recorded as **I** (scr09 and scr10 AR 390). *(Separated in §16.5.)* **Not yet separated:** how much of each I difference is this reflow. It is recorded as a limit of the comparison, not as an app defect.
 
 ### 15.5 Questions that are not BO queries yet (the AI Lead decides whether to open them)
 1. The category control: ui-spec §43 says "Category multi-select"; the prototype shows a single select.
@@ -346,7 +346,8 @@ Totals of the 11 open tests: 2 noise (scr01 1366), 1 comparison artefact (scr06 
 ### 15.7 Accepted by the BO (recorded only, pending BO acceptance)
 - **C, prototype below spec:** the app's mobile fields and buttons are 44 px (RV-AR-10); the prototype's fields are 42 px. The app is not changed to match.
 - **Refresh button (T-14 Q3, option A):** the labelled "Refresh data" button. Side effect the BO must see: the dashboard head wraps at 390 px (87 px against 44 px) and the button is 40 px at 1366 px against the prototype's 32 px icon.
-- **Count placement (I):** the count stays beside the buttons. Not a defect. Its 390 px AR differences may include the prototype overflow (15.4), not yet separated.
+- **Count placement (I):** the count stays beside the buttons. Not a defect. Its 390 px AR differences may include the prototype overflow (15.4), not yet separated. *(Separated in §16.5: count placement applies to SCR-03 and SCR-04, which do not overflow; SCR-09 and SCR-10 have no count, and their AR 390 failure is the prototype overflow.)*
+- **Category control** (round 5, AI Lead decision 2): **accepted by BO (prototype differs from spec)**. The app follows ui-spec §43 "Category multi-select" (disclosure, 170 × 42 px); the prototype shows a single native `select` (148 × 44 px). It moves the search box by 22 px and the toolbar by 2 px at 1366 px (scr03 and scr04 toolbar, §15.3). No issue is opened. Like the items above, it is recorded here pending the BO's own acceptance (no entry in `approvals.md`).
 
 ### 15.8 Flake: TC-034 EN, WebKit (new in run 50927658306)
 `tc034-tc049-details.spec.ts:51`, "admin opens details then archives and returns to the list (EN)", WebKit: axe reported `color-contrast` on the delete dialog's title and text during its 0.2 s fade (fg #dadddd on #f5f7f6, 1.27:1). The same mechanism as TC-016 (D-63 Q3). It passed on the next run (50929699731). **Not fixed here.** If it repeats, the same animation wait used in `tc011-users.spec.ts` can be applied to this test.
@@ -361,3 +362,95 @@ Totals of the 11 open tests: 2 noise (scr01 1366), 1 comparison artefact (scr06 
 | #115 | D: asset details layout (label above value on mobile; label column and row spacing) | none written; prototype (not approved): **BO question** | table in 15.2 |
 
 The re-test for each issue is in its body (the TC-081 screen and region, plus the TC).
+
+## 16. Round 5: AI Lead decisions 1–9 (CI runs 51309179747 on `09b8093` and 51311337574 on `0ee92fd`; temporary measurement removed in `91223d1`)
+
+Nothing in this section accepts, waives or widens anything. Q4 stays open: the TC-081 baselines are pending AI Lead review.
+
+### 16.1 Issues (decisions 1 and 2)
+| Issue | What | Label | Basis |
+|---|---|---|---|
+| #115 | D: asset details layout, **relabelled** from `defect` to `bo-question` (no written rule); measurements kept (§15.2); comment added | `bo-question` | none written; prototype only |
+| #119 | Placeholder colour: toolbar search (and, by the CSS, the two date inputs) use the browser default #757575, not `--muted` #56626D; `field.css` line 8 styles placeholders only inside `.field` | `defect` | ui-spec colour tokens (line 27); prototype global rule `input::placeholder{color:var(--muted)}` (line 132); ADR-014 |
+| #120 | SCR-03 heading and tab title: "Map" / «الخريطة» (AR checked: same problem) against the written title "Assets — Map view" (screen-specs line 31, sitemap line 11) | `defect` | screen-specs SCR-03 |
+| #121 | Tracking: **prototype-only visual differences (pending G2)** — list column widths, password help line (4 px margin, weight 500 against 400), user dialog width (458 against 459 px), proximity panel icon (circle against triangle); related #113, #115, Q78, Q79 | `bo-question` | none written |
+
+- Category control: **no issue**; recorded in §15.7 as "accepted by BO (prototype differs from spec)".
+- **For the AI Lead:** #113 (B) has the same basis as #115 (§15.9: no written rule; the prototype is the only reference, G2 pending) but is still labelled `defect`. Not changed in round 5.
+
+### 16.2 Shared dialog wait (decision 3)
+- **Helper:** `waitForDialogSettled(locator)` in `web/e2e/support.ts`: waits until the element is visible, then until every finite animation on it and its subtree has finished (infinite ones are skipped; a cancelled animation does not throw).
+- **Every axe call after a dialog or sheet (grep of `expectNoAxeViolations`, `axeClean` and `AxeBuilder` in `web/e2e`):**
+
+| File:line | Test | Dialog or sheet |
+|---|---|---|
+| `tc011-users.spec.ts:49` | TC016_on_your_own_row… | edit-user dialog (replaces the inline wait) |
+| `tc034-tc049-details.spec.ts:67` | TC034_TC046_TC049_… (AR, EN) | delete dialog |
+| `tc020-tc024-categories.spec.ts:38` | TC024_delete_an_unused… | delete-category dialog |
+| `tc020-tc024-categories.spec.ts:55` | TC020_add_with_both_names… | add-category dialog with an error |
+| `tc020-tc024-categories.spec.ts:94` | TC024_categories_page_passes_axe… (AR, EN) | add-category dialog |
+| `tc057-tc059-asset-list.spec.ts:127` | TC057_filter_sheet… | filter sheet (no animation today; the wait returns at once) |
+
+  The other axe calls run on pages with no open dialog or sheet: TC001, TC006, TC033, TC050, TC063, TC072 (t17-regression), TC081 shell, TC027 (`axeClean`, form page), TC040 (`axeClean`, proximity panel, not a dialog).
+- **Repeat ×10, no retry** (job "T-17 dialog axe tests repeated 10 times", 8 tests × 10 = 80 per browser, plus the sign-in setup):
+
+| Run (head) | webkit | chrome | msedge | firefox |
+|---|---|---|---|---|
+| 51309179747 (`09b8093`) | 80/80 (job 158503595120) | 80/80 (158503595421) | 80/80 (158503595432) | 80/80 (158503595388) |
+| 51311337574 (`0ee92fd`) | 80/80 (158511004049) | 80/80 (158511004039) | 80/80 (158511004140) | 80/80 (158511004042) |
+
+  The job stays temporary (removed once these results are accepted).
+
+### 16.3 Sign-in 1 px (decision 4): top-aligned, no tolerance change
+- **What was built:** a `layout` option in `tc081-screens.spec.ts`. Before the capture, `.login-main` gets the inline style `place-items: start center; padding-top: 32px` on both sides (app and prototype). The integer-bounds capture was **not needed** and was not built.
+- **Measured (DOM, run 51309179747):** form top 32 px on both sides at 1366 and 390 (was 194.41 against 181.91); height 379.1875 px on both sides at 1366.
+- **Baselines:** the 4 scr01 prototype baselines were regenerated from the contact sheet of run 51309179747 (commit `3494a6e`): 1366 px 381×381 → **381×380** (the app's size); 390 px same size, re-captured strip. Five other files differed in that capture (scr02 head AR ×2, scr04 thead ×2, scr04 toolbar AR: 2–17 px each, at most 5/255, none above the 0.2 colour threshold): capture noise, **not** committed. All baselines are pending Q4.
+- **Result (run 51311337574, `0ee92fd`):** `scr01 AR 1366` and `scr01 EN 1366` **pass**. `scr01 AR 390` and `EN 390` still fail: 390×451 against 390×455 — the accepted item C (the app's 44 px fields against the prototype's 42 px).
+
+### 16.4 TC-081 on `0ee92fd`
+**38 of 48 fail** (was 40). The failing list is the round-4 list minus the two scr01 1366 tests (compared test by test). TC-081 shell: 20 of 20 pass.
+
+### 16.5 Count placement and the prototype overflow at 390 px, separated (decision 5) — **record corrected**
+Measured in the DOM at a 390 px viewport (no full-page capture, so nothing reflows at the document width), plus an element capture of `.page-head` (`.count` masked), compared with the pixelmatch colour rule (threshold 0.2), first as is, then with `overflow-x: hidden` on `html` and `body` on both sides.
+
+| Screen · 390 | Page width (proto / app) | Head (both sides) | Count | Capture as is | Overflow hidden | Reason (corrected) |
+|---|---|---|---|---|---|---|
+| scr03 map AR | 390 / 390 | 362×50, one line, toggle at the same place | proto inside the `h1`; app a separate `span` beside the toggle (x 227.5 against 245; 2.6 px higher) | 9.34 % | 9.34 % | **count placement** + heading text (#120: «الخريطة» against «الأصول») |
+| scr03 map EN | 390 / 390 | same | same pattern | 6.63 % | 6.63 % | count placement + heading text (#120) |
+| scr04 list AR | 390 / 390 | same | same pattern (x 232.5 against 245) | 4.36 % | 4.36 % | **count placement** |
+| scr04 list EN | 390 / 390 | same | same pattern | 5.46 % | 5.46 % | count placement |
+| scr09 categories AR | **446** / 390 (first pass) | 362×44, title and button identical (h1 99 px at x 277, button 145 px at x 14) | **no count on this screen** | 74.64 % | **0.00 %** | **prototype overflow** (its table is 432 px wide with its own mock names): comparison artefact. **Not count placement** |
+| scr09 categories EN | 444 / 390 | identical | none | 0.00 % | 0.00 % | — (passes in TC-081) |
+| scr10 users AR | **434** / 390 | 362×44, identical (h1 128 px, button 156 px) | **none** | 33.97 % | **0.00 %** | **prototype overflow** (table 420 px): comparison artefact. **Not count placement** |
+| scr10 users EN | 460 / 390 | identical | none | 0.00 % | 0.00 % | — (passes in TC-081) |
+
+- **Correction:** §14.5 and §15.7 had "I (count placement)" for scr09 AR 390 and scr10 AR 390. Neither screen has a count, and their heads are identical once the horizontal overflow is hidden. The reason changes to **prototype overflow at 390 px (comparison artefact)**. The rows are marked in §2, §14.5, §15.4 and §15.7.
+- **Count placement** (accepted by the BO, pending his acceptance) now covers only **SCR-03 and SCR-04**, which do not overflow on either side.
+- In the AR capture with overflow, Chromium's RTL scroll origin offsets the element capture; in EN it does not (EN 0 % on both screens). The TC-081 test uses a full-page capture at 390 px, which reflows the prototype at its scroll width (§15.4), so the two AR 390 tests fail for the same artefact.
+
+### 16.6 New finding: the app's categories page overflows at 390 px with long unbroken names (candidate, no issue opened)
+- Same measurement, app side: **first pass** (95 category rows) 390 px wide in AR and EN. **Second pass** of the same job (143 rows, after the cross-screen tests): **609 px (AR) and 612 px (EN)**. The element past the viewport is the `table` (595–598 px wide; `overflow-x: hidden` on the table itself does not clip it).
+- The rows added between the passes come from `t17-cross-screen.spec.ts` (TC-065): category names from `hostile()` and `hostileScript()` in `fixtures.ts` lines 21–22 contain unbroken runs of 22 and 31 characters (`onerror=window.__xss=1>`, `<script>window.__xss=1</script>`). **Which cell widens the table was not measured**; the names are the likely cause.
+- Written rule: RV-AR-31 (no horizontal overflow at 390 px); TC-024 asserts it, on a page without such names. **Question for the AI Lead:** open it as a defect (one or two words without spaces in a category name push the categories page wider than a phone screen)?
+
+### 16.7 CI proposal: TC-081 screens in their own job (decision 6) — **proposal only, not built**
+- **Measured on `4e7c077`:** the E2E job runs **191** tests: setup 1, chromium 53, webkit 53, visual (shell TC-081) 20, visual-screens 48, chromium-cross 8, webkit-cross 8. Without visual-screens, **143** tests stay gating (not 157).
+- **No required checks exist on `main`** (branch protection API: "Branch not protected"; no rulesets). "Gating" is the team's rule "every check green".
+- **ci.yml:**
+  1. `e2e` job: remove `--project=visual-screens` from the Playwright command (143 tests: setup, chromium, webkit, visual shell, both cross projects), and remove its two TC-081-screens steps (compare/diff-sheet and the `tc081-screens-differences` upload).
+  2. New job `tc081-screens` ("T-17 TC-081 screens against the G2 prototype — not gating; pending Q81 and Q4"): same stack steps as `e2e` (checkout, node, mkcert, settings, compose up), Chromium only; runs `npx playwright test --project=visual-screens --output=test-results-screens` with a JUnit file (`test-results-screens/junit.xml`), then the diff sheet, then uploads `tc081-screens-differences` (with the JUnit). **No `continue-on-error`**: the job stays red while differences exist, so the failure stays visible. Side effect: on its own fresh stack it never sees the cross-screen data (§16.6).
+  3. The team rule becomes "CI green = every job green except `tc081-screens`, whose result is TC-081 Fail in `v0.1.csv`" — written in `docs/05-qa/results/README.md` and the DECISION-LOG entry. Optional for the repository owner: branch protection with every other job as a required check.
+- **Traceability:**
+  - `docs/05-qa/results/v0.1.csv`, TC-081: `NotRun` → **`Fail`**, commit = the head reported, evidence = the `tc081-screens` JUnit/job, notes "screens 38 of 48 fail on <sha>; shell 20 of 20 pass; Fail until #111, #112, #114, #119, #120 land or the BO accepts (Q81, #121, #113, #115, Q78, Q79)".
+  - `traceability-matrix.md`: regenerated by `gen-matrix.py` from the CSV (the NFR row's pass count); the defects #111–#114, #119, #120 linked as BUG on the row that holds TC-081.
+  - `DECISION-LOG.md`: one D-entry (engineering decision) with the options: separate non-gating job (proposed); `continue-on-error` in `e2e` (rejected: shows green while failing); `test.fail`/skip annotations (rejected: hides the differences); no change (rejected: 143 passing tests give no gating signal while TC-081 is red).
+- **test-report.py** (`scripts/trace/test-report.py`):
+  - Risk after the split: given only the `e2e` JUnit, TC-081 would see only the 20 passing shell tests and become `Pass` (today `NotRun` only because T-17 is not merged).
+  - Change: a "required parts" guard: TC-081 is `Pass` only when both a `TC081_shell_` and a `TC081_screen_` test of that commit are in the inputs; with the screen part missing it is `NotRun` ("TC081 screen part not in the reports"); one failing screen test makes it `Fail` (as today). Three unit tests in `scripts/trace/test_test_report.py` (both parts pass → Pass; shell only → NotRun; a failing screen test → Fail). README: the screens JUnit becomes a required input. The script's closing hand-check line ("visual comparison TC-081 accepted") stays.
+
+### 16.8 G2 on the BO list (decision 7)
+Added as **Q81** in `docs/decisions/bo-queries.md`: the G2 approval of prototype v1.4.5, with the differences that depend on it (#115, #113, #121, Q78, Q79, the accepted items of §15.7, the baselines of Q4) and those that do not (#111, #112, #114, #119, #120).
+
+### 16.9 Notes
+- The commit message of `3494a6e` uses the word the AI Lead asked not to be written (in the negative, next to "(Q4)"). It claims nothing; changing it would need a force-push (not done).
+- The contact sheet header still prints "TC-081 (test-cases.md) names: G2 prototype v1.4.4", while test-cases.md says v1.4.5 (D-63 Q9). Not changed here.
