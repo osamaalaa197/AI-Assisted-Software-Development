@@ -543,12 +543,14 @@ jobs:
           exit 1
 
   tc016-repeat:
-    # T-17 (AI Lead, part 2 answer 2; decision 2 of the second round): TC016 failed on WebKit with an axe colour-contrast
-    # violation, a blend during the dialog fade. The fix waits for the fade; this job runs it 10 times with no retry on
-    # every T-17 browser. Temporary: removed once the 10/10 results are recorded.
-    name: T-17 TC016 repeated 10 times on ${{ matrix.browser }} (axe colour contrast)
+    # T-17 (AI Lead, part 2 answer 2; decision 2 of the second round; round 5 decision 3): TC016 and TC034 failed on
+    # WebKit with an axe colour-contrast violation, a blend during the dialog fade. The shared helper waitForDialogSettled
+    # (e2e/support.ts) waits for the fade before every axe check that follows a dialog or sheet: TC016, TC034, TC020,
+    # TC024 (x2 tests) and TC057 (filter sheet). This job runs those 8 tests 10 times with no retry on four browsers.
+    # Temporary: removed once the 10/10 results are recorded.
+    name: T-17 dialog axe tests repeated 10 times on ${{ matrix.browser }} (axe colour contrast)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -592,12 +594,15 @@ jobs:
           done
           docker compose -f compose.yaml -f compose.e2e.yaml logs app
           exit 1
-      - name: TC016 x10 on ${{ matrix.browser }}, no retry
+      - name: Dialog and sheet axe tests x10 on ${{ matrix.browser }}, no retry
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
           E2E_INSECURE_LOCAL: ${{ matrix.browser == 'firefox' && '1' || '0' }}
-        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=${{ matrix.browser }} --retries=0 --repeat-each=10 -g TC016_on_your_own tc011-users.spec.ts
+        run: >-
+          NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=${{ matrix.browser }} --retries=0 --repeat-each=10
+          -g "TC016_on_your_own|TC034_TC046_TC049|TC024_delete_an_unused|TC020_add_with_both|TC024_categories_page|TC057_filter_sheet"
+          tc011-users.spec.ts tc034-tc049-details.spec.ts tc020-tc024-categories.spec.ts tc057-tc059-asset-list.spec.ts
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4

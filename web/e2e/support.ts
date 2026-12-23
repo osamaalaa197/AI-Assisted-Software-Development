@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 
 export type Lang = 'ar' | 'en';
 export const LANGS: Lang[] = ['ar', 'en'];
@@ -59,6 +59,24 @@ export async function fakeSession(page: Page, me: { id: number; fullName: string
 /** Language chosen before the page loads (as a returning user). */
 export async function useLang(page: Page, lang: Lang) {
   await page.addInitScript((l) => localStorage.setItem('ga_lang', l), lang);
+}
+
+/**
+ * Waits until a dialog or sheet has finished appearing: every finite animation on the element and its subtree has
+ * ended (infinite ones, such as a skeleton pulse, are ignored). The app's dialogs fade in over 0.2 s (dialog.css,
+ * dlg-pop); during the fade the text colour is a blend with the background, so axe would report a contrast the page
+ * never shows at rest (TC-016 on WebKit, D-63 Q3; TC-034 on WebKit, T-17 round 4). Call it after the dialog is
+ * visible and before expectNoAxeViolations. An element with no animation returns at once.
+ */
+export async function waitForDialogSettled(dialog: Locator) {
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate(async (el) => {
+    await Promise.all(
+      el.getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
 }
 
 /** WCAG 2.1 AA automated check (axe), clean = no violation. */
