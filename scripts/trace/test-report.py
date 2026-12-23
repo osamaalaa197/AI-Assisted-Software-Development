@@ -5,9 +5,11 @@ Reads docs/05-qa/test-cases.md (what must be tested), docs/05-qa/results/<releas
 and optional CI test reports — JUnit XML (Vitest, Playwright) or .trx (dotnet test) — whose test names contain
 the TC id, e.g. TC038_..., plus docs/05-qa/results/ci-jobs.csv (TCs verified by a CI job). Writes the merged CSV back,
 A TC whose tests ran on the Playwright projects chrome, msedge and firefox is Pass only when it passed on all three (T-17).
+A TC made of parts reported by different CI jobs (TC-081: the shell tests in the e2e job, the screen tests in the
+tc081-screens job, D-64) is Pass only when every part is in the reports given; a missing part leaves it NotRun.
 prints coverage / execution / pass rate per feature and the features NOT ready for acceptance (LIFECYCLE.md §2).
 --gate exits 1 if any feature of the release is not ready (use in CI / G5)."""
-import re, sys, csv, os, glob, argparse, datetime, xml.etree.ElementTree as ET
+import re, sys, csv, os, glob, json, argparse, datetime, xml.etree.ElementTree as ET
 ap=argparse.ArgumentParser(); ap.add_argument('--release',required=True); ap.add_argument('--junit',nargs='*',default=[]); ap.add_argument('--gate',action='store_true'); ap.add_argument('--commit',default=os.environ.get('GITHUB_SHA','local'))
 a=ap.parse_args()
 def ids(txt,pre,w=2):
@@ -47,6 +49,10 @@ def tests(f):
         res='Fail' if tc_el.find('failure') is not None or tc_el.find('error') is not None else 'Blocked' if tc_el.find('skipped') is not None else 'Pass'
         yield tc_el.get('name','')+' '+tc_el.get('classname',''), res, host
 BROWSERS3=('chrome','msedge','firefox')   # T-17: Chrome, Edge (branded channels) and Firefox
+# D-64: TCs whose tests come from more than one CI job. TC -> test-name prefixes that must all be present in the reports
+# of the build being reported. TEST_REPORT_PARTS (JSON, same shape) replaces the table; it exists for the unit tests only.
+PARTS=json.loads(os.environ['TEST_REPORT_PARTS']) if os.environ.get('TEST_REPORT_PARTS') else {'TC-081':['TC081_shell_','TC081_screen_']}
+parts_seen={}   # TC -> prefixes of PARTS found in the reports given
 other_fail=set()   # TCs with a failing test that did not run on the three browsers (Vitest, dotnet, Chromium, WebKit)
 per_browser={}   # TC -> {browser: Pass/Fail/Blocked} from the Playwright projects above
 for f in a.junit:
@@ -54,6 +60,8 @@ for f in a.junit:
         m=re.search(r'TC[-_]?(\d{3})',name)
         if not m: continue
         k=f'TC-{int(m.group(1)):03d}'
+        for prefix in PARTS.get(k,[]):
+            if name.startswith(prefix): parts_seen.setdefault(k,set()).add(prefix)
         if host in BROWSERS3:
             b=per_browser.setdefault(k,{})
             b[host]='Fail' if 'Fail' in (res,b.get(host)) else 'Blocked' if 'Blocked' in (res,b.get(host)) else 'Pass'
@@ -82,6 +90,14 @@ if os.path.exists(JOBS):
         if prev and prev.get('commit')==a.commit and prev['result']=='Fail': continue   # a failing named test wins
         if j['tc'] in per_browser and j['result']=='Pass' and (prev or {}).get('result')!='Pass': continue   # a job cannot lift a missing browser
         rows[j['tc']]={'tc':j['tc'],'result':j['result'],'date':j['date'],'commit':j['commit'],'by':'CI','evidence':j['evidence'],'notes':j['notes']}
+# D-64: a TC made of parts from several CI jobs is Pass only when every part is in the reports of this build. A failing
+# part still fails it (above); a missing part turns a Pass into NotRun and names the part.
+for k,prefixes in PARTS.items():
+    r=rows.get(k)
+    if not r or r.get('commit')!=a.commit or r['result']!='Pass': continue
+    missing=[p for p in prefixes if p not in parts_seen.get(k,set())]
+    if missing:
+        r['result']='NotRun'; r['notes']=f'{", ".join(p.rstrip("_") for p in missing)} part not in the reports — {r["notes"]}'
 # TC parts (task-specs shared rule "TC parts", D-39): a TC passes only when its owning task — the one listing it in
 # "Closes." without "(part …)" — is merged; until then a passing part is recorded as NotRun with what has passed.
 # Merged tasks = TIME-LOG §Build rows with a Merged time. A failing part still records Fail.
