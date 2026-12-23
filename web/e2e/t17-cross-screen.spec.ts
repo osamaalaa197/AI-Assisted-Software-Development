@@ -139,7 +139,8 @@ for (const lang of LANGS) {
     await createAsset(page, category.id, neighbourName, offset(4), { notes: hostileScript('notes') });
     const subject = await createAsset(page, category.id, unique('Subject'), RIYADH);
 
-    const answered = page.waitForResponse((r) => r.url().includes('/api/assets/nearby') && r.status() === 200);
+    // The same-category check of this asset's category, by URL and parameters: another nearby request can answer first.
+    const answered = page.waitForResponse((r) => r.url().includes('/api/assets/nearby') && new URL(r.url()).searchParams.get('categoryId') === String(category.id) && r.status() === 200);
     await page.goto(`/assets/${subject.id}/edit`);
     await answered;
     const panel = page.locator('.prox');

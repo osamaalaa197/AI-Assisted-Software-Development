@@ -26,6 +26,11 @@ async function createCategory(page: Page) {
   return { ...names, id: ((await response.json()) as { id: number }).id };
 }
 
+/** The picker's inside-KSA check: GET /api/assets/nearby with a location and no categoryId (T-09 Q6, `assets.ts` line 37). */
+const isInsideKsaCheck = (url: string) => {
+  const u = new URL(url);
+  return u.pathname === '/api/assets/nearby' && u.searchParams.has('lat') && u.searchParams.has('lng') && !u.searchParams.has('categoryId');
+};
 const idOf = (page: Page) => Number(new URL(page.url()).pathname.split('/')[2]);
 const coords = (page: Page) => page.locator('.coords');
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -65,9 +70,12 @@ for (const lang of LANGS) {
     await page.locator('.st-pick label').filter({ hasText: text(lang, 'MAINT') }).click();
     await expect(page.getByRole('radio', { name: text(lang, 'MAINT') })).toBeChecked();
     await page.getByLabel(text(lang, 'notes')).fill('E2E');
-    const checked = page.waitForResponse((r) => r.url().includes('/api/assets/nearby') && r.status() === 200);
+    // Placing the marker sends two checks in parallel: inside-KSA (no categoryId) and, with a category chosen, the
+    // same-category proximity check. Their answers come in any order, so the test waits for the inside-KSA answer by its
+    // URL and parameters, not for the first answer (T-17 round 8: run 51334417796 failed when the other one came first).
+    const checked = page.waitForResponse((r) => isInsideKsaCheck(r.url()) && r.status() === 200);
     await page.getByRole('button', { name: text(lang, 'placeCenter') }).click();
-    expect(new URL((await checked).url()).searchParams.has('categoryId')).toBe(false);
+    await checked;
     await expect(coords(page)).toHaveText(/^\d+\.\d{6}, \d+\.\d{6}$/);
     await page.getByRole('button', { name: text(lang, 'save') }).click();
 
@@ -100,7 +108,7 @@ test('TC036_a_click_places_the_marker_and_dragging_it_updates_the_coordinates', 
   const map = page.locator('#pickmap');
   await expect(map.locator('.leaflet-tile-pane')).toBeAttached();
   const box = (await map.boundingBox())!;
-  const nearby = () => page.waitForResponse((r) => r.url().includes('/api/assets/nearby'));
+  const nearby = () => page.waitForResponse((r) => isInsideKsaCheck(r.url())); // no category chosen: only this check runs
 
   const first = nearby();
   await map.click({ position: { x: box.width / 2 + 20, y: box.height / 2 + 20 } });
