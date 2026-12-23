@@ -17,6 +17,16 @@ using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hosting behind a TLS-terminating proxy (e.g. Render): the proxy holds the public certificate and forwards plain
+// HTTP to whatever port it assigns via PORT, so Kestrel listens there instead of binding its own HTTPS endpoint
+// (StartupChecks skips the certificate checks in this mode too). Local/VPS Docker (ADR-007, ADR-011) is unaffected:
+// Hosting__BehindTlsProxy is unset there, so this block does not run and Kestrel still binds HTTPS on 8443 as before.
+if (builder.Configuration.GetValue<bool>("Hosting:BehindTlsProxy"))
+{
+    var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     AppDbContext.Configure(options, services.GetRequiredService<IConfiguration>().GetConnectionString("Default")!));
 builder.AddGeoAssetsDataProtection();

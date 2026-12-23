@@ -28,7 +28,12 @@ public static class StartupChecks
             problems.Add("Map__TileUrl is not an http(s) tile URL (e.g. https://tile.openstreetmap.org/{z}/{x}/{y}.png).");
         }
 
-        if (!environment.IsDevelopment())
+        // Behind a TLS-terminating proxy (e.g. Render) Kestrel never binds its own HTTPS endpoint, and the Data
+        // Protection key ring is stored unencrypted (WarnWhenUnencrypted logs this) until a certificate is added
+        // some other way — a deliberate trade-off for that hosting mode, not a Development-only relaxation.
+        var behindTlsProxy = configuration.GetValue<bool>("Hosting:BehindTlsProxy");
+
+        if (!environment.IsDevelopment() && !behindTlsProxy)
         {
             foreach (var key in CertificateSettings)
             {
