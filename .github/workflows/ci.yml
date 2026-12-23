@@ -71,7 +71,7 @@ jobs:
           path: web/test-results/
 
   e2e:
-    name: E2E on the compose stack (Playwright + axe, TC-081 visual) — T-03, sign-in T-05
+    name: E2E on the compose stack (Playwright + axe, TC-081 shell visual) — T-03, sign-in T-05
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -113,26 +113,88 @@ jobs:
           done
           docker compose -f compose.yaml -f compose.e2e.yaml logs app
           exit 1
-      - name: Playwright (Chromium + WebKit, axe; TC-081 visual and screen baselines (pending AI Lead approval) in Chromium; T-17 cross-screen tests last)
+      # D-64: the TC-081 screen tests run in their own job (tc081-screens); this job keeps the other E2E tests gating.
+      - name: Playwright (Chromium + WebKit, axe; TC-081 shell visual in Chromium; T-17 cross-screen tests last)
         working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
         # The browsers trust the mkcert CA through NSS / the system store; Playwright's API requests run in Node,
         # which reads only its own bundle, so the same CA is added for them (sign-in setup, TC-005 replay, T-05).
-        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual --project=visual-screens --project=chromium-cross --project=webkit-cross
-      - name: TC-081 screens, list every difference above the threshold for the AI Lead (never accepts or waives one)
-        # The prototype baselines are committed from the t17-baseline-capture job's contact sheet. They are NOT approved yet:
-        # pending AI Lead approval (D-63). Nothing in this job accepts or waives a difference.
-        # The compare step above fails the job on any difference; this step only produces the report (prototype, app, diff).
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=chromium --project=webkit --project=visual --project=chromium-cross --project=webkit-cross
+      - name: Upload Playwright report (differences above the threshold are listed here)
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report/
+            web/test-results/
+      - name: Compose logs
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.e2e.yaml logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose -f compose.yaml -f compose.e2e.yaml down -v
+
+  tc081-screens:
+    # D-64 (T-17, AI Lead round 6): TC-081 on every screen (visual-screens project, 48 tests) against the G2 prototype
+    # baselines, on its own compose stack. It is NOT a gating job for the team rule "CI green" (results/README.md) while
+    # the differences wait for fixes (#111, #112, #114, #119, #120) or BO answers (Q81, #113, #115, #121, Q78, Q79). It is
+    # never made green by configuration: no continue-on-error, so a difference keeps it red, and TC-081 stays Fail in
+    # docs/05-qa/results/v0.1.csv. Its JUnit is a required input of test-report.py (TC-081 needs both parts).
+    name: T-17 TC-081 screens against the G2 prototype (own stack; not gating, D-64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies and Chromium
         working-directory: web
-        continue-on-error: true
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Trust a local CA (mkcert) for Chromium (NSS)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mkcert libnss3-tools
+          mkdir -p "$HOME/.pki/nssdb"
+          certutil -d "sql:$HOME/.pki/nssdb" -N --empty-password 2>/dev/null || true
+      - name: Settings for this run (throw-away values, never reused)
+        run: |
+          cp .env.example .env
+          pw="$(openssl rand -hex 16)"
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${pw}/" .env
+          admin_pw="$(openssl rand -hex 12)"
+          echo "::add-mask::${admin_pw}"
+          sed -i "s/^GEOASSETS_ADMIN_USERNAME=.*/GEOASSETS_ADMIN_USERNAME=e2e.admin/" .env
+          sed -i "s/^GEOASSETS_ADMIN_PASSWORD=.*/GEOASSETS_ADMIN_PASSWORD=${admin_pw}/" .env
+          echo "E2E_ADMIN_USERNAME=e2e.admin" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_PASSWORD=${admin_pw}" >> "$GITHUB_ENV"
+          bash scripts/dev/setup
+      - name: Start app, db and the tile stub
+        run: |
+          docker compose -f compose.yaml -f compose.e2e.yaml up -d --build
+          for i in $(seq 1 60); do
+            curl -fsS https://localhost:8443/api/health && exit 0
+            sleep 3
+          done
+          docker compose -f compose.yaml -f compose.e2e.yaml logs app
+          exit 1
+      - name: TC-081 screens (48 tests; baselines under AI Lead review, Q4) — fails on any difference above the threshold
+        working-directory: web
         env:
           E2E_BASE_URL: https://localhost:8443
-        run: |
-          NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=visual-screens --output=test-results-screens 2>&1 | tee screens-compare.txt
-          CAPTURE_SHA="${{ github.event.pull_request.head.sha || github.sha }}" node scripts/t17-diff-sheet.mjs test-results-screens screens-differences.html
-      - name: Upload the TC-081 screens differences
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: test-results-screens/junit.xml
+        run: NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" npx playwright test --project=visual-screens --output=test-results-screens --reporter=list,junit 2>&1 | tee screens-compare.txt; exit "${PIPESTATUS[0]}"
+      - name: Differences sheet for the AI Lead (prototype, app, diff; never accepts or waives one)
+        if: always()
+        working-directory: web
+        run: CAPTURE_SHA="${{ github.event.pull_request.head.sha || github.sha }}" node scripts/t17-diff-sheet.mjs test-results-screens screens-differences.html
+      - name: Upload the TC-081 screens differences and JUnit
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -142,14 +204,6 @@ jobs:
             web/screens-differences.html
             web/test-results-screens/
           if-no-files-found: ignore
-      - name: Upload Playwright report (differences above the threshold are listed here)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: |
-            web/playwright-report/
-            web/test-results/
       - name: Compose logs
         if: failure()
         run: docker compose -f compose.yaml -f compose.e2e.yaml logs --no-color
@@ -541,6 +595,31 @@ jobs:
         run: |
           echo "::error::two captures of the prototype differ (not deterministic); see capture-differences.txt in the artifact"
           exit 1
+
+  t17-q4-review-sheet:
+    # T-17 Q4 (AI Lead, round 6): one contact sheet with exactly the 15 baselines still under review (11 written in a67fae2,
+    # 4 in 3494a6e; web/scripts/t17-q4-review-set.json), read from git, numbered and named. No capture, no stack.
+    # Temporary: removed once the AI Lead has reviewed the set.
+    name: T-17 Q4 review sheet (15 baselines under AI Lead review; artifact only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - name: Build the review sheet from the commits that wrote the 15 files
+        working-directory: web
+        run: CAPTURE_SHA="${{ github.event.pull_request.head.sha || github.sha }}" node scripts/t17-q4-review-sheet.mjs scripts/t17-q4-review-set.json q4-review-sheet.html | tee q4-review-set.txt
+      - name: Upload the review sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: tc081-q4-review-sheet
+          path: |
+            web/q4-review-sheet.html
+            web/q4-review-set.txt
 
   tc016-repeat:
     # T-17 (AI Lead, part 2 answer 2; decision 2 of the second round; round 5 decision 3): TC016 and TC034 failed on
