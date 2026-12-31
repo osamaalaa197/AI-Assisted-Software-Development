@@ -6,7 +6,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expectNoAxeViolations, fakeSession, LANGS, text, useLang, type Lang } from './support';
+import { expectNoAxeViolations, fakeSession, LANGS, text, useLang, waitForDialogSettled, type Lang } from './support';
 
 const unique = (prefix: string) => `${prefix} ${Math.random().toString(36).slice(2, 10)}`;
 const RIYADH = { lat: '24.7136', lng: '46.6753' };
@@ -64,6 +64,7 @@ test.describe('details and archive', () => {
       const dialog = page.getByRole('dialog', { name: text(lang, 'delQ') });
       await expect(dialog.getByText(name)).toBeVisible(); // TC-046: the dialog names the asset
       await expect(dialog.getByText(asset.assetNumber)).toBeVisible();
+      await waitForDialogSettled(dialog); // the 0.2 s fade-in gave axe a blended colour on WebKit (T-17 round 4)
       await expectNoAxeViolations(page);
       await page.keyboard.press('Enter'); // focus is on Delete: Enter = confirm (ui-spec §13)
 

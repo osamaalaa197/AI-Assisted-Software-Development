@@ -2,7 +2,7 @@
 // in), TC-016 (E: on your own row Deactivate and Role are disabled), plus axe on the screen and the open dialog, no
 // horizontal overflow at 390 px (RV-AR-31) and focus back on the row's button after closing a dialog.
 import { expect, test } from '@playwright/test';
-import { ADMIN, expectNoAxeViolations, SIGNED_OUT, text } from './support';
+import { ADMIN, expectNoAxeViolations, SIGNED_OUT, text, waitForDialogSettled } from './support';
 
 const ar = (key: string) => text('ar', key);
 const unique = () => `e2e.${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -46,6 +46,7 @@ test('TC016_on_your_own_row_deactivate_and_role_are_disabled', async ({ page }) 
   await edit.click();
   const dialog = page.getByRole('dialog', { name: ar('editUser') });
   await expect(dialog.getByRole('combobox', { name: ar('role') })).toBeDisabled();
+  await waitForDialogSettled(dialog); // the 0.2 s fade-in would give axe a blended colour (D-63 Q3)
   await expectNoAxeViolations(page);
   await dialog.getByRole('button', { name: ar('cancel') }).click();
   await expect(dialog).toBeHidden();

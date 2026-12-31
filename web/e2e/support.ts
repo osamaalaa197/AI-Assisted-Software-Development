@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 
 export type Lang = 'ar' | 'en';
 export const LANGS: Lang[] = ['ar', 'en'];
@@ -61,10 +61,33 @@ export async function useLang(page: Page, lang: Lang) {
   await page.addInitScript((l) => localStorage.setItem('ga_lang', l), lang);
 }
 
+/**
+ * Waits until a dialog or sheet has finished appearing: every finite animation on the element and its subtree has
+ * ended (infinite ones, such as a skeleton pulse, are ignored). The app's dialogs fade in over 0.2 s (dialog.css,
+ * dlg-pop); during the fade the text colour is a blend with the background, so axe would report a contrast the page
+ * never shows at rest (TC-016 on WebKit, D-63 Q3; TC-034 on WebKit, T-17 round 4). Call it after the dialog is
+ * visible and before expectNoAxeViolations. An element with no animation returns at once.
+ */
+export async function waitForDialogSettled(dialog: Locator) {
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate(async (el) => {
+    await Promise.all(
+      el.getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
+}
+
 /** WCAG 2.1 AA automated check (axe), clean = no violation. */
 export async function expectNoAxeViolations(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+  // A colour-contrast violation names the two colours and the ratio, so a one-off failure can be judged from the report.
+  const detail = (n: (typeof result.violations)[number]['nodes'][number]) => {
+    const d = n.any[0]?.data as { fgColor?: string; bgColor?: string; contrastRatio?: number; expectedContrastRatio?: string } | undefined;
+    return d?.contrastRatio ? `${n.target.join(' ')} [${n.html.slice(0, 120)}] fg ${d.fgColor} bg ${d.bgColor} ratio ${d.contrastRatio} (needs ${d.expectedContrastRatio})` : n.target.join(' ');
+  };
+  expect(result.violations.map((v) => `${v.id}: ${v.nodes.map(detail).join(', ')}`)).toEqual([]);
 }
 
 /** Collects every Content-Security-Policy refusal the browser logs on this page (nothing is allowed to be ignored). */
@@ -91,7 +114,7 @@ const fontCss = () =>
  * Opens a prototype screen with no third-party request (ADR-006): the page, Leaflet and the font come from the
  * repository and node_modules, tiles are one blank PNG, anything else is refused. Proposals off, light, Admin.
  */
-export async function openPrototype(page: Page, hash: string, lang: Lang) {
+export async function openPrototype(page: Page, hash: string, lang: Lang, hideBody = true) {
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.split('/').pop() ?? '';
@@ -117,7 +140,7 @@ export async function openPrototype(page: Page, hash: string, lang: Lang) {
     localStorage.setItem('ga_theme', 'light');
   }, lang);
   await page.goto(`https://prototype.test/index.html${hash}`);
-  await page.addStyleTag({ content: `.proto-bar { display: none !important; } ${HIDE_BODY}` });
+  await page.addStyleTag({ content: `.proto-bar { display: none !important; } ${hideBody ? HIDE_BODY : ''}` });
   await page.evaluate(() => document.fonts.ready);
 }
 

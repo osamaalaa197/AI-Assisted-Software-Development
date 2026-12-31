@@ -1,0 +1,20 @@
+{
+  "note": "T-17 Q4 review set (AI Lead, round 6): the 11 prototype baselines regenerated in a67fae2 and the 4 sign-in baselines regenerated in 3494a6e. Two paths are in both commits (scr01 AR 390, EN 1366): their a67fae2 versions are no longer in the tree and are shown as superseded.",
+  "files": [
+    { "commit": "a67fae2", "file": "screens-scr01-signin-form-ar-390.png" },
+    { "commit": "a67fae2", "file": "screens-scr01-signin-form-en-1366.png" },
+    { "commit": "a67fae2", "file": "screens-scr02-dashboard-head-ar-1366.png" },
+    { "commit": "a67fae2", "file": "screens-scr02-dashboard-head-ar-390.png" },
+    { "commit": "a67fae2", "file": "screens-scr02-dashboard-head-en-1366.png" },
+    { "commit": "a67fae2", "file": "screens-scr02-dashboard-head-en-390.png" },
+    { "commit": "a67fae2", "file": "screens-scr04-list-thead-en-1366.png" },
+    { "commit": "a67fae2", "file": "screens-scr08-proximity-panel-ar-1366.png" },
+    { "commit": "a67fae2", "file": "screens-scr08-proximity-panel-ar-390.png" },
+    { "commit": "a67fae2", "file": "screens-scr08-proximity-panel-en-1366.png" },
+    { "commit": "a67fae2", "file": "screens-scr08-proximity-panel-en-390.png" },
+    { "commit": "3494a6e", "file": "screens-scr01-signin-form-ar-1366.png" },
+    { "commit": "3494a6e", "file": "screens-scr01-signin-form-ar-390.png" },
+    { "commit": "3494a6e", "file": "screens-scr01-signin-form-en-1366.png" },
+    { "commit": "3494a6e", "file": "screens-scr01-signin-form-en-390.png" }
+  ]
+}
